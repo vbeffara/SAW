@@ -84,7 +84,6 @@ lemma pairInvolWalk_is_trail {T L : ℕ} {v : HexVertex} {k : Fin 3}
   apply mkPairedWalk_is_trail
   · rw [← pairDecomp hv_ne γ]; exact γ.1.is_trail
   · rw [← pairDecomp hv_ne γ]; exact γ.1.fresh
-  · exact hv_ne
 
 /-- The paired walk has the right fresh edge. -/
 lemma pairInvolWalk_fresh {T L : ℕ} {v : HexVertex} {k : Fin 3}
@@ -113,7 +112,7 @@ lemma pairInvolWalk_two_v {T L : ℕ} {v : HexVertex} {k : Fin 3}
 
 /-- The FreshIncomingPair at exit_idx. -/
 noncomputable def pairInvol {T L : ℕ} {v : HexVertex} {k : Fin 3}
-    (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+    (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     FreshIncomingPair T L v (pairExitIdx hv_ne γ) :=
   ⟨⟨pairInvolWalk hv_ne γ,
@@ -125,9 +124,9 @@ noncomputable def pairInvol {T L : ℕ} {v : HexVertex} {k : Fin 3}
 
 /-- The paired walk has the same length. -/
 lemma pairInvol_length {T L : ℕ} {v : HexVertex} {k : Fin 3}
-    (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+    (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
-    (pairInvol hv hv_ne γ).1.len = γ.1.len := by
+    (pairInvol hv_ne γ).1.len = γ.1.len := by
   simp only [pairInvol, FreshTrail.len, pairInvolWalk]
   rw [mkPairedWalk_length]
   have := pairDecomp hv_ne γ

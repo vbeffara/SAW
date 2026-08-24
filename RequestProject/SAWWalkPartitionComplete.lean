@@ -98,7 +98,7 @@ lemma walk_decompose_last {V : Type*} {G : SimpleGraph V} {s v : V}
       w = prefix_walk.append (.cons hadj .nil) := by
   induction' w with u v w ih;
   · contradiction;
-  · exact?
+  · (expose_names; exact SimpleGraph.Walk.exists_cons_eq_concat h p)
 
 /-
 For a trail, the prefix from walk_decompose_last is also a trail.
@@ -214,7 +214,7 @@ lemma path_vEdgeCount_le_one {s v : HexVertex}
   -- Since $v$ is in the support of the prefix walk, it must be visited at least once.
   have h_v_in_support : v ∈ prefix_walk.support := by
     contrapose! h_contra; simp_all +decide [ vEdgeCount ] ;
-    intro e he; intro hv; have := h_path; simp_all +decide [ SimpleGraph.Walk.isPath_def ] ;
+    intro e he hv; have := h_path; simp_all +decide [ SimpleGraph.Walk.isPath_def ] ;
     have h_v_in_support : ∀ {u v : HexVertex} {p : hexGraph.Walk u v}, ∀ e ∈ p.edges, ∀ w ∈ e, w ∈ p.support := by
       intros u v p e he w hw; induction p <;> aesop;
     exact h_contra <| h_v_in_support e he v hv;
@@ -227,7 +227,7 @@ For a path NOT ending at v (ending at some neighbor nⱼ),
     if v ∉ trail.support then vEdgeCount = 0.
 -/
 lemma path_fresh_vEdgeCount_zero {s nⱼ : HexVertex} (v : HexVertex)
-    (trail : hexGraph.Walk s nⱼ) (h_path : trail.IsPath)
+    (trail : hexGraph.Walk s nⱼ)
     (h_fresh : v ∉ trail.support) :
     vEdgeCount v trail = 0 := by
   unfold vEdgeCount;

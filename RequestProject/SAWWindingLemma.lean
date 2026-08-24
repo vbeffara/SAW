@@ -75,19 +75,18 @@ The winding of the extension at the clockwise neighbor.
 lemma extension_winding_cw {T L : ℕ} (v : HexVertex) (idx : Fin 3)
     (γ : StripTrail T L (hexNeighbors3 v idx) v)
     (h_no_v : vEdgeCount v γ.walk = 0)
-    (hv_strip : PaperFinStrip T L v)
-    (hlen : 1 ≤ γ.walk.length) :
+    (hv_strip : PaperFinStrip T L v) :
     (tripletExtendStrip v idx (fin3_other idx).1 γ h_no_v hv_strip).winding =
     γ.winding - Real.pi / 3 := by
   unfold StripTrail.winding StripTrail.fullSupport tripletExtendStrip;
   convert hexWalkWinding_snoc ( hexNeighbors3 v idx ) v ( hexNeighbors3 v ( fin3_other idx |>.1 ) ) ( γ.walk.support.dropLast ) using 1;
-  · simp +decide [ walk_support_append_singleton, List.dropLast ];
+  · simp +decide [ walk_support_append_singleton ];
     rw [ ← List.dropLast_append_getLast ( by aesop_cat : γ.walk.support ≠ [ ] ) ] ; simp +decide [ List.dropLast ] ;
   · rw [ show γ.walk.support = γ.walk.support.dropLast ++ [ hexNeighbors3 v idx ] from ?_ ];
     · grind +suggestions;
     · rw [ List.dropLast_append_getLast? ];
       rw [ List.getLast?_eq_getElem? ];
-      rw [ List.getElem?_eq_getElem ] <;> norm_num [ hlen ]
+      rw [ List.getElem?_eq_getElem ] <;> norm_num
 
 /-
 The winding of the extension at the counterclockwise neighbor.
@@ -95,8 +94,7 @@ The winding of the extension at the counterclockwise neighbor.
 lemma extension_winding_ccw {T L : ℕ} (v : HexVertex) (idx : Fin 3)
     (γ : StripTrail T L (hexNeighbors3 v idx) v)
     (h_no_v : vEdgeCount v γ.walk = 0)
-    (hv_strip : PaperFinStrip T L v)
-    (hlen : 1 ≤ γ.walk.length) :
+    (hv_strip : PaperFinStrip T L v) :
     (tripletExtendStrip v idx (fin3_other idx).2 γ h_no_v hv_strip).winding =
     γ.winding + Real.pi / 3 := by
   -- Apply the lemma hexWalkWinding_snoc to the extended trail's full support.
@@ -119,8 +117,7 @@ to the vertex relation sum is zero. -/
 theorem strip_trail_triplet_vanishes {T L : ℕ} (v : HexVertex) (idx : Fin 3)
     (γ : StripTrail T L (hexNeighbors3 v idx) v)
     (h_no_v : vEdgeCount v γ.walk = 0)
-    (hv_strip : PaperFinStrip T L v)
-    (hlen : 1 ≤ γ.walk.length) :
+    (hv_strip : PaperFinStrip T L v) :
     midEdgeDir v idx * γ.weight +
     midEdgeDir v (fin3_other idx).1 *
       (tripletExtendStrip v idx (fin3_other idx).1 γ h_no_v hv_strip).weight +
@@ -129,8 +126,8 @@ theorem strip_trail_triplet_vanishes {T L : ℕ} (v : HexVertex) (idx : Fin 3)
   -- Use winding and length relations
   have h_len_k := tripletExtendStrip_len v idx (fin3_other idx).1 γ h_no_v hv_strip
   have h_len_l := tripletExtendStrip_len v idx (fin3_other idx).2 γ h_no_v hv_strip
-  have h_wind_k := extension_winding_cw v idx γ h_no_v hv_strip hlen
-  have h_wind_l := extension_winding_ccw v idx γ h_no_v hv_strip hlen
+  have h_wind_k := extension_winding_cw v idx γ h_no_v hv_strip
+  have h_wind_l := extension_winding_ccw v idx γ h_no_v hv_strip
   -- Now ext_k has winding = γ.winding - π/3 and len = γ.len + 1
   -- And ext_l has winding = γ.winding + π/3 and len = γ.len + 1
   unfold StripTrail.weight at *

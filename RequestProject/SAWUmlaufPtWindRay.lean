@@ -196,7 +196,7 @@ lemma arg_sub_mem_Ioo_of_segment_avoids_neg (A B : ℂ) (hA : A ≠ 0) (hB : B �
       rw [ segment_eq_image ];
       exact ⟨ t, ht_bounds, by simpa using by ring ⟩
     have hP_im_zero : (A + t • (B - A)).im = 0 := by
-      norm_cast; simp +decide [ *, mul_div_cancel₀, sub_ne_zero.mpr ( ne_of_lt ( by linarith : A.im < B.im ) ) ] ;
+      norm_cast; simp +decide [*] ;
       grind;
     -- Since $B.arg - A.arg \geq \pi$, we have $B.arg \geq A.arg + \pi$. This implies that $B$ lies in the upper half-plane and $A$ lies in the lower half-plane. Therefore, $c = A.re * B.im - A.im * B.re > 0$.
     have hc_pos : A.re * B.im - A.im * B.re > 0 := by

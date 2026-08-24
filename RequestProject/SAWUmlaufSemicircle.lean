@@ -59,7 +59,7 @@ lemma dist_semicirclePoint_center (c u : ℂ) {r : ℝ} (hr : 0 ≤ r)
     (hu : u ≠ 0) (t : ℝ) :
     dist (semicirclePoint c u r t) c = r := by
   unfold semicirclePoint;
-  have := Complex.norm_cos_add_sin_mul_I ( Real.pi * t ) ; simp_all +decide [ abs_of_pos, norm_mul, norm_div ]
+  have := Complex.norm_cos_add_sin_mul_I ( Real.pi * t ) ; simp_all +decide
 
 /-
 Hence a semicircle of radius strictly below `ε` stays in the clearance ball

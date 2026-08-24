@@ -66,9 +66,9 @@ def hex_origin_strip_count (W m : ℕ) : ℕ :=
 lemma hex_origin_strip_zero (W : ℕ) : hex_origin_strip_count W 0 = 1 := by
   refine' Finset.card_eq_one.mpr _
   use ⟨ hexOrigin, ⟨ SimpleGraph.Walk.nil, by
-    simp +decide [ SimpleGraph.Walk.isPath_def ] ⟩, rfl ⟩
+    simp +decide ⟩, rfl ⟩
   generalize_proofs at *
-  ext ⟨ w, p, l ⟩ ; simp +decide [ SAW ]
+  ext ⟨ w, p, l ⟩ ; simp +decide
   rcases p with ⟨ _ | ⟨ _, _ ⟩, _ ⟩ <;> simp_all +decide [ SimpleGraph.Walk.length ]
   unfold hexOrigin; aesop
 
@@ -129,7 +129,7 @@ hp_walk_count(W, 0) = 1 (the trivial walk).
 lemma hp_walk_count_zero (W : ℕ) : hp_walk_count W 0 = 1 := by
   convert Finset.card_eq_one.mpr _;
   use ⟨ paperStart, ⟨ .nil, by
-    exact? ⟩, rfl ⟩
+    exact SimpleGraph.Walk.IsPath.nil ⟩, rfl ⟩
   generalize_proofs at *;
   ext ⟨w, ⟨p, hp⟩, hl⟩; simp [paperStart];
   rcases p with ( _ | ⟨ _, _, p ⟩ ) <;> simp_all +decide
@@ -177,7 +177,7 @@ lemma contToHexOrigin_injective' (W : ℕ) (w : HexVertex) (hw_true : w.2.2 = tr
     Function.Injective (contToHexOrigin' W w hw_true hw_dc s) := by
   intro x y hxy
   obtain ⟨hx, hy⟩ := x;
-  cases y ; simp_all +decide [ SimpleGraph.Walk.copy ];
+  cases y ; simp_all +decide;
   unfold contToHexOrigin' at hxy ; simp_all +decide [ SimpleGraph.Walk.copy ];
   have h_walk_eq : hexTranslate (-w.1) (-w.2.1) hx = hexTranslate (-w.1) (-w.2.1) ‹_› := by
     exact hexFlip_injective hxy.1;
@@ -211,7 +211,7 @@ lemma false_neighbors_in_strip (W : ℕ) (v : HexVertex)
     {w : HexVertex} (hadj : hexGraph.Adj v w)
     (hw_strip : -(↑W : ℤ) ≤ w.1 + w.2.1 ∧ w.1 + w.2.1 ≤ 0) :
     w = (v.1 + 1, v.2.1, true) ∨ w = (v.1, v.2.1 + 1, true) := by
-  rcases v with ⟨ a, b, v ⟩ ; rcases w with ⟨ c, d, w ⟩ ; (rcases hadj with ⟨ hadj₁ | hadj₁ | hadj₁ | hadj₁, hadj₂ ⟩ ) <;> simp_all +decide [ hexGraph ] ;
+  rcases v with ⟨ a, b, v ⟩ ; rcases w with ⟨ c, d, w ⟩ ; (rcases hadj with ⟨ hadj₁ | hadj₁ | hadj₁ | hadj₁, hadj₂ ⟩ ) <;> simp_all +decide ;
   omega
 
 /-
@@ -227,7 +227,7 @@ lemma suffix_from_false_le (W s : ℕ) (v : HexVertex)
   · subst hs;
     rw [ Finset.card_eq_zero.mpr ];
     · exact Nat.zero_le _;
-    · ext ⟨ w, ⟨ p, hp ⟩, hl ⟩ ; simp_all +decide [ SimpleGraph.Walk.support ];
+    · ext ⟨ w, ⟨ p, hp ⟩, hl ⟩ ; simp_all +decide;
       cases p <;> aesop;
   · -- For any FALSE v at dc = -(W+1), the first step from v must be to either (v.1 + 1, v.2.1, true) or (v.1, v.2.1 + 1, true).
     have h_first_step : ∀ t : SAW v s, (∀ u ∈ t.p.1.support, -(W : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0) → t.p.1.length > 0 → t.p.1.getVert 1 = (v.1 + 1, v.2.1, true) ∨ t.p.1.getVert 1 = (v.1, v.2.1 + 1, true) := by
@@ -239,13 +239,13 @@ lemma suffix_from_false_le (W s : ℕ) (v : HexVertex)
     have h_partition : Finset.card (Finset.filter (fun t : SAW v s => ∀ u ∈ t.p.1.support, -(W : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0) Finset.univ) ≤ Finset.card (Finset.filter (fun t : SAW (v.1 + 1, v.2.1, true) (s - 1) => ∀ u ∈ t.p.1.support, -(W : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0) Finset.univ) + Finset.card (Finset.filter (fun t : SAW (v.1, v.2.1 + 1, true) (s - 1) => ∀ u ∈ t.p.1.support, -(W : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0) Finset.univ) := by
       refine' le_trans ( Finset.card_le_card _ ) _;
       exact ∅;
-      · intro t ht; specialize h_first_step t; simp_all +decide [ Finset.subset_iff ] ;
-        specialize ht v.1 v.2.1 ; simp_all +decide [ SimpleGraph.Walk.support ];
+      · intro t ht; specialize h_first_step t; simp_all +decide ;
+        specialize ht v.1 v.2.1 ; simp_all +decide;
         exact ht.1 ( by cases t ; aesop );
       · norm_num;
     convert h_partition.trans _ using 1;
     convert add_le_add ( continuation_from_true_le' W ( v.1 + 1, v.2.1, true ) rfl ?_ ( s - 1 ) ) ( continuation_from_true_le' W ( v.1, v.2.1 + 1, true ) rfl ?_ ( s - 1 ) ) using 1 <;> norm_num [ hv_false, hv_dc ];
-    · unfold narrow_suffix_count; cases s <;> simp +decide [ * ] ; ring;
+    · unfold narrow_suffix_count; cases s <;> simp +decide [ * ] ; ring_nf;
       · contradiction;
       · ring;
     · grind;
@@ -261,7 +261,7 @@ lemma hp_walk_count_mono' {W W' : ℕ} (h : W ≤ W') (n : ℕ) :
 /-
 The hex_origin_strip GF ≤ (1+x) · hp_sum.
 -/
-lemma hex_origin_strip_sum_le' (W N : ℕ) (x : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 1) :
+lemma hex_origin_strip_sum_le' (W N : ℕ) (x : ℝ) (hx : 0 ≤ x) :
     ∑ k ∈ Finset.range (N + 1), (hex_origin_strip_count W k : ℝ) * x ^ k ≤
     (1 + x) * hp_sum W N x := by
   -- Split the sum: k=0 term equals 1 (by hex_origin_strip_zero).
@@ -291,7 +291,7 @@ lemma narrow_suffix_gf_le' (W N : ℕ) (x : ℝ) (hx : 0 < x) (hx1 : x < 1) :
     simp +decide only [pow_succ', mul_left_comm, mul_assoc, add_comm, Finset.mul_sum _ _ _];
   -- By hex_origin_strip_sum_le', Σ hex_origin_strip_count(W,k)*x^k ≤ (1+x)*hp_sum.
   have h_hex_origin_strip_sum_le : ∑ k ∈ Finset.range N, (hex_origin_strip_count W k : ℝ) * x ^ k ≤ (1 + x) * hp_sum W N x := by
-    exact le_trans ( Finset.sum_le_sum_of_subset_of_nonneg ( Finset.range_mono ( Nat.le_succ _ ) ) fun _ _ _ => mul_nonneg ( Nat.cast_nonneg _ ) ( pow_nonneg hx.le _ ) ) ( hex_origin_strip_sum_le' W N x hx.le hx1.le );
+    exact le_trans ( Finset.sum_le_sum_of_subset_of_nonneg ( Finset.range_mono ( Nat.le_succ _ ) ) fun _ _ _ => mul_nonneg ( Nat.cast_nonneg _ ) ( pow_nonneg hx.le _ ) ) ( hex_origin_strip_sum_le' W N x hx.le );
   nlinarith [ mul_le_mul_of_nonneg_left hx1.le hx.le, hp_sum_ge_one W N x hx.le, mul_le_mul_of_nonneg_left hx1.le ( show 0 ≤ hp_sum W N x from hp_sum_nonneg W N x hx.le ) ]
 
 /-! ## Bridge infrastructure -/
@@ -406,7 +406,7 @@ lemma extra_walk_exists_getVert (W n : ℕ) (s : SAW paperStart n)
 /-
 The prefix of an extra walk at lastDCIndex satisfies bridge conditions.
 -/
-lemma extra_prefix_bridge (W n : ℕ) (hW : 0 < W) (s : SAW paperStart n)
+lemma extra_prefix_bridge (W n : ℕ) (s : SAW paperStart n)
     (hs_strip : ∀ v ∈ s.p.1.support, -(↑(W + 1) : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0)
     (h_exists : ∃ j, j ≤ s.p.1.length ∧ (s.p.1.getVert j).1 + (s.p.1.getVert j).2.1 = -(↑(W + 1) : ℤ))
     (h_not_last : lastDCIndex s.p.1 (-(↑(W + 1) : ℤ)) h_exists < s.p.1.length) :
@@ -421,7 +421,7 @@ lemma extra_prefix_bridge (W n : ℕ) (hW : 0 < W) (s : SAW paperStart n)
   all_goals norm_num;
   grind +splitIndPred;
   · convert lastDCIndex_dc _ _ _ using 1;
-  · convert lastDCIndex_is_false s.p.1 s.p.2 W hW hs_strip _ h_not_last using 1;
+  · convert lastDCIndex_is_false s.p.1 W hs_strip _ h_not_last using 1;
     norm_num [ add_comm, add_left_comm, add_assoc ];
   · intro a b; constructor <;> intro h <;> have := hs_strip ( a, b, false ) <;> have := hs_strip ( a, b, true ) <;> simp_all +decide [ SimpleGraph.Walk.take_support_eq_support_take_succ ] ;
     · exact hs_strip a b |>.1 ( List.mem_of_mem_take h );
@@ -432,7 +432,7 @@ lemma extra_prefix_bridge (W n : ℕ) (hW : 0 < W) (s : SAW paperStart n)
 -/
 lemma lastDCIndex_is_false'
     {w : HexVertex}
-    (p : hexGraph.Walk paperStart w) (hp : p.IsPath)
+    (p : hexGraph.Walk paperStart w)
     (W : ℕ)
     (hstrip : ∀ u ∈ p.support, -(↑(W + 1) : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0)
     (h : ∃ k, k ≤ p.length ∧ (p.getVert k).1 + (p.getVert k).2.1 = -(↑(W + 1) : ℤ))
@@ -458,11 +458,10 @@ After lastDCIndex, all vertices have dc ∈ [-W, 0] (not -(W+1)).
 -/
 lemma suffix_after_lastDCIndex_in_narrow
     {w : HexVertex}
-    (p : hexGraph.Walk paperStart w) (hp : p.IsPath)
+    (p : hexGraph.Walk paperStart w)
     (W : ℕ)
     (hstrip : ∀ u ∈ p.support, -(↑(W + 1) : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0)
     (h : ∃ k, k ≤ p.length ∧ (p.getVert k).1 + (p.getVert k).2.1 = -(↑(W + 1) : ℤ))
-    (h_not_last : lastDCIndex p (-(↑(W + 1) : ℤ)) h < p.length)
     (j : ℕ) (hj : j ≤ p.length)
     (hj_gt : lastDCIndex p (-(↑(W + 1) : ℤ)) h < j) :
     -(↑W : ℤ) ≤ (p.getVert j).1 + (p.getVert j).2.1 ∧
@@ -519,11 +518,11 @@ lemma tailTo_injective {v w : HexVertex} {s : ℕ}
     {t₁ t₂ : SAW v s} (h₁ : t₁.p.1.getVert 1 = w) (h₂ : t₂.p.1.getVert 1 = w)
     (h_eq : tailTo w t₁ h₁ = tailTo w t₂ h₂) : t₁ = t₂ := by
   rcases s with ( _ | s ) <;> simp_all +decide [ tailTo ];
-  · rcases t₁ with ⟨ w₁, p₁, l₁ ⟩ ; rcases t₂ with ⟨ w₂, p₂, l₂ ⟩ ; simp_all +decide [ SimpleGraph.Walk.length ] ;
+  · rcases t₁ with ⟨ w₁, p₁, l₁ ⟩ ; rcases t₂ with ⟨ w₂, p₂, l₂ ⟩ ; simp_all +decide ;
     rcases p₁ with ⟨ ⟨ ⟩ ⟩ ; rcases p₂ with ⟨ ⟨ ⟩ ⟩ ; aesop;
     · cases l₂;
     · cases l₁;
-  · rcases t₁ with ⟨ w₁, ⟨ p₁, hp₁ ⟩, l₁ ⟩ ; rcases t₂ with ⟨ w₂, ⟨ p₂, hp₂ ⟩, l₂ ⟩ ; simp_all +decide [ SimpleGraph.Walk.drop ] ;
+  · rcases t₁ with ⟨ w₁, ⟨ p₁, hp₁ ⟩, l₁ ⟩ ; rcases t₂ with ⟨ w₂, ⟨ p₂, hp₂ ⟩, l₂ ⟩ ; simp_all +decide ;
     cases p₁ <;> cases p₂ <;> simp_all +decide [ SimpleGraph.Walk.drop ];
     · cases l₁;
     · cases l₂;

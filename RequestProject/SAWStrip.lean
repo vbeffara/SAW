@@ -18,7 +18,7 @@ This file contains:
 8. The proof structure of Theorem 1
 -/
 
-import RequestProject.SAW
+import RequestProject.PeriodicLatticeHex
 
 open Real Complex ComplexConjugate Filter Topology
 
@@ -41,18 +41,10 @@ In this embedding:
   by the lattice basis vectors.
 - True-sublattice vertices (x, y, true) are shifted by 1 in the real direction.
 - The three edge directions from a false vertex are at angles 0, 2π/3, -2π/3.
+
+The embedding `hexEmbed` itself is the geometric realization of the periodic
+lattice `hexLattice`, and is defined in `RequestProject.PeriodicLatticeHex`.
 -/
-
-/-- Embedding of hex lattice vertices into the complex plane.
-    False-sublattice vertices sit at positions 3x/2 + (x + 2y)·i·√3/2.
-    True-sublattice vertices are offset by 1 in the real direction.
-
-    This gives edge length 1 and the standard honeycomb geometry:
-    each false vertex connects to true vertices at distance 1 in directions
-    0°, 120°, 240° (approximately, adjusted for the bipartite structure). -/
-def hexEmbed : HexVertex → ℂ
-  | (x, y, false) => ⟨(3 * x : ℝ) / 2, (x + 2 * y : ℝ) * Real.sqrt 3 / 2⟩
-  | (x, y, true)  => ⟨(3 * x : ℝ) / 2 + 1, (x + 2 * y : ℝ) * Real.sqrt 3 / 2⟩
 
 /-! ## Mid-edges
 

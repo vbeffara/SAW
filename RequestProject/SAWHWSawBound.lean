@@ -92,14 +92,14 @@ lemma cauchy_product_le (a b : ℕ → ℝ) (ha : ∀ n, 0 ≤ a n) (hb : ∀ n,
   rw [h_interchange];
   refine' Finset.sum_le_sum fun i hi => _;
   rw [ Finset.mul_sum _ _ _, Finset.sum_Ico_eq_sum_range ];
-  simp +decide [ pow_add, mul_assoc, mul_comm, mul_left_comm, Finset.mul_sum _ _ _ ];
+  simp +decide [ pow_add, mul_assoc, mul_comm, mul_left_comm ];
   exact Finset.sum_le_sum_of_subset_of_nonneg ( Finset.range_mono ( Nat.sub_le _ _ ) ) fun _ _ _ => mul_nonneg ( ha _ ) ( mul_nonneg ( hb _ ) ( mul_nonneg ( pow_nonneg hx _ ) ( pow_nonneg hx _ ) ) )
 
 /-! ## SAW sum ≤ 2 · hp_sum² -/
 
 lemma hp_walk_count_one_ge (W : ℕ) : 1 ≤ hp_walk_count W 1 := by
   refine' Finset.card_pos.mpr _;
-  refine' ⟨ ⟨ ( 0, 0, false ), ⟨ SimpleGraph.Walk.cons ( by tauto ) SimpleGraph.Walk.nil, _ ⟩, _ ⟩, _ ⟩ <;> simp +decide [ SimpleGraph.Walk.cons ];
+  refine' ⟨ ⟨ ( 0, 0, false ), ⟨ SimpleGraph.Walk.cons ( by tauto ) SimpleGraph.Walk.nil, _ ⟩, _ ⟩, _ ⟩ <;> simp +decide;
   norm_num [ paperStart ]
 
 lemma hp_sum_ge_one_plus_x (N : ℕ) (hN : 1 ≤ N) (x : ℝ) (hx : 0 ≤ x) : 1 + x ≤ hp_sum N N x := by
@@ -118,7 +118,7 @@ theorem saw_sum_le_hp_sq {x : ℝ} (hx : 0 < x) (hx1 : x < 1) (N : ℕ) :
       rintro ⟨ a, ⟨ p, hp ⟩, hl ⟩ ⟨ b, ⟨ q, hq ⟩, hl' ⟩ ; cases p <;> cases q <;> aesop;
     · refine' ⟨ ⟨ paperStart, ⟨ SimpleGraph.Walk.nil, _ ⟩, _ ⟩, _ ⟩ <;> simp +decide [ hN ];
   · have h_nonneg : ∑ n ∈ Finset.range (N + 1), (saw_count_nonneg_dc n : ℝ) * x ^ n ≤ (1 + x) * hp_sum N N x := by
-      refine' le_trans _ ( hex_origin_strip_sum_le N N x hx.le hx1.le );
+      refine' le_trans _ ( hex_origin_strip_sum_le N N x hx.le );
       exact Finset.sum_le_sum fun i hi => mul_le_mul_of_nonneg_right ( mod_cast saw_nonneg_le_hex_strip N i ( Finset.mem_range_succ_iff.mp hi ) ) ( pow_nonneg hx.le _ );
     have h_neg : ∑ n ∈ Finset.range (N + 1), (saw_count_neg_dc n : ℝ) * x ^ n ≤ (hp_sum N N x) ^ 2 := by
       have h_neg : ∑ n ∈ Finset.range (N + 1), (saw_count_neg_dc n : ℝ) * x ^ n ≤ ∑ n ∈ Finset.range (N + 1), (∑ k ∈ Finset.range (n + 1), (hp_walk_count N k : ℝ) * (hp_walk_count N (n - k) : ℝ)) * x ^ n := by

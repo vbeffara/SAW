@@ -36,8 +36,7 @@ lemma hexNeighbors3_ne_self' (v : HexVertex) (i : Fin 3) :
     hexNeighbors3 v i ≠ v := by
   rcases v with ⟨x, y, b⟩
   cases b <;> fin_cases i <;>
-    simp [hexNeighbors3, trueNeighbors, falseNeighbors, HexVertex] <;>
-    omega
+    simp [hexNeighbors3, trueNeighbors, falseNeighbors, HexVertex]
 
 /-! ## Fresh trail subtypes by v-edge count -/
 
@@ -103,8 +102,7 @@ lemma vEdgeCount_le_two_excluding {s t : HexVertex} (v : HexVertex) (j : Fin 3)
 /-- For v ≠ start, fresh outgoing trails have vEdgeCount = 1. -/
 lemma fresh_outgoing_vEdgeCount_one {T L : ℕ} {v : HexVertex} {k : Fin 3}
     (γ : FreshTrail T L v (hexNeighbors3 v k))
-    (hv_ne_start : v ≠ paperStart)
-    (h_nonempty : 0 < γ.walk.length) :
+    (hv_ne_start : v ≠ paperStart) :
     vEdgeCount v γ.walk = 1 := by
   have h_odd := vEdgeCount_odd_at_endpoint γ.walk γ.is_trail v hv_ne_start rfl
   -- Fresh: s(v, n_k) ∉ walk.edges. By Sym2 symmetry, s(n_k, v) ∉ walk.edges.
@@ -176,10 +174,9 @@ lemma fresh_outgoing_decompose (T L : ℕ) (v : HexVertex) (k : Fin 3)
   convert ( tsum_subtype _ _ ) using 1;
   rw [ tsum_subtype ];
   refine' tsum_congr fun γ => _;
-  by_cases h : vEdgeCount v γ.walk = 1 <;> simp +decide [ h ];
+  by_cases h : vEdgeCount v γ.walk = 1 <;> simp +decide;
   · exact fun h' => False.elim <| h' h;
-  · exact fun _ => False.elim <| h <| fresh_outgoing_vEdgeCount_one γ hv_ne_start <| by
-      grind +suggestions
+  · exact fun _ => False.elim <| h <| fresh_outgoing_vEdgeCount_one γ hv_ne_start
 
 /-! ## Extension map -/
 
@@ -367,13 +364,13 @@ lemma outExt_sum_split {T L : ℕ} {v : HexVertex} (k : Fin 3)
   rw [ ← Equiv.tsum_eq ( Equiv.ofBijective _ ⟨ g, hg ⟩ ) ];
   erw [ Summable.tsum_sigma' ];
   · fin_cases k <;> simp +decide [ Fin.sum_univ_three ];
-    · rw [ Finset.sum_eq_add ( ⟨ 1, by decide ⟩ : { j : Fin 3 // j ≠ 0 } ) ( ⟨ 2, by decide ⟩ : { j : Fin 3 // j ≠ 0 } ) ] <;> simp +decide [ Finset.sum_singleton ];
+    · rw [ Finset.sum_eq_add ( ⟨ 1, by decide ⟩ : { j : Fin 3 // j ≠ 0 } ) ( ⟨ 2, by decide ⟩ : { j : Fin 3 // j ≠ 0 } ) ] <;> simp +decide;
       · rfl;
       · exact fun a ha₁ ha₂ ha₃ => False.elim <| ha₃ <| by fin_cases a <;> trivial;
-    · rw [ Finset.sum_eq_add ( ⟨ 0, by decide ⟩ : { j : Fin 3 // j ≠ 1 } ) ( ⟨ 2, by decide ⟩ : { j : Fin 3 // j ≠ 1 } ) ] <;> simp +decide [ Finset.sum_range_succ ];
+    · rw [ Finset.sum_eq_add ( ⟨ 0, by decide ⟩ : { j : Fin 3 // j ≠ 1 } ) ( ⟨ 2, by decide ⟩ : { j : Fin 3 // j ≠ 1 } ) ] <;> simp +decide;
       · rfl;
       · exact fun a ha₁ ha₂ ha₃ => False.elim <| ha₃ <| by fin_cases a <;> trivial;
-    · rw [ Finset.sum_eq_add ( ⟨ 0, by decide ⟩ : { x : Fin 3 // x ≠ 2 } ) ( ⟨ 1, by decide ⟩ : { x : Fin 3 // x ≠ 2 } ) ] <;> simp +decide [ Finset.sum_singleton ];
+    · rw [ Finset.sum_eq_add ( ⟨ 0, by decide ⟩ : { x : Fin 3 // x ≠ 2 } ) ( ⟨ 1, by decide ⟩ : { x : Fin 3 // x ≠ 2 } ) ] <;> simp +decide;
       · rfl;
       · exact fun a ha₁ ha₂ ha₃ => False.elim <| ha₃ <| by fin_cases a <;> trivial;
   · intro b; exact (by
@@ -394,14 +391,14 @@ theorem freshVertexSum_triplet_part_zero (T L : ℕ) (v : HexVertex)
     (∑ k : Fin 3, midEdgeDir v k *
       ∑' (γ : FreshOutgoingExt T L v k), γ.1.weight) = 0 := by
   rw [ Fin.sum_univ_three, Fin.sum_univ_three ];
-  rw [ outExt_sum_split 0 hv hv_ne_start, outExt_sum_split 1 hv hv_ne_start, outExt_sum_split 2 hv hv_ne_start ] ; norm_num [ Fin.sum_univ_three ] ; ring!;
-  simp +decide [ ← mul_add, ← tsum_mul_left ];
+  rw [ outExt_sum_split 0 hv hv_ne_start, outExt_sum_split 1 hv hv_ne_start, outExt_sum_split 2 hv hv_ne_start ] ; norm_num [ Fin.sum_univ_three ] ; ring_nf!;
+  simp +decide [ ← tsum_mul_left ];
   have h_sum_zero : ∀ (ji : Fin 3) (γ : FreshIncomingRoot T L v ji), rootTripletContrib v ji hv γ = 0 := by
     grind +suggestions;
   have h_sum_zero : ∀ (ji : Fin 3), ∑' (γ : FreshIncomingRoot T L v ji), rootTripletContrib v ji hv γ = 0 := by
     aesop;
   simp +decide [ rootTripletContrib ] at h_sum_zero;
-  convert congr_arg₂ ( · + · ) ( congr_arg₂ ( · + · ) ( h_sum_zero 0 ) ( h_sum_zero 1 ) ) ( h_sum_zero 2 ) using 1 ; ring!;
+  convert congr_arg₂ ( · + · ) ( congr_arg₂ ( · + · ) ( h_sum_zero 0 ) ( h_sum_zero 1 ) ) ( h_sum_zero 2 ) using 1 ; ring_nf!;
   · rw [ Summable.tsum_add, Summable.tsum_add, Summable.tsum_add, Summable.tsum_add, Summable.tsum_add, Summable.tsum_add ];
     any_goals exact Summable.of_finite;
     ring!;

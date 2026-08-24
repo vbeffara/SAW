@@ -163,16 +163,16 @@ theorem pair_contrib_zero_at_vertex (v : HexVertex) (j : Fin 3)
   ·
     convert pair_sum_zero v W using 1;
     constructor;
-    · exact?;
+    · exact fun a ℓ => pair_sum_zero v W ℓ;
     · intro h; specialize h ℓ; simp_all +decide [ walkVertexContrib ] ;
-      convert congr_arg ( fun x => x * j ) h using 1 <;> ring;
-      rw [ show midEdgeDir v 1 = j * midEdgeDir v 0 from ?_, show midEdgeDir v 2 = conj j * midEdgeDir v 0 from ?_ ] ; ring;
+      convert congr_arg ( fun x => x * j ) h using 1 <;> ring_nf;
+      rw [ show midEdgeDir v 1 = j * midEdgeDir v 0 from ?_, show midEdgeDir v 2 = conj j * midEdgeDir v 0 from ?_ ] ; ring_nf;
       · grind +suggestions;
       · exact midEdgeDir_j_relation v |>.2;
       · exact midEdgeDir_j_relation v |>.1
   ·
     rw [ show midEdgeDir v 1 = j * midEdgeDir v 0 from ?_ ];
-    · unfold j walkWeight; ring;
+    · unfold j walkWeight; ring_nf;
       norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, pow_add ];
       unfold sigma; norm_num [ ( by ring : Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 ), ( by ring : Real.pi * ( 4 / 3 ) = Real.pi + Real.pi / 3 ), Real.sin_add, Real.cos_add ] ; ring_nf ; norm_num;
       norm_num [ ( by ring : Real.pi * ( 5 / 6 ) = Real.pi - Real.pi / 6 ), Real.sin_add, Real.cos_add ] ; ring_nf ; norm_num [ Real.sqrt_nonneg, Real.pi_pos.le ] ; ring_nf ; norm_num;

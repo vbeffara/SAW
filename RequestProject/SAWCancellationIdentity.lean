@@ -77,7 +77,7 @@ lemma strip_trail_length_bound (T L : ℕ) (prev next : HexVertex)
       · norm_num +zetaDelta at *;
       · exact γ.is_trail.edges_nodup;
   refine le_trans h_edge_count <| le_trans ( Finset.card_biUnion_le ) ?_;
-  refine' le_trans ( Finset.sum_le_sum fun x hx => Finset.card_le_card <| show { e ∈ hexGraph.incidenceFinset x | e ∈ γ.walk.edges } ⊆ hexGraph.incidenceFinset x from Finset.filter_subset _ _ ) _ ; simp +decide [ mul_comm ];
+  refine' le_trans ( Finset.sum_le_sum fun x hx => Finset.card_le_card <| show { e ∈ hexGraph.incidenceFinset x | e ∈ γ.walk.edges } ⊆ hexGraph.incidenceFinset x from Finset.filter_subset _ _ ) _ ; simp +decide;
   refine' le_trans ( Finset.sum_le_sum fun x hx => Nat.le_of_lt_succ <| show hexGraph.degree x < 4 from _ ) _;
   · -- The degree of any vertex in the hex lattice is 3.
     have h_deg : ∀ x : HexVertex, hexGraph.degree x = 3 := by
@@ -174,7 +174,7 @@ On the hex lattice (3-regular), for v ≠ paperStart and v ≠ trail endpoint:
 3 v-edges in a trail implies v is visited at least twice.
 -/
 lemma three_vEdges_implies_two_visits {s t : HexVertex}
-    (trail : hexGraph.Walk s t) (h_trail : trail.IsTrail)
+    (trail : hexGraph.Walk s t)
     (v : HexVertex) (h3 : 3 ≤ vEdgeCount v trail) :
     2 ≤ trail.support.count v := by
   -- By definition of $vEdgeCount$, we know that $vEdgeCount v trail$ counts the number of edges in the trail that are incident to $v$.
@@ -184,12 +184,12 @@ lemma three_vEdges_implies_two_visits {s t : HexVertex}
     · unfold vEdgeCount; aesop;
     · rename_i p hp;
       convert Nat.le_trans ( Nat.add_le_add_right ( hp v ) ( if v ∈ s(t, u) then 1 else 0 ) ) _ using 1;
-      · unfold vEdgeCount; simp +decide [ List.count_cons ] ;
-        split_ifs <;> simp_all +decide [ List.filter_cons ];
+      · unfold vEdgeCount; simp +decide ;
+        split_ifs <;> simp_all +decide;
       · split_ifs <;> simp_all +decide [ List.count_cons ];
         · omega;
-        · split_ifs <;> simp_all +decide [ Nat.sub_lt_iff_lt_add ];
-        · split_ifs <;> simp_all +decide [ Nat.mul_succ ];
+        · split_ifs <;> simp_all +decide;
+        · split_ifs <;> simp_all +decide;
         · omega;
         · omega;
   grind +ring
@@ -202,7 +202,7 @@ lemma trail_vEdge_le_two_interior {s t : HexVertex}
   by_contra h
   push_neg at h
   have h3 : 3 ≤ vEdgeCount v trail := h
-  have hcount := three_vEdges_implies_two_visits trail h_trail v h3
+  have hcount := three_vEdges_implies_two_visits trail v h3
   have := hex_trail_revisit_is_endpoint trail h_trail v hcount
   rcases this with rfl | rfl <;> contradiction
 
@@ -250,7 +250,7 @@ lemma vEdgeCount_odd_at_endpoint {s t : HexVertex}
     intro s t trail v; induction trail; aesop;
     unfold vEdgeCount at *;
     by_cases h : v = ‹_› <;> simp_all +decide [ List.filter_cons ];
-    · split_ifs <;> simp_all +decide [ SimpleGraph.adj_comm ];
+    · split_ifs <;> simp_all +decide;
       · rename_i k hk₁ hk₂ hk;
         split_ifs at hk₂ <;> simp_all +decide [ Nat.add_mod ];
       · omega;
@@ -262,8 +262,7 @@ lemma vEdgeCount_odd_at_endpoint {s t : HexVertex}
     - 3 v-edges: pair member (v visited twice, all edges used) -/
 lemma outgoing_trail_vEdge_classify {T L : ℕ} (v : HexVertex) (k : Fin 3)
     (γ : StripTrail T L v (hexNeighbors3 v k))
-    (hv_ne_start : v ≠ paperStart)
-    (h_nonempty : 0 < γ.walk.length) :
+    (hv_ne_start : v ≠ paperStart) :
     vEdgeCount v γ.walk = 1 ∨ vEdgeCount v γ.walk = 3 := by
   have h_le := hex_edges_incident_le_three γ.walk γ.is_trail v
   have h_odd := vEdgeCount_odd_at_endpoint γ.walk γ.is_trail v hv_ne_start rfl
@@ -272,7 +271,7 @@ lemma outgoing_trail_vEdge_classify {T L : ℕ} (v : HexVertex) (k : Fin 3)
   have hle3 : vEdgeCount v γ.walk ≤ 3 := h_le
   rw [hm] at hle3
   have : m ≤ 1 := by omega
-  interval_cases m <;> simp_all [hm]
+  interval_cases m <;> simp_all
 
 /-! ## The vertex relation
 
@@ -285,7 +284,17 @@ def trailVertexSum (T L : ℕ) (v : HexVertex) : ℂ :=
   ∑ i : Fin 3, midEdgeDir v i *
     (trailObs T L v (hexNeighbors3 v i) + trailObs T L (hexNeighbors3 v i) v)
 
-/-- **Lemma 1** (Cancellation Identity / Vertex Relation).
+/- **Dead branch, commented out.**  The statement below is the vertex relation
+for `trailVertexSum`, built from `StripTrail`, which also collects trails whose
+last half-edge has already been traversed.  For those the triplet/pair
+partition at a vertex is not exhaustive, so the relation is not expected to hold
+in this form and no proof is attempted.  The correct statement, for `FreshTrail`
+(edge freshness), is `fresh_vertex_relation` (`SAWPairInvolutionProof.lean`),
+which is proved and is the one used by the main theorem.  The rest of this file
+(`StripTrail`, `tripletExtendStrip`, the trail classification lemmas, ...) is
+live: it is used through the import chain.
+
+/- **Lemma 1** (Cancellation Identity / Vertex Relation).
     For every interior vertex v ≠ paperStart, the trail-based vertex sum is zero.
 
     **WARNING**: This uses `trailVertexSum` (based on `StripTrail`), which includes
@@ -303,6 +312,7 @@ theorem trail_vertex_relation (T L : ℕ) (v : HexVertex)
     (h_nbrs_strip : ∀ i : Fin 3, PaperFinStrip T L (hexNeighbors3 v i)) :
     trailVertexSum T L v = 0 := by
   sorry
+-/
 
 /-! ## Summary of the Cancellation Identity Formalization
 

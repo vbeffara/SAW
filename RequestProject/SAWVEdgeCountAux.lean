@@ -93,7 +93,7 @@ lemma vEdgeCount_parity : ∀ (s t : HexVertex) (w : hexGraph.Walk s t) (v : Hex
   intro s t trail v; induction trail; aesop
   unfold vEdgeCount at *
   by_cases h : v = ‹_› <;> simp_all +decide [List.filter_cons]
-  · split_ifs <;> simp_all +decide [SimpleGraph.adj_comm]
+  · split_ifs <;> simp_all +decide
     · rename_i k hk₁ hk₂ hk
       split_ifs at hk₂ <;> simp_all +decide [Nat.add_mod]
     · omega

@@ -45,7 +45,7 @@ lemma v_in_support_of_two_v_edges {s t : HexVertex} (v : HexVertex)
     (h_two : vEdgeCount v trail = 2) (hs : v ≠ s) (ht : v ≠ t) :
     v ∈ trail.support := by
   contrapose! h_two; simp_all +decide [ vEdgeCount ] ;
-  rw [ List.filter_eq_nil_iff.mpr ] <;> simp_all +decide [ PaperFinStrip ]
+  rw [ List.filter_eq_nil_iff.mpr ] <;> simp_all +decide
   intro e he hv; have := trail.edges_subset_edgeSet he; simp_all +decide [ hexGraph ] ;
   have h_support : ∀ {u w : HexVertex} {p : hexGraph.Walk u w}, e ∈ p.edges → v ∈ p.support := by
     intros u w p hp; induction p <;> aesop;
@@ -134,8 +134,7 @@ lemma mkPairedWalk_is_trail
     (h_orig_trail : (prefix_walk.append
       (.cons (hexNeighbors3_adj v exit_idx) inner)).IsTrail)
     (h_fresh_k : s(hexNeighbors3 v k, v) ∉
-      (prefix_walk.append (.cons (hexNeighbors3_adj v exit_idx) inner)).edges)
-    (hv_ne_start : v ≠ paperStart) :
+      (prefix_walk.append (.cons (hexNeighbors3_adj v exit_idx) inner)).edges) :
     (mkPairedWalk v k exit_idx prefix_walk inner).IsTrail := by
   unfold mkPairedWalk; simp_all +decide [ SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_cons ] ;
   rw [ SimpleGraph.Walk.isTrail_def ] at *;
@@ -149,7 +148,7 @@ lemma vEdgeCount_ge_one_end {s : HexVertex} (v : HexVertex)
     (p : hexGraph.Walk s v) (h : 0 < p.length) :
     1 ≤ vEdgeCount v p := by
   contrapose! h; simp_all +decide [ vEdgeCount ] ;
-  induction' p with s t p ih <;> simp_all +decide [ vEdgeCount ];
+  induction' p with s t p ih <;> simp_all +decide;
   cases ‹hexGraph.Walk p ih› <;> aesop
 
 /-
@@ -158,7 +157,7 @@ The cons edge v → n has v in it, contributing 1 to vEdgeCount.
 lemma vEdgeCount_cons_start (v : HexVertex) (n : HexVertex) (hadj : hexGraph.Adj v n)
     (rest : hexGraph.Walk n t) :
     vEdgeCount v (.cons hadj rest) = (if v ∈ s(v, n) then 1 else 0) + vEdgeCount v rest := by
-  unfold vEdgeCount; split_ifs <;> simp +decide [ *, Finset.range_add_one ] ;
+  unfold vEdgeCount; split_ifs <;> simp +decide [ * ] ;
   ring
 
 /-- v is always in s(v, n). -/

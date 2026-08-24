@@ -89,7 +89,7 @@ lemma cross_bary_recon (a b c x : ℂ) :
     (cross (b - a) (c - b)) • x
       = (cross (c - b) (x - b)) • a + (cross (a - c) (x - c)) • b
         + (cross (b - a) (x - a)) • c := by
-  unfold cross; norm_num [ Complex.ext_iff ] ; ring;
+  unfold cross; norm_num [ Complex.ext_iff ] ; ring_nf;
   grind
 
 /-! ## From the strict interior to a strict convex combination -/
@@ -125,7 +125,7 @@ lemma inTriangleStrict_pos_convexCombo (a b c x : ℂ)
   · rw [ ← add_div, ← add_div, div_eq_iff ] <;> linarith [ inTriangleStrict_pos_area a b c x h1 h2 h3, cross_bary_sum a b c x ];
   · convert congr_arg ( fun z => ( cross ( b - a ) ( c - b ) ) ⁻¹ • z ) ( cross_bary_recon a b c x ) using 1;
     · rw [ smul_smul, inv_mul_cancel₀ ( ne_of_gt ( inTriangleStrict_pos_area a b c x h1 h2 h3 ) ), one_smul ];
-    · simp +decide [ div_eq_inv_mul, smul_add, smul_smul ];
+    · simp +decide [ div_eq_inv_mul, smul_add ];
       ring
 
 /-
@@ -154,7 +154,7 @@ lemma inTriangleStrict_pos_iff_convexCombo (a b c x : ℂ)
   constructor <;> intro h;
   · apply inTriangleStrict_pos_convexCombo a b c x h.left h.right.left h.right.right;
   · obtain ⟨ α, β, γ, hα, hβ, hγ, hsum, rfl ⟩ := h;
-    simp_all +decide [ Complex.ext_iff, cross ];
+    simp_all +decide [ cross ];
     rw [ ← eq_sub_iff_add_eq' ] at hsum ; subst_vars ; exact ⟨ by nlinarith, by nlinarith, by nlinarith ⟩
 
 end HexArea

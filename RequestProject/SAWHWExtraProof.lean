@@ -39,7 +39,7 @@ The hex_origin_strip GF is ≤ (1 + x) * hp_sum.
           hex_origin_strip_count(W,k) ≤ hp_walk_count(W,k-1) for k ≥ 1,
           hp_sum(W,N,x) ≥ 1 for x ≥ 0.
 -/
-lemma hex_origin_strip_sum_le (W N : ℕ) (x : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 1) :
+lemma hex_origin_strip_sum_le (W N : ℕ) (x : ℝ) (hx : 0 ≤ x) :
     ∑ k ∈ Finset.range (N + 1), (hex_origin_strip_count W k : ℝ) * x ^ k ≤
     (1 + x) * hp_sum W N x := by
   -- Split the sum: the k=0 term equals 1 (by hex_origin_strip_zero). For k ≥ 1, use hex_origin_strip_le_hp to get hex_origin_strip_count(W, k) ≤ hp_walk_count(W, k-1).

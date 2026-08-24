@@ -77,28 +77,27 @@ lemma pair_inner_loop_trail {T L : ℕ} {v : HexVertex} {k : Fin 3}
     rw [ pairDecomp ];
     all_goals norm_num [ SimpleGraph.Walk.support_append ];
     all_goals norm_cast;
-    exact?;
+    exact SimpleGraph.Walk.support_eq_cons (pairInner (id hv_ne) γ);
   aesop
 
 /-
 The reversed inner loop also forms a hex trail list.
 -/
 lemma pair_inner_loop_trail_rev {T L : ℕ} {v : HexVertex} {k : Fin 3}
-    (hv : PaperFinStrip T L v)
     (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     HexTrailList ((pairPrefix hv_ne γ).support ++
       [hexNeighbors3 v k] ++
       (pairInner hv_ne γ).reverse.support.tail ++ [v]) := by
-  have h_trail : (pairInvol hv hv_ne γ).1.walk.IsTrail := by
-    exact pairInvol hv hv_ne γ |>.1 |>.2;
-  have h_support : (pairInvol hv hv_ne γ).1.walk.support ++ [v] = (pairPrefix hv_ne γ).support ++ [hexNeighbors3 v k] ++ (pairInner hv_ne γ).reverse.support.tail ++ [v] := by
-    convert congr_arg ( fun x : List HexVertex => x ++ [ v ] ) ( show ( pairInvol hv hv_ne γ ).1.walk.support = ( pairPrefix hv_ne γ ).support ++ [ hexNeighbors3 v k ] ++ ( pairInner hv_ne γ ).reverse.support.tail from ?_ ) using 1;
+  have h_trail : (pairInvol hv_ne γ).1.walk.IsTrail := by
+    exact pairInvol hv_ne γ |>.1 |>.2;
+  have h_support : (pairInvol hv_ne γ).1.walk.support ++ [v] = (pairPrefix hv_ne γ).support ++ [hexNeighbors3 v k] ++ (pairInner hv_ne γ).reverse.support.tail ++ [v] := by
+    convert congr_arg ( fun x : List HexVertex => x ++ [ v ] ) ( show ( pairInvol hv_ne γ ).1.walk.support = ( pairPrefix hv_ne γ ).support ++ [ hexNeighbors3 v k ] ++ ( pairInner hv_ne γ ).reverse.support.tail from ?_ ) using 1;
     unfold pairInvol;
     unfold pairInvolWalk; simp +decide [ mkPairedWalk ] ;
     simp +decide [ SimpleGraph.Walk.support_append, SimpleGraph.Walk.support_cons ];
     rw [ List.dropLast_append_getLast? ];
-    cases h : ( pairInner hv_ne γ ).support <;> simp_all +decide [ SimpleGraph.Walk.support ];
+    cases h : ( pairInner hv_ne γ ).support <;> simp_all +decide;
     rw [ ← h ];
     rw [ List.getLast?_eq_some_getLast ];
     all_goals norm_num [ ← h ];
@@ -107,7 +106,7 @@ lemma pair_inner_loop_trail_rev {T L : ℕ} {v : HexVertex} {k : Fin 3}
   rotate_left;
   exact paperStart;
   exact v;
-  exact ( pairInvol hv hv_ne γ ).1.walk.append ( SimpleGraph.Walk.cons ( hexNeighbors3_adj v ( pairExitIdx hv_ne γ ) |> SimpleGraph.Adj.symm ) SimpleGraph.Walk.nil );
+  exact ( pairInvol hv_ne γ ).1.walk.append ( SimpleGraph.Walk.cons ( hexNeighbors3_adj v ( pairExitIdx hv_ne γ ) |> SimpleGraph.Adj.symm ) SimpleGraph.Walk.nil );
   · simp_all +decide [ SimpleGraph.Walk.isTrail_def ];
     grind +suggestions;
   · simp +decide [ SimpleGraph.Walk.support_append ]
@@ -129,7 +128,7 @@ lemma pair_suffix_hex_trail {T L : ℕ} {v : HexVertex} {k : Fin 3}
     exact h_last _
   generalize_proofs at *;
   rcases n : ( pairPrefix hv_ne γ ).support with ( _ | ⟨ a, _ | ⟨ b, l ⟩ ⟩ ) <;> simp_all +decide [ List.getLast? ];
-  · cases h : ( pairPrefix hv_ne γ ) <;> simp_all +decide [ SimpleGraph.Walk.support ];
+  · cases h : ( pairPrefix hv_ne γ ) <;> simp_all +decide;
     grobner;
   · have h_tail : HexTrailList (v :: hexNeighbors3 v (pairExitIdx hv_ne γ) :: (pairInner hv_ne γ).support.tail ++ [v]) := by
       have := pair_inner_loop_trail hv_ne γ
@@ -226,7 +225,7 @@ lemma pair_suffix_winding_neg {T L : ℕ} {v : HexVertex} {k : Fin 3}
       (pairInner hv_ne γ).support.tail ++ [v]) := by
   rw [ ← pair_suffix_reverse, hexWalkWinding_reverse_list' ];
   · ring;
-  · exact?;
+  · exact pair_suffix_hex_trail_rev hv_ne γ;
   · simp +arith +decide [ List.length_append ]
 
 end

@@ -152,7 +152,18 @@ lemma vertex_relation_iff_reduced (T L : ℕ) (v : HexVertex) :
   · intro h; exact (mul_eq_zero.mp h).resolve_left (midEdgeDir_zero_ne_zero v)
   · intro h; rw [h, mul_zero]
 
-/-- **Lemma 1** (Vertex Relation). For every vertex v in the strip,
+/- **Dead branch, commented out.**  The statement below is the vertex relation
+for `stripVertexSum`, i.e. for the observable built from `StripPathToMidEdge`,
+whose freshness condition is on *vertices*.  With that condition the triplet
+partition at a vertex is incomplete whenever one of the three extensions has
+already been visited, so the relation is not expected to hold in this form and
+no proof is attempted.  The correct statement, with edge freshness, is
+`fresh_vertex_relation` (`SAWPairInvolutionProof.lean`), which is proved and is
+the one used by the main theorem.  The definitions above (`stripPathObs`,
+`stripVertexSum`, `vertex_relation_iff_reduced`, ...) are kept because they are
+still referenced by the surrounding development.
+
+/- **Lemma 1** (Vertex Relation). For every vertex v in the strip,
     the vertex relation sum is zero.
 
     **WARNING**: This uses `stripPathObs` (based on `StripPathToMidEdge`),
@@ -171,5 +182,6 @@ lemma vertex_relation_strip (T L : ℕ) (v : HexVertex)
     stripVertexSum T L v = 0 := by
   rw [vertex_relation_iff_reduced]
   sorry
+-/
 
 end

@@ -46,9 +46,9 @@ lemma prefix_gives_bridge {T : ℕ}
 /-- For a walk ending at end_v (TRUE, diagCoord 0), the shift
     (-end_v.1, -end_v.2.1) sends end_v to paperStart. -/
 lemma shift_endpoint_to_paperStart {end_v : HexVertex}
-    (h_diag : end_v.1 + end_v.2.1 = 0) (h_true : end_v.2.2 = true) :
+ (h_true : end_v.2.2 = true) :
     hexShift (-end_v.1) (-end_v.2.1) end_v = paperStart := by
-  unfold hexShift paperStart; ext <;> simp <;> omega
+  unfold hexShift paperStart; ext <;> simp; omega
 
 /-- The shift (-end_v.1, -end_v.2.1) has coordinate sum 0
     when end_v has diagCoord 0. -/
@@ -75,7 +75,7 @@ lemma suffix_reversed_shifted_gives_bridge {T : ℕ}
   set q_shifted := shiftWalk dx dy q_rev;
   -- Use `cast` or `subst` with the equality hexShift dx dy end_v = paperStart to fix the walk's starting vertex type.
   have h_cast : hexShift dx dy end_v = paperStart := by
-    exact?
+    exact shift_endpoint_to_paperStart h_end_true
   generalize_proofs at *;
   refine' ⟨ ⟨ shifted_v, ⟨ _, _ ⟩, _, _ ⟩, _ ⟩;
   exact h_cast ▸ q_shifted

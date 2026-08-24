@@ -49,24 +49,24 @@ def negDCAtK_inject (N n k : ℕ) (hn : n ≤ N) (hk : k ≤ n)
     (hs_k : firstMinDCIdx s.p.1 = k) :
     HPWalkSet N k × HPWalkSet N (n - k) := by
   have hneg := minDCVal_neg' s hs_neg
-  have hf : (s.p.1.getVert k).2.2 = false := hs_k ▸ firstMinDC_is_false s.p.1 s.p.2 hneg
+  have hf : (s.p.1.getVert k).2.2 = false := hs_k ▸ firstMinDC_is_false s.p.1 hneg
   have hi : k ≤ s.p.1.length := by
     have := firstMinDCIdx_le_length s.p.1; rw [hs_k] at this; exact this
   have hmin : ∀ j, j ≤ s.p.1.length →
       (s.p.1.getVert k).1 + (s.p.1.getVert k).2.1 ≤
       (s.p.1.getVert j).1 + (s.p.1.getVert j).2.1 := by
     intro j hj; rw [← hs_k, firstMinDCIdx_dc]; exact minDCVal_le s.p.1 j hj
-  have hlen_suff : (suffixTransform s.p.1 k hi hf).length = n - k := by
+  have hlen_suff : (suffixTransform s.p.1 k hf).length = n - k := by
     rw [suffixTransform_length, s.l]
   exact (
-    ⟨⟨_, ⟨prefixTransform s.p.1 k hi hf,
-          prefixTransform_isPath s.p.1 s.p.2 k hi hf⟩,
+    ⟨⟨_, ⟨prefixTransform s.p.1 k hf,
+          prefixTransform_isPath s.p.1 s.p.2 k hf⟩,
      prefixTransform_length s.p.1 k hi hf⟩,
-     prefixTransform_strip s.p.1 s.p.2 k hi hf hmin N (le_trans hk hn)⟩,
-    ⟨⟨_, ⟨suffixTransform s.p.1 k hi hf,
-          suffixTransform_isPath s.p.1 s.p.2 k hi hf⟩,
+     prefixTransform_strip s.p.1 k hi hf hmin N (le_trans hk hn)⟩,
+    ⟨⟨_, ⟨suffixTransform s.p.1 k hf,
+          suffixTransform_isPath s.p.1 s.p.2 k hf⟩,
      hlen_suff⟩,
-     suffixTransform_strip s.p.1 s.p.2 k hi hf hmin N (by rw [s.l]; exact Nat.sub_le_of_le_add (by linarith))⟩)
+     suffixTransform_strip s.p.1 k hi hf hmin N (by rw [s.l]; exact Nat.sub_le_of_le_add (by linarith))⟩)
 
 /-
 The injection for fixed k is injective.
@@ -84,13 +84,9 @@ lemma negDCAtK_inject_injective (N n k : ℕ) (hn : n ≤ N) (hk : k ≤ n)
     unfold negDCAtK_inject at h_eq;
     simp +zetaDelta at *;
     have h_support : (prefixTransform s₁.p.1 k (by
-    exact hs₁_k ▸ firstMinDCIdx_le_length _ |> le_trans <| by simp +decide [ s₁.l ] ;) (by
     grind +qlia)).support = (prefixTransform s₂.p.1 k (by
-    exact hs₂_k ▸ firstMinDCIdx_le_length _) (by
     grind)).support ∧ (suffixTransform s₁.p.1 k (by
-    exact hs₁_k ▸ firstMinDCIdx_le_length _ |> le_trans <| by simp +decide [ s₁.l ] ;) (by
     grind +qlia)).support = (suffixTransform s₂.p.1 k (by
-    exact hs₂_k ▸ firstMinDCIdx_le_length _) (by
     grind)).support := by
       grind
     generalize_proofs at *;
@@ -112,7 +108,7 @@ lemma negDCAtK_inject_injective (N n k : ℕ) (hn : n ≤ N) (hk : k ≤ n)
       grind;
     grind;
   · have h_walk_eq : ∀ {v w : HexVertex} {p q : hexGraph.Walk v w}, p.IsPath → q.IsPath → p.length = q.length → p.support = q.support → p = q := by
-      exact?;
+      exact fun _ _ _ h => SimpleGraph.Walk.ext_support h;
     grind
 
 /-! ## Partition of saw_count_neg_dc -/
@@ -138,7 +134,7 @@ lemma neg_dc_at_k_bound (N n k : ℕ) (hn : n ≤ N) (hk : k ≤ n) :
   all_goals generalize_proofs at *;
   exact Set.univ;
   exact Set.Finite.fintype ( Set.toFinite _ );
-  exact?;
+  exact Set.fintypeUniv;
   · exact Set.image_subset_iff.mpr fun s _ => Set.mem_univ _;
   · rw [ Set.card_image_of_injective ];
     · rw [ Fintype.card_congr ( Equiv.Set.univ _ ) ] ; aesop;

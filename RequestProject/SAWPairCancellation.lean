@@ -55,11 +55,11 @@ lemma pair_winding_relation {T L : ℕ} {v : HexVertex} {k : Fin 3}
     ∃ (W_common : ℝ) (j : Fin 3),
       ((k = (fin3_other j).1 ∧ pairExitIdx hv_ne γ = (fin3_other j).2 ∧
         γ.1.winding = W_common - 4 * Real.pi / 3 ∧
-        (pairInvol hv hv_ne γ).1.winding = W_common + 4 * Real.pi / 3) ∨
+        (pairInvol hv_ne γ).1.winding = W_common + 4 * Real.pi / 3) ∨
        (k = (fin3_other j).2 ∧ pairExitIdx hv_ne γ = (fin3_other j).1 ∧
         γ.1.winding = W_common + 4 * Real.pi / 3 ∧
-        (pairInvol hv hv_ne γ).1.winding = W_common - 4 * Real.pi / 3)) ∧
-      (pairInvol hv hv_ne γ).1.len = γ.1.len :=
+        (pairInvol hv_ne γ).1.winding = W_common - 4 * Real.pi / 3)) ∧
+      (pairInvol hv_ne γ).1.len = γ.1.len :=
   pair_winding_relation_geom hv hv_ne γ
 
 /-! ## Algebraic helpers for pair_exp_cancellation
@@ -81,26 +81,26 @@ private lemma fin3_other_pair_cancel (v : HexVertex) (j_idx : Fin 3) :
   · unfold fin3_other; simp +decide [ *, midEdgeDir_j_relation ] ; ring_nf ;
     unfold j lam; norm_num [ pow_succ ] ; ring_nf ;
     erw [ show ( starRingEnd ℂ ( Complex.exp ( Complex.I * Real.pi * ( -5 / 24 ) ) ) ) ^ 4 = ( starRingEnd ℂ ( Complex.exp ( Complex.I * Real.pi * ( -5 / 24 ) ) ^ 4 ) ) by simp +decide [ map_pow ] ] ; norm_num [ Complex.exp_re, Complex.exp_im, ← Complex.exp_nat_mul ] ; ring_nf ; norm_num [ mul_div ] ;
-    norm_num [ show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring, show Real.pi * 5 / 6 = Real.pi - Real.pi / 6 by ring ] ; ring ; norm_num;
+    norm_num [ show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring, show Real.pi * 5 / 6 = Real.pi - Real.pi / 6 by ring ] ; ring_nf ; norm_num;
     constructor <;> ring;
-  · unfold fin3_other; simp +decide [ midEdgeDir_j_relation, j_cube_eq_one', j_sq_eq_conj' ] ; ring_nf;
+  · unfold fin3_other; simp +decide [ midEdgeDir_j_relation ] ; ring_nf;
     unfold lam j; norm_num [ pow_succ ] ; ring_nf; norm_num;
     erw [ show ( starRingEnd ℂ ) ( Complex.exp ( - ( Complex.I * Real.pi * ( 5 / 24 ) ) ) ) ^ 4 = ( starRingEnd ℂ ) ( Complex.exp ( - ( Complex.I * Real.pi * ( 5 / 24 ) ) ) ^ 4 ) by rw [ map_pow ] ] ; norm_num [ Complex.exp_re, Complex.exp_im, ← Complex.exp_nat_mul ] ; ring_nf ; norm_num [ mul_div ] ;
-    norm_num [ show Real.pi * 5 / 6 = Real.pi - Real.pi / 6 by ring, show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
+    norm_num [ show Real.pi * 5 / 6 = Real.pi - Real.pi / 6 by ring, show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
     constructor <;> ring
 
 private lemma exp_shift_minus' (W : ℝ) :
     Complex.exp (-Complex.I * ↑sigma * ↑(W - 4 * Real.pi / 3)) =
     Complex.exp (-Complex.I * ↑sigma * ↑W) * conj lam ^ 4 := by
-  rw [ show lam = Complex.exp ( -I * ( 5 * Real.pi / 24 ) ) from rfl ] ; rw [ ← Complex.exp_conj ] ; rw [ ← Complex.exp_nat_mul ] ; rw [ ← Complex.exp_add ] ; push_cast [ sigma ] ; ring;
-  norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im ] ; ring;
-  norm_num [ Complex.normSq, Complex.inv_re, Complex.inv_im, Complex.conj_ofReal ] ; ring ; norm_num
+  rw [ show lam = Complex.exp ( -I * ( 5 * Real.pi / 24 ) ) from rfl ] ; rw [ ← Complex.exp_conj ] ; rw [ ← Complex.exp_nat_mul ] ; rw [ ← Complex.exp_add ] ; push_cast [ sigma ] ; ring_nf;
+  norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im ] ; ring_nf;
+  norm_num [ Complex.normSq, Complex.inv_re, Complex.inv_im, Complex.conj_ofReal ] ; ring_nf ; norm_num
 
 private lemma exp_shift_plus' (W : ℝ) :
     Complex.exp (-Complex.I * ↑sigma * ↑(W + 4 * Real.pi / 3)) =
     Complex.exp (-Complex.I * ↑sigma * ↑W) * lam ^ 4 := by
   unfold lam
-  rw [← Complex.exp_nat_mul, ← Complex.exp_add]; norm_num [sigma]; ring
+  rw [← Complex.exp_nat_mul, ← Complex.exp_add]; norm_num [sigma]; ring_nf
 
 /-- The exp constraint for pair cancellation.
 
@@ -113,7 +113,7 @@ lemma pair_exp_cancellation {T L : ℕ} {v : HexVertex} {k : Fin 3}
     (γ : FreshIncomingPair T L v k) :
     midEdgeDir v k * Complex.exp (-Complex.I * ↑sigma * ↑γ.1.winding) +
     midEdgeDir v (pairExitIdx hv_ne γ) *
-      Complex.exp (-Complex.I * ↑sigma * ↑(pairInvol hv hv_ne γ).1.winding) = 0 := by
+      Complex.exp (-Complex.I * ↑sigma * ↑(pairInvol hv_ne γ).1.winding) = 0 := by
   obtain ⟨W_common, j_idx, h_cases, _⟩ := pair_winding_relation hv hv_ne γ
   have h := fin3_other_pair_cancel v j_idx
   rcases h_cases with ⟨hk, hexit, hw1, hw2⟩ | ⟨hk, hexit, hw1, hw2⟩ <;>
@@ -135,18 +135,18 @@ lemma pair_contrib_cancels {T L : ℕ} (v : HexVertex) {k : Fin 3}
     (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     midEdgeDir v k * γ.1.weight +
-    midEdgeDir v (pairExitIdx hv_ne γ) * (pairInvol hv hv_ne γ).1.weight = 0 := by
-  have h_len := pairInvol_length hv hv_ne γ
+    midEdgeDir v (pairExitIdx hv_ne γ) * (pairInvol hv_ne γ).1.weight = 0 := by
+  have h_len := pairInvol_length hv_ne γ
   have h_exp := pair_exp_cancellation hv hv_ne γ
   unfold FreshTrail.weight walkWeight
   rw [h_len]
   -- Factor out (↑xc)^ℓ
   have : midEdgeDir v k * (Complex.exp (-Complex.I * ↑sigma * ↑γ.1.winding) * ↑xc ^ γ.1.len) +
       midEdgeDir v (pairExitIdx hv_ne γ) *
-        (Complex.exp (-Complex.I * ↑sigma * ↑(pairInvol hv hv_ne γ).1.winding) * ↑xc ^ γ.1.len) =
+        (Complex.exp (-Complex.I * ↑sigma * ↑(pairInvol hv_ne γ).1.winding) * ↑xc ^ γ.1.len) =
       (midEdgeDir v k * Complex.exp (-Complex.I * ↑sigma * ↑γ.1.winding) +
        midEdgeDir v (pairExitIdx hv_ne γ) *
-        Complex.exp (-Complex.I * ↑sigma * ↑(pairInvol hv hv_ne γ).1.winding)) * ↑xc ^ γ.1.len := by
+        Complex.exp (-Complex.I * ↑sigma * ↑(pairInvol hv_ne γ).1.winding)) * ↑xc ^ γ.1.len := by
     ring
   rw [this, h_exp, zero_mul]
 

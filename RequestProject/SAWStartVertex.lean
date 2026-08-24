@@ -48,6 +48,9 @@ neighbours of `paperStart` and `dᵢ` for the corresponding directions
 import Mathlib
 import RequestProject.SAWStripBoundarySum
 import RequestProject.SAWVEdgeCountAux
+import RequestProject.SAWStartVertexOrientation
+import RequestProject.SAWStartVertexLoop
+import RequestProject.SAWStartVertexWinding
 
 open Real Complex
 
@@ -423,15 +426,15 @@ orientation argument supplies is the choice of representative.) -/
 turns by `-4π/3`. -/
 lemma paperStart_inner_winding_one (T L : ℕ)
     (γ : FreshTrail T L (hexNeighbors3 paperStart 1) paperStart) :
-    γ.winding = -(4 * Real.pi / 3) := by
-  sorry
+    γ.winding = -(4 * Real.pi / 3) :=
+  paperStart_inner_winding_one_aux T L γ
 
 /-- **Geometric input.**  A configuration at the mid-edge `(n₂, paperStart)`
 turns by `4π/3`. -/
 lemma paperStart_inner_winding_two (T L : ℕ)
     (γ : FreshTrail T L (hexNeighbors3 paperStart 2) paperStart) :
-    γ.winding = 4 * Real.pi / 3 := by
-  sorry
+    γ.winding = 4 * Real.pi / 3 :=
+  paperStart_inner_winding_two_aux T L γ
 
 /-- The two members of a pair contribute opposite (purely imaginary) terms. -/
 lemma paperStart_pair_term_zero (l : ℕ) :

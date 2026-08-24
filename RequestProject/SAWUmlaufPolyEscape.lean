@@ -61,13 +61,13 @@ lemma clippedPiece_cycleEdge_classify (W : List ℂ) (k : ℕ)
       convert h_e_in_P using 1
       generalize_proofs at *; (
       unfold HexArea.cycleEdges closedEdges;
-      refine' List.ext_get _ _ <;> simp +decide [ List.get ];
+      refine' List.ext_get _ _ <;> simp +decide;
       · cases P <;> simp +arith +decide at *;
-      · intro n hn hn'; rcases n with ( _ | n ) <;> simp_all +decide [ List.getElem_append, List.getElem_rotate ] ;
+      · intro n hn hn'; rcases n with ( _ | n ) <;> simp_all +decide ;
         grind +qlia))
     generalize_proofs at *; (
     have := chordPiece_cycleEdge_or_diag W k hk1 hk u v hu hv P hP e h_e_in_P; ( have := mem_closedEdges_rotate P s e; ( simp_all +decide [ HexArea.cycleEdges ] ; ) );
-    rw [ List.mem_iff_get ] at he; obtain ⟨ i, hi ⟩ := he; simp_all +decide [ List.get ] ;
+    rw [ List.mem_iff_get ] at he; obtain ⟨ i, hi ⟩ := he; simp_all +decide ;
     grind +splitIndPred)
 
 /-
@@ -101,7 +101,7 @@ lemma vertex_escape_source_mem (W : List ℂ) (h4 : 4 ≤ W.length)
     x ∈ ((⋃ s ∈ ((closedEdges W).filter
         (fun e => decide (e.1 ≠ x) && decide (e.2 ≠ x)) ++ diags),
         segment ℝ s.1 s.2)ᶜ) := by
-  simp_all +decide [ Set.ext_iff ];
+  simp_all +decide;
   rintro a b ( ⟨ hab, ha, hb ⟩ | hab );
   · convert simple_vertex_not_on_far_edge W h4 hsimple x hxW ( a, b ) hab ( by tauto ) ( by tauto ) using 1;
   · exact hdiagavoid a b hab
@@ -281,8 +281,8 @@ lemma polygon_nonincident_edges_form_simpleArc
       intro e he
       have h_chainEdges_subset_closedEdges : e ∈ closedEdges (W.rotate r) := by
         rcases n : W.rotate r with ( _ | ⟨ a, _ | ⟨ b, l ⟩ ⟩ ) <;> simp_all +decide [ HexArea.chainEdges, closedEdges ];
-        rw [ List.mem_iff_get ] at *; obtain ⟨ i, hi ⟩ := he; simp_all +decide [ List.get ] ;
-        refine' Or.inr ⟨ ⟨ i, _ ⟩, _ ⟩ <;> simp_all +decide [ Fin.add_def, Nat.mod_eq_of_lt ];
+        rw [ List.mem_iff_get ] at *; obtain ⟨ i, hi ⟩ := he; simp_all +decide ;
+        refine' Or.inr ⟨ ⟨ i, _ ⟩, _ ⟩ <;> simp_all +decide;
         grind +qlia;
         grind;
       have h_chainEdges_subset_closedEdges : ∀ e ∈ HexArea.chainEdges (W.rotate r).tail, e.1 ∈ (W.rotate r).tail ∧ e.2 ∈ (W.rotate r).tail := by
@@ -308,9 +308,9 @@ lemma polygon_nonincident_edges_form_simpleArc
       cases he' <;> simp_all +decide [ HexArea.chainEdges ];
       rw [ List.mem_iff_get ] at *;
       obtain ⟨ n, hn ⟩ := ‹∃ n, _›; use ⟨ n, by
-        grind ⟩ ; simp_all +decide [ List.get ] ;
+        grind ⟩ ; simp_all +decide ;
       grind;
-    ext; simp [h_chainEdges_subset_closedEdges, h_closedEdges_subset_chainEdges];
+    ext; simp;
     grind
 
 /-- **Boundary-to-exterior routing without a diagonal.**  This is the first
@@ -338,7 +338,6 @@ lemma vertex_escape_joinedIn_arbitrarily_far_no_diag
 `RequestProject.SAWUmlaufChordCorner` (imported above), where it also carries the
 strict-extremality *direction* at the rooted endpoint that the corner escape
 theorem consumes. -/
-
 
 /-- **Boundary-to-exterior routing with one valid diagonal.**  This is the
 second geometric leaf.  The diagonal misses the source and every nonincident
@@ -499,10 +498,7 @@ lemma vertex_escape_reaches_norm_gt (W : List ℂ) (hsimple : PolygonSimple W)
         s.1 ≠ e.1 → s.1 ≠ e.2 → s.2 ≠ e.1 → s.2 ≠ e.2 →
         Disjoint (segment ℝ s.1 s.2) (segment ℝ e.1 e.2))
     (hdiagint : ∀ s ∈ diags, InteriorChord W s.1 s.2)
-    (R : ℝ) (hR : 0 < R)
-    (hS : ∀ s ∈ ((closedEdges W).filter
-        (fun e => decide (e.1 ≠ x) && decide (e.2 ≠ x)) ++ diags),
-        ∀ z ∈ segment ℝ s.1 s.2, ‖z‖ < R) :
+    (R : ℝ) :
     ∃ p : ℂ, R < ‖p‖ ∧
       JoinedIn ((⋃ s ∈ ((closedEdges W).filter
           (fun e => decide (e.1 ≠ x) && decide (e.2 ≠ x)) ++ diags),
@@ -558,7 +554,7 @@ lemma vertex_escape_joinedIn_large (W : List ℂ) (hsimple : PolygonSimple W)
   have hqcompl : q ∈ (⋃ s ∈ S, segment ℝ s.1 s.2)ᶜ :=
     HexArea.mem_compl_iUnion_segments_of_norm_gt S R q hS hqR
   obtain ⟨p, hpR, hxp⟩ := vertex_escape_reaches_norm_gt W hsimple x hxW diags
-    hdiagx hdiagcard hdiagavoid hsource hdiags hdiagint R hR hS
+    hdiagx hdiagcard hdiagavoid hsource hdiags hdiagint R
   have hxq : JoinedIn (⋃ s ∈ S, segment ℝ s.1 s.2)ᶜ x q :=
     vertex_escape_joinedIn_of_reaches_norm_gt S R hR hS hxp hpR hqR
   exact ⟨R, q, hR, hq, hqR, hS, hqcompl, hxq⟩
@@ -789,7 +785,7 @@ lemma third_vertex_incident_edge_or_between
       ((x, y) ∈ closedEdges W ∨ (y, x) ∈ closedEdges W)) ∨
     (∃ r tl, W.rotate r = u :: x :: v :: tl) ∨
     (∃ r tl, W.rotate r = v :: x :: u :: tl) := by
-  unfold closedEdges at *; simp_all +decide [ List.mem_append, List.mem_cons ] ;
+  unfold closedEdges at *; simp_all +decide ;
   by_cases h : ∃ y, y ≠ u ∧ y ≠ v ∧ (x, y) ∈ W.zip (W.rotate 1) ∨ y ≠ u ∧ y ≠ v ∧ (y, x) ∈ W.zip (W.rotate 1);
   · grind;
   · -- Since there's no y satisfying the conditions, the only possibility is that u and v are consecutive to x.
@@ -806,19 +802,19 @@ lemma third_vertex_incident_edge_or_between
           exact h_consecutive hnd x hxW
         obtain ⟨q, hq⟩ : ∃ q, (x, q) ∈ W.zip (W.rotate 1) := by
           rw [ List.mem_iff_get ] at *;
-          obtain ⟨ n, hn ⟩ := hxW; use W.get ⟨ ( n + 1 ) % W.length, Nat.mod_lt _ ( by linarith ) ⟩ ; simp +decide [ hn, List.getElem?_eq_getElem, Nat.mod_eq_of_lt ] ;
+          obtain ⟨ n, hn ⟩ := hxW; use W.get ⟨ ( n + 1 ) % W.length, Nat.mod_lt _ ( by linarith ) ⟩ ; simp +decide ;
           rw [ List.mem_iff_get ] ; use ⟨ n, by
-            simp +decide [ List.length_zip, List.length_rotate ] ⟩ ; simp +decide [ hn, List.getElem_rotate ] ;
+            simp +decide [ List.length_zip, List.length_rotate ] ⟩ ; simp +decide [ List.getElem_rotate ] ;
           exact hn
         use p, q;
         simp_all +decide [ List.mem_iff_get ];
         obtain ⟨ n, hn₁, hn₂ ⟩ := hp; obtain ⟨ m, hm₁, hm₂ ⟩ := hq; simp_all +decide [ List.getElem_rotate ] ;
         have := List.nodup_iff_injective_get.mp hnd; have := @this ⟨ ( n + 1 ) % W.length, by
           exact Nat.mod_lt _ ( by linarith ) ⟩ ⟨ m, by
-          exact lt_of_lt_of_le m.2 ( by simp ) ⟩ ; simp_all +decide [ Nat.mod_eq_of_lt ] ;
+          exact lt_of_lt_of_le m.2 ( by simp ) ⟩ ; simp_all +decide ;
         generalize_proofs at *;
         intro H; have := ‹Function.Injective W.get› ( show W.get ⟨ n, by linarith ⟩ = W.get ⟨ ( m + 1 ) % W.length, by linarith ⟩ from by aesop ) ; simp_all +decide [ Fin.ext_iff ] ;
-        have := Nat.mod_add_div ( m + 1 + 1 ) W.length; simp_all +decide [ Nat.mod_eq_of_lt ] ;
+        have := Nat.mod_add_div ( m + 1 + 1 ) W.length; simp_all +decide ;
         nlinarith [ show ( m + 1 + 1 : ℕ ) / W.length = 0 by nlinarith ];
       have h_consecutive : ∃ r tl, W.rotate r = [p, x, q] ++ tl :=
         HexArea.consec_edges_triple W hnd p x q hp hq hpq
@@ -870,7 +866,7 @@ complement.
 lemma other_piece_vertex_not_on_valid_diagonal
     (W : List ℂ) (h4 : 4 ≤ W.length) (hsimple : PolygonSimple W)
     (hnd : polyCycNondeg W) (k : ℕ)
-    (hk1 : 1 ≤ k) (hk : k + 1 ≤ W.length)
+ (hk : k + 1 ≤ W.length)
     (u v : ℂ) (hu : W[0]? = some u) (hv : W[k]? = some v)
     (hdiag : ∀ e ∈ closedEdges W, u ≠ e.1 → u ≠ e.2 → v ≠ e.1 → v ≠ e.2 →
         Disjoint (segment ℝ u v) (segment ℝ e.1 e.2))
@@ -883,7 +879,7 @@ lemma other_piece_vertex_not_on_valid_diagonal
   · grind +splitIndPred;
   · grind +suggestions;
   · rcases hP with ( rfl | rfl );
-    · unfold HexArea.chordLeft at hxP; simp_all +decide [ List.Nodup ] ;
+    · unfold HexArea.chordLeft at hxP; simp_all +decide ;
       rw [ List.mem_iff_getElem ] at *; aesop;
     · contrapose! hxP; simp_all +decide [ HexArea.chordRight ] ;
       exact Or.inl ( by rw [ List.mem_iff_get ] ; exact ⟨ ⟨ 0, by aesop ⟩, by aesop ⟩ )
@@ -959,12 +955,12 @@ lemma chord_ear_other_escape_walk (W : List ℂ) (h4 : 4 ≤ W.length)
       (by simp)
       (by
         intro s hs; simp only [List.mem_singleton] at hs; subst hs
-        exact other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk1 hk u v hu hv
+        exact other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk u v hu hv
           hdiag P hP x hxW hxP)
       (by
         exact vertex_escape_source_mem W h4 hsimple x hxW [(u, v)] (by
           intro s hs; simp only [List.mem_singleton] at hs; subst hs
-          exact other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk1 hk u v hu hv
+          exact other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk u v hu hv
             hdiag P hP x hxW hxP))
       (by intro s hs; simp only [List.mem_singleton] at hs; subst hs; exact hdiag)
       (by intro s hs; simp only [List.mem_singleton] at hs; subst hs; exact hint)
@@ -1346,7 +1342,7 @@ lemma chord_ear_empty_other (W : List ℂ) (hsimple : PolygonSimple W)
     consumed by `chord_ear_lift`.
 -/
 lemma chordLeft_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
-    (hk : k + 1 ≤ W.length) (hWnd : W.Nodup) (s : ℕ) (a' b' c' : ℂ)
+    (hk : k + 1 ≤ W.length) (s : ℕ) (a' b' c' : ℂ)
     (rest0 : List ℂ)
     (hrotP : (HexArea.chordLeft W k).rotate s = a' :: b' :: c' :: rest0)
     (hbu : b' ≠ W[0]!) (hbv : b' ≠ W[k]!) :
@@ -1360,36 +1356,36 @@ lemma chordLeft_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
         convert congr_arg ( fun l : List ℂ => l[1]! ) hrotP using 1
         generalize_proofs at *;
         · grind;
-        · rw [ ← hrotP ] ; simp +decide [ add_comm, List.getElem?_rotate ] ;
+        · rw [ ← hrotP ] ; simp +decide [ add_comm ] ;
           rw [ List.getElem?_rotate ] ;
           · rw [ add_comm, HexArea.chordLeft ] ; aesop;
           · grind +suggestions
       generalize_proofs at *;
       rw [ hb'_eq, add_comm 1 s ];
-      unfold HexArea.chordLeft; simp +decide [ List.getElem?_take, Nat.mod_lt _ ( by linarith : 0 < k + 1 ) ] ;
+      unfold HexArea.chordLeft; simp +decide [ Nat.mod_lt _ ( by linarith : 0 < k + 1 ) ] ;
       rfl;
     constructor <;> contrapose! hbu;
     · aesop;
     · have : i = k := by
         linarith [ Nat.mod_lt ( s + 1 ) ( by linarith : 0 < k + 1 ) ]
-      rw [this] at hi_bounds; simp_all +decide [ Nat.mod_eq_of_lt ] ;
+      rw [this] at hi_bounds; simp_all +decide ;
   -- By definition of $i$, we know that $a' = W[i - 1]$, $b' = W[i]$, and $c' = W[i + 1]$.
   have ha' : a' = W[i - 1] := by
     have ha' : a' = (HexArea.chordLeft W k)[s % (k + 1)]! := by
       replace hrotP := congr_arg List.head? hrotP; simp_all +decide [ List.rotate ] ;
       simp_all +decide [ HexArea.chordLeft ];
-      cases hrotP <;> simp_all +decide [ Nat.mod_lt ];
+      cases hrotP <;> simp_all +decide;
       linarith [ Nat.mod_lt s ( Nat.succ_pos k ) ];
     have h_mod : s % (k + 1) = (s + 1) % (k + 1) - 1 := by
       rw [ Nat.ModEq.symm ];
       exact Nat.mod_eq_of_lt ( show ( s + 1 ) % ( k + 1 ) - 1 < k + 1 from lt_of_le_of_lt ( Nat.sub_le _ _ ) ( Nat.mod_lt _ ( Nat.succ_pos _ ) ) );
       simp +decide [ ← ZMod.natCast_eq_natCast_iff, Nat.cast_sub ( show 1 ≤ ( s + 1 ) % ( k + 1 ) from hi_bounds.1 ) ];
     convert ha' using 1;
-    simp +decide [ HexArea.chordLeft, List.getElem?_take, List.getElem?_drop, h_mod ];
+    simp +decide [ HexArea.chordLeft, List.getElem?_take, h_mod ];
     rw [ if_pos ( Nat.le_of_lt ( Nat.mod_lt _ ( Nat.succ_pos _ ) ) ), List.getElem?_eq_getElem ] ; aesop
   have hb' : b' = W[i] := by
     replace hrotP := congr_arg List.tail hrotP; simp_all +decide [ HexArea.chordLeft ] ;
-    replace hrotP := congr_arg List.head? hrotP; simp_all +decide [ List.getElem_rotate ] ;
+    replace hrotP := congr_arg List.head? hrotP; simp_all +decide ;
     rw [ List.getElem?_eq_some_iff ] at hrotP;
     rw [ ← hrotP.choose_spec, List.getElem_rotate ];
     simp +decide [ add_comm, List.length_take, hk ]
@@ -1398,7 +1394,7 @@ lemma chordLeft_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
       have hc' : c' = ((HexArea.chordLeft W k).rotate s)[2]! := by
         aesop;
       convert hc' using 1;
-      simp +decide [ List.getElem_rotate, Nat.mod_eq_of_lt ];
+      simp +decide;
       rw [ List.getElem?_rotate ];
       · rw [ add_comm, HexArea.chordLeft ];
         rw [ List.length_take, min_eq_left hk ];
@@ -1412,9 +1408,9 @@ lemma chordLeft_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
                 · rcases k with ( _ | _ | k ) <;> simp_all +arith +decide [ Nat.mod_eq_of_lt ];
                   · linarith;
                   · grobner ];
-    simp +decide [ HexArea.chordLeft, List.getElem?_take, List.getElem?_drop, hk ];
+    simp +decide [ HexArea.chordLeft, List.getElem?_take ];
     rw [ if_pos ( by linarith ), List.getElem?_eq_getElem ] ; aesop;
-  use i; simp_all +decide [ List.rotate_eq_drop_append_take ] ;
+  use i; simp_all +decide ;
   rw [ List.rotate_eq_drop_append_take ];
   · rw [ List.drop_eq_getElem_cons ];
     rw [ Nat.sub_add_cancel ( by linarith ) ];
@@ -1447,9 +1443,9 @@ lemma chordRight_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
   set t := (s + 1) % m with ht;
   have h_t_range : 1 ≤ t ∧ t < m - 1 := by
     have ht_range : b' = (HexArea.chordRight W k)[t]! := by
-      have := List.getElem_rotate ( HexArea.chordRight W k ) s ( 1 : ℕ ) ?_ <;> simp_all +decide [ List.getElem?_eq_getElem, Nat.mod_eq_of_lt ];
+      have := List.getElem_rotate ( HexArea.chordRight W k ) s ( 1 : ℕ ) ?_ <;> simp_all +decide;
       simp_all +decide [ add_comm, HexArea.chordRight ];
-      cases min_cases 1 W.length <;> simp_all +decide [ Nat.mod_eq_of_lt ];
+      cases min_cases 1 W.length <;> simp_all +decide;
       rw [ List.getElem?_eq_getElem ];
       rw [ Option.getD_some ];
     constructor;
@@ -1463,7 +1459,7 @@ lemma chordRight_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
       replace hrotP := congr_arg List.head? hrotP; simp_all +decide [ List.rotate ] ;
       cases hrotP <;> simp_all +decide [ HexArea.chordRight ];
       · cases min_cases 1 W.length <;> aesop;
-      · cases min_cases 1 W.length <;> simp_all +decide [ Nat.mod_eq_of_lt ];
+      · cases min_cases 1 W.length <;> simp_all +decide;
         linarith [ Nat.mod_lt s ( by linarith : 0 < W.length - k + 1 ) ];
     have h_a'_index : (s % m) = t - 1 := by
       rw [ Nat.ModEq.symm ];
@@ -1483,7 +1479,7 @@ lemma chordRight_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
       convert congr_arg ( fun l => l[1]! ) hrotP using 1;
       · aesop;
       · rw [ ← hrotP ];
-        simp +decide [ List.getElem?_rotate ];
+        simp +decide;
         rw [ List.getElem?_rotate ];
         · rw [ add_comm, HexArea.chordRight_length ];
           finiteness;
@@ -1500,8 +1496,8 @@ lemma chordRight_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
       convert h_c' using 1;
       simp +zetaDelta at *;
       rw [ List.getElem?_rotate ];
-      · simp +arith +decide [ HexArea.chordRight, hk.le ];
-        rw [ min_eq_left ( by linarith ) ] ; ring;
+      · simp +arith +decide [ HexArea.chordRight ];
+        rw [ min_eq_left ( by linarith ) ] ; ring_nf;
       · simp +arith +decide [ HexArea.chordRight ];
         omega;
     convert h_c' using 1;
@@ -1514,7 +1510,7 @@ lemma chordRight_interior_ear_extract (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
   · grind;
   · omega;
   · have h_rotate : W.rotate (k + t - 1) = List.map (fun i => W[(k + t - 1 + i) % W.length]!) (List.range W.length) := by
-      refine' List.ext_get _ _ <;> simp +decide [ List.getElem?_eq_getElem ];
+      refine' List.ext_get _ _ <;> simp +decide;
       intro n hn; rw [ List.getElem_rotate ] ;
       rw [ add_comm, List.getElem?_eq_getElem ] ; aesop;
     rcases W with ( _ | ⟨ x, _ | ⟨ y, _ | ⟨ z, W ⟩ ⟩ ⟩ ) <;> simp_all +decide [ List.range_succ_eq_map ];

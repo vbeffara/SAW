@@ -233,13 +233,13 @@ lemma base_chord_is_diagonal (a b c w : ℂ) (rest : List ℂ)
   · have := chord_disjoint_ear_ab a b c rest z y hsimple e he hb1 hb2 hz.2
       (by rcases hy.1 with rfl | rfl <;>
         [exact left_mem_segment _ _ _; exact right_mem_segment _ _ _])
-      hb_not_in_segment ha_not_in_segment
+      ha_not_in_segment
       (by exact fun h => by simp_all +decide [HexArea.cross])
     exact this.le_bot ⟨hp₁, hp₂⟩
   · have := chord_disjoint_ear_bc a b c rest z y hsimple e he hb1 hb2 hz.2
       (by rcases hy.1 with rfl | rfl <;>
         [exact left_mem_segment _ _ _; exact right_mem_segment _ _ _])
-      hb_not_in_segment hc_not_in_segment
+      hc_not_in_segment
       (by exact fun h => by simp_all +decide [HexArea.cross])
     exact this.le_bot ⟨hp₁, hp₂⟩
 

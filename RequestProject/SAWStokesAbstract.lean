@@ -30,7 +30,6 @@ theorem abstract_stokes_trivial {V : Type*} [Fintype V]
     over neighbors, and we can rearrange by edges. -/
 theorem stokes_rearrange {V : Type*} [Fintype V] [DecidableEq V]
     {N : ℕ}
-    (neighbor : V → Fin N → V)
     (weight : V → Fin N → ℂ)
     (h_relation : ∀ v : V, ∑ i : Fin N, weight v i = 0) :
     ∑ v : V, ∑ i : Fin N, weight v i = 0 :=

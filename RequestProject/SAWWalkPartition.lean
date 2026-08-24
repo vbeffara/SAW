@@ -79,9 +79,9 @@ lemma walk_penultimate_adj {s v : HexVertex}
     (trail : hexGraph.Walk s v) (h_trail : trail.IsTrail)
     (h : 0 < trail.length) :
     ∃ w : HexVertex, hexGraph.Adj w v ∧ w ∈ trail.support := by
-  induction' trail with w hw ih
-  · contradiction
-  · grind +suggestions
+  have hnn : ¬ trail.Nil := SimpleGraph.Walk.not_nil_iff_lt_length.2 h
+  exact ⟨trail.penultimate, SimpleGraph.Walk.adj_penultimate hnn,
+    SimpleGraph.Walk.getVert_mem_support trail (trail.length - 1)⟩
 
 /-! ## Triplet extension/retraction -/
 

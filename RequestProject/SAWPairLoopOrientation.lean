@@ -42,8 +42,12 @@ and the final assembly, moved here unchanged from
 
 import Mathlib
 import RequestProject.SAWPairLoopWinding
+import RequestProject.SAWPairLoopPrefix
 import RequestProject.SAWUmlaufPtWindRay
 import RequestProject.SAWVEdgeCountAux
+import RequestProject.SAWCornerOrient
+import RequestProject.SAWHexEdgeGeometry
+import RequestProject.SAWCornerSignTools
 
 open Real Complex ComplexConjugate Filter Topology
 open HexArea
@@ -68,7 +72,7 @@ lemma strip_embed_re_ge_one (T L : ℕ) (u : HexVertex) (hu : PaperFinStrip T L 
   obtain ⟨x, y, b⟩ := u
   obtain ⟨hinf, -⟩ := hu
   cases b
-  · simp only [PaperInfStrip, if_false] at hinf
+  · simp only [PaperInfStrip] at hinf
     have h : x + y ≤ -1 := hinf.2
     have : ((x : ℝ) + y) ≤ -1 := by exact_mod_cast h
     simp only [correctHexEmbed]
@@ -385,23 +389,271 @@ lemma pairLoop_ptWind_paperStart (hv : PaperFinStrip T L v) (hv_ne : v ≠ paper
   ptWind_paperStart_of_hexCycle T L _ (pairLoop_verts_strip hv hv_ne γ)
     (paperStart_not_mem_pairLoop hv hv_ne γ) (pairLoop_isChain hv_ne γ)
 
+/-! ### The shape of the loop and the escape along the third edge -/
+
+/-- The data of the loop `v :: nex :: tl ++ [v]`, collected from
+`RequestProject.SAWPairLoopWinding`. -/
+lemma pairLoop_shape (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k) :
+    (pairInner hv_ne γ).support
+        = hexNeighbors3 v (pairExitIdx hv_ne γ) :: (pairInner hv_ne γ).support.tail ∧
+      1 ≤ (pairInner hv_ne γ).support.tail.length ∧
+      (hexNeighbors3 v (pairExitIdx hv_ne γ) ::
+          (pairInner hv_ne γ).support.tail).getLast (List.cons_ne_nil _ _)
+        = hexNeighbors3 v k ∧
+      HexTrailList (v :: ((hexNeighbors3 v (pairExitIdx hv_ne γ) ::
+        (pairInner hv_ne γ).support.tail) ++ [v])) ∧
+      (hexNeighbors3 v (pairExitIdx hv_ne γ) :: (pairInner hv_ne γ).support.tail).Nodup ∧
+      pairLoopList hv_ne γ = v :: ((hexNeighbors3 v (pairExitIdx hv_ne γ) ::
+        (pairInner hv_ne γ).support.tail) ++ [v]) := by
+  set nex := hexNeighbors3 v (pairExitIdx hv_ne γ) with hnex
+  set tl := (pairInner hv_ne γ).support.tail with htl
+  have hsupp : (pairInner hv_ne γ).support = nex :: tl := pairInner_support_head hv_ne γ
+  have hsuppLen : (pairInner hv_ne γ).support.length = (pairInner hv_ne γ).length + 1 :=
+    SimpleGraph.Walk.length_support _
+  have hM1 : 1 ≤ tl.length := by
+    have h := pairInner_length_pos hv_ne γ
+    have : (nex :: tl).length = (pairInner hv_ne γ).length + 1 := by rw [← hsupp]; exact hsuppLen
+    simp only [List.length_cons] at this
+    omega
+  have hlast : (nex :: tl).getLast (List.cons_ne_nil _ _) = hexNeighbors3 v k := by
+    have h0 := SimpleGraph.Walk.getLast_support (pairInner hv_ne γ)
+    simp only [← hsupp]
+    exact h0
+  have htrail : HexTrailList (v :: ((nex :: tl) ++ [v])) := by
+    have h1 := pair_suffix_hex_trail hv_ne γ
+    rw [← pairLoopList_eq] at h1
+    rw [pairLoopList, hsupp] at h1
+    exact h1
+  have hnodup : (nex :: tl).Nodup := by
+    have h1 := pairInner_support_nodup hv_ne γ
+    rwa [hsupp] at h1
+  exact ⟨hsupp, hM1, hlast, htrail, hnodup, by rw [pairLoopList, hsupp]⟩
+
+/-- The loop polygon is the embedded polygon of the loop list. -/
+lemma pairLoopPoly_eq (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k) :
+    hexEmbeddedPolygon (pairLoopList hv_ne γ) = pairLoopPoly hv_ne γ := by
+  rw [hexEmbeddedPolygon, pairLoopList, pairLoopPoly]
+  congr 1
+  have hcat : v :: ((pairInner hv_ne γ).support ++ [v])
+      = (v :: (pairInner hv_ne γ).support) ++ [v] := rfl
+  rw [hcat, List.dropLast_concat]
+
+lemma pairLoopList_len4 (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k) :
+    4 ≤ (pairLoopList hv_ne γ).length := by
+  obtain ⟨-, hM1, -, -, -, hloop⟩ := pairLoop_shape hv_ne γ
+  rw [hloop]
+  simp only [List.length_cons, List.length_append]
+  omega
+
+lemma pairLoopList_closed (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k) :
+    (pairLoopList hv_ne γ).head? = (pairLoopList hv_ne γ).getLast? := by
+  obtain ⟨-, -, -, -, -, hloop⟩ := pairLoop_shape hv_ne γ
+  rw [hloop]
+  have hcat : v :: ((hexNeighbors3 v (pairExitIdx hv_ne γ) ::
+      (pairInner hv_ne γ).support.tail) ++ [v])
+      = (v :: hexNeighbors3 v (pairExitIdx hv_ne γ) ::
+          (pairInner hv_ne γ).support.tail) ++ [v] := rfl
+  rw [show (v :: ((hexNeighbors3 v (pairExitIdx hv_ne γ) ::
+      (pairInner hv_ne γ).support.tail) ++ [v])).getLast? = some v by
+    rw [hcat, List.getLast?_concat]]
+  rfl
+
+/-- **The third neighbour of `v` is not on the loop.**  A loop vertex uses two
+of its three edges for the loop; the prefix reaches `n_m` and leaves it towards
+`v`, which would need two more. -/
+lemma arriveNbr_not_mem_pairLoop (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+    (γ : FreshIncomingPair T L v k) :
+    hexNeighbors3 v (pairArriveIdx hv_ne γ) ∉ (v :: (pairInner hv_ne γ).support) := by
+  refine pair_prefix_vertex_not_mem_loop hv_ne γ (paperStart_not_mem_pairLoop hv hv_ne γ) _ ?_
+    (hexNeighbors3_adj v (pairArriveIdx hv_ne γ)).ne'
+  rw [pairPrefix_support_split hv_ne γ]
+  exact List.mem_append_right _ (by simp)
+
+/-! ### The winding around the third neighbour, transported along the prefix -/
+
+/-- Every closed edge of the loop polygon is an embedded lattice edge between
+two vertices of the loop. -/
+lemma pairLoop_cycleEdge_data (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k) :
+    ∀ e ∈ HexArea.cycleEdges (pairLoopPoly hv_ne γ), ∃ c d : HexVertex, hexGraph.Adj c d ∧
+      c ∈ (v :: (pairInner hv_ne γ).support) ∧ d ∈ (v :: (pairInner hv_ne γ).support) ∧
+      e = (correctHexEmbed c, correctHexEmbed d) := by
+  intro e he
+  have he' : e ∈ closedEdges (pairLoopPoly hv_ne γ) := by
+    rwa [HexArea.cycleEdges_eq_closedEdges] at he
+  obtain ⟨-, -, -, htrail, -, hloopeq⟩ := pairLoop_shape hv_ne γ
+  obtain ⟨c, d, hcd, hecd⟩ := hexEmbeddedPolygon_closedEdge_adj (pairLoopList hv_ne γ)
+    (pairLoopList_len4 hv_ne γ) (by rw [hloopeq]; exact htrail)
+    (pairLoopList_closed hv_ne γ) e (by rw [pairLoopPoly_eq]; exact he')
+  have hmemP : ∀ z : HexVertex, correctHexEmbed z ∈ pairLoopPoly hv_ne γ →
+      z ∈ (v :: (pairInner hv_ne γ).support) := by
+    intro z hz
+    rw [pairLoopPoly, List.mem_map] at hz
+    obtain ⟨z', hz', hzz⟩ := hz
+    rwa [correctHexEmbed_injective hzz] at hz'
+  refine ⟨c, d, hcd, ?_, ?_, hecd⟩
+  · exact hmemP c (by have h := closedEdges_fst_mem _ _ he'; rwa [hecd] at h)
+  · exact hmemP d (by have h := closedEdges_snd_mem _ _ he'; rwa [hecd] at h)
+
+/-- The prefix, with its final vertex `v` removed: a lattice path from
+`paperStart` to the third neighbour `n_m` of `v`. -/
+lemma pairPrefix_dropLast_data (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k) :
+    ∃ hne : (pairPrefix hv_ne γ).support.dropLast ≠ [],
+      (pairPrefix hv_ne γ).support.dropLast.head hne = paperStart ∧
+      (pairPrefix hv_ne γ).support.dropLast.getLast hne
+        = hexNeighbors3 v (pairArriveIdx hv_ne γ) ∧
+      List.IsChain hexGraph.Adj (pairPrefix hv_ne γ).support.dropLast ∧
+      v ∉ (pairPrefix hv_ne γ).support.dropLast := by
+  classical
+  set nm := hexNeighbors3 v (pairArriveIdx hv_ne γ) with hnm
+  set S := (pairPrefix hv_ne γ).support with hS
+  have hsplit : S = S.dropLast.dropLast ++ [nm, v] := pairPrefix_support_split hv_ne γ
+  have hcat : S = (S.dropLast.dropLast ++ [nm]) ++ [v] := by
+    rw [hsplit]; simp
+  have hdl : S.dropLast = S.dropLast.dropLast ++ [nm] := by
+    conv_lhs => rw [hcat]
+    exact List.dropLast_concat
+  have hne : S.dropLast ≠ [] := by
+    rw [hdl]; exact List.append_ne_nil_of_right_ne_nil _ (by simp)
+  have hScat : S = S.dropLast ++ [v] := by rw [hdl]; exact hcat
+  refine ⟨hne, ?_, ?_, ?_, ?_⟩
+  · -- the head of the prefix support is `paperStart`
+    have hheadq : S.head? = some paperStart := by
+      have h1 : S = paperStart :: S.tail := by
+        rw [hS]; exact SimpleGraph.Walk.support_eq_cons _
+      rw [h1]; rfl
+    have h2 := List.head?_append_of_ne_nil (l₂ := [v]) S.dropLast hne
+    rw [← hScat] at h2
+    exact (List.head_eq_iff_head?_eq_some hne).2 (by rw [← h2]; exact hheadq)
+  · exact (List.getLast_eq_iff_getLast?_eq_some hne).2 (by rw [hdl]; exact List.getLast?_concat)
+  · exact ((pairPrefix hv_ne γ).isChain_adj_support).dropLast
+  · -- `v` occurs exactly once in the prefix support, namely at its end
+    letI : BEq HexVertex := instBEqOfDecidableEq
+    have hcount : List.count v S = 1 := by
+      rw [hS, pairPrefix]
+      exact SimpleGraph.Walk.count_support_takeUntil_eq_one _ _
+    have hsplit2 : List.count v S = List.count v S.dropLast + 1 := by
+      conv_lhs => rw [hScat]
+      rw [List.count_append]
+      simp
+    have hzero : List.count v S.dropLast = 0 := by omega
+    rw [List.count_eq_zero] at hzero
+    exact hzero
+
 /-- **The third neighbour of `v` is outside the loop.**  The prefix runs from
 `paperStart` to `v` and, by 3-regularity, cannot meet the loop before `v` (a
 prefix visit to a loop vertex would need two more free edges there); so `n_m`
-and `paperStart` lie in the same component of the complement, and the winding
-number is constant on components. -/
+and `paperStart` are joined by a lattice path avoiding the loop, along which the
+winding number is constant. -/
 lemma pairLoop_ptWind_arrive_of_start (hv : PaperFinStrip T L v)
     (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L v k)
     (hstart : ptWind (correctHexEmbed paperStart) (pairLoopPoly hv_ne γ) = 0) :
     ptWind (correctHexEmbed (hexNeighbors3 v (pairArriveIdx hv_ne γ)))
       (pairLoopPoly hv_ne γ) = 0 := by
-  sorry
+  obtain ⟨hne, hhead, hlast, hchain, hvnot⟩ := pairPrefix_dropLast_data hv_ne γ
+  have hoff : ∀ w ∈ (pairPrefix hv_ne γ).support.dropLast,
+      w ∉ (v :: (pairInner hv_ne γ).support) := by
+    intro w hw
+    refine pair_prefix_vertex_not_mem_loop hv_ne γ (paperStart_not_mem_pairLoop hv hv_ne γ)
+      w (List.dropLast_subset _ hw) ?_
+    rintro rfl
+    exact hvnot hw
+  have hkey := hex_ptWind_eq_of_chain (pairLoopPoly hv_ne γ) (v :: (pairInner hv_ne γ).support)
+    (pairLoop_cycleEdge_data hv_ne γ) _ hne hchain hoff
+  rw [hhead, hlast] at hkey
+  rw [← hkey]
+  exact hstart
 
 lemma pairLoop_ptWind_arrive (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     ptWind (correctHexEmbed (hexNeighbors3 v (pairArriveIdx hv_ne γ)))
       (pairLoopPoly hv_ne γ) = 0 :=
   pairLoop_ptWind_arrive_of_start hv hv_ne γ (pairLoop_ptWind_paperStart hv hv_ne γ)
+
+/-- **Escape along the third edge.**  The points of the third edge at `v` other
+than `v` itself are not wound around by the loop. -/
+lemma pairLoop_ptWind_third_edge (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+    (γ : FreshIncomingPair T L v k)
+    (hout : ptWind (correctHexEmbed (hexNeighbors3 v (pairArriveIdx hv_ne γ)))
+      (pairLoopPoly hv_ne γ) = 0)
+    (rho : ℝ) (hr0 : 0 < rho) (hr1 : rho ≤ 1) :
+    ptWind (correctHexEmbed v + rho • midEdgeDir v (pairArriveIdx hv_ne γ))
+      (pairLoopPoly hv_ne γ) = 0 := by
+  set m := pairArriveIdx hv_ne γ with hm
+  set nm := hexNeighbors3 v m with hnm
+  have hadj : hexGraph.Adj v nm := hexNeighbors3_adj v m
+  have hdir : correctHexEmbed nm = correctHexEmbed v + midEdgeDir v m := by
+    rw [midEdgeDir, hnm]; ring
+  have hnotmem := arriveNbr_not_mem_pairLoop hv hv_ne γ
+  rw [← hout]
+  refine HexArea.ptWind_eq_of_segment_avoids _ _ _ ?_
+  intro e he
+  rw [Set.disjoint_left]
+  intro w hw hwe
+  obtain ⟨a, b, ha, hb, hab, hweq⟩ := hw
+  -- the travelled point is `e v + s • dm` with `rho ≤ s ≤ 1`
+  set s : ℝ := a * rho + b with hs
+  have hws : w = correctHexEmbed v + s • midEdgeDir v m := by
+    rw [← hweq, hdir, hs]
+    have h1 : a • (correctHexEmbed v + rho • midEdgeDir v m)
+        + b • (correctHexEmbed v + midEdgeDir v m)
+        = (a + b) • correctHexEmbed v + (a * rho + b) • midEdgeDir v m := by
+      module
+    rw [h1, hab, one_smul]
+  have hsge : rho ≤ s := by nlinarith
+  have hsle : s ≤ 1 := by nlinarith
+  have hseg : w ∈ segment ℝ (correctHexEmbed v) (correctHexEmbed nm) := by
+    refine ⟨1 - s, s, by linarith, by linarith, by ring, ?_⟩
+    rw [hws, hdir]
+    module
+  have hwne : w ≠ correctHexEmbed v := by
+    intro hcon
+    rw [hcon] at hws
+    have : s • midEdgeDir v m = 0 := by
+      have := hws
+      simpa using this.symm
+    have hd0 : midEdgeDir v m ≠ 0 := by
+      intro h0
+      have hone := hex_edge_norm_one' v nm hadj
+      rw [midEdgeDir] at h0
+      rw [h0] at hone
+      simp at hone
+    rcases smul_eq_zero.mp this with h | h
+    · linarith
+    · exact hd0 h
+  -- the edge `e` of the polygon is an embedded lattice edge with `nm` off it
+  rw [HexArea.cycleEdges_eq_closedEdges, ← pairLoopPoly_eq hv_ne γ] at he
+  obtain ⟨-, -, -, htrail, -, -⟩ := pairLoop_shape hv_ne γ
+  obtain ⟨c, d, hcd, hecd⟩ := hexEmbeddedPolygon_closedEdge_adj (pairLoopList hv_ne γ)
+    (pairLoopList_len4 hv_ne γ) (by rw [(pairLoop_shape hv_ne γ).2.2.2.2.2] at *; exact htrail)
+    (pairLoopList_closed hv_ne γ) _ he
+  have hmemP : ∀ z : HexVertex, correctHexEmbed z ∈ pairLoopPoly hv_ne γ →
+      z ∈ (v :: (pairInner hv_ne γ).support) := by
+    intro z hz
+    rw [pairLoopPoly, List.mem_map] at hz
+    obtain ⟨z', hz', hzz⟩ := hz
+    rwa [correctHexEmbed_injective hzz] at hz'
+  have hc : c ∈ (v :: (pairInner hv_ne γ).support) := by
+    refine hmemP c ?_
+    have := closedEdges_fst_mem (pairLoopPoly hv_ne γ) _
+      (by rw [pairLoopPoly_eq] at he; exact he)
+    rw [hecd] at this
+    exact this
+  have hd : d ∈ (v :: (pairInner hv_ne γ).support) := by
+    refine hmemP d ?_
+    have := closedEdges_snd_mem (pairLoopPoly hv_ne γ) _
+      (by rw [pairLoopPoly_eq] at he; exact he)
+    rw [hecd] at this
+    exact this
+  have hnc : nm ≠ c := by
+    intro h
+    rw [← h] at hc
+    exact hnotmem hc
+  have hnd : nm ≠ d := by
+    intro h
+    rw [← h] at hd
+    exact hnotmem hd
+  rw [hecd] at hwe
+  exact hex_third_edge_avoids v nm c d hadj hcd hnc hnd w hseg hwne hwe
 
 /-- **Convexity of the corner from the third neighbour being outside.**  At a
 honeycomb vertex the third direction lies in the reflex sector spanned by the
@@ -413,7 +665,109 @@ lemma pair_corner_turn_sign_of_outside (hv : PaperFinStrip T L v)
       (pairLoopPoly hv_ne γ) = 0) :
     0 < (hexWalkWinding (pairLoopList hv_ne γ) + pairCornerTurn hv_ne γ)
           * pairCornerTurn hv_ne γ := by
-  sorry
+  obtain ⟨hsupp, hM1, hlast, htrail, hnodup, hloop⟩ := pairLoop_shape hv_ne γ
+  set ex := pairExitIdx hv_ne γ with hex
+  set m := pairArriveIdx hv_ne γ with hm
+  set nex := hexNeighbors3 v ex with hnex
+  set nk := hexNeighbors3 v k with hnk
+  set tl := (pairInner hv_ne γ).support.tail with htl
+  set u := correctHexEmbed v with hu
+  set nu := correctHexEmbed nex with hnu
+  set pu := correctHexEmbed nk with hpu
+  have hexk : ex ≠ k := pairExitIdx_ne hv_ne γ
+  -- the polygon of the loop
+  have hpoly : pairLoopPoly hv_ne γ = u :: nu :: tl.map correctHexEmbed := by
+    rw [pairLoopPoly, hsupp]; rfl
+  have h3 : 3 ≤ (u :: nu :: tl.map correctHexEmbed).length := by
+    simp only [List.length_cons, List.length_map]; omega
+  have hsimple : PolygonSimple (u :: nu :: tl.map correctHexEmbed) := by
+    have hcl : (pairLoopList hv_ne γ).tail.dropLast.Nodup := by
+      rw [hloop]
+      show ((nex :: tl) ++ [v]).dropLast.Nodup
+      rw [List.dropLast_concat]
+      exact hnodup
+    have := hexEmbeddedPolygon_polygonSimple (pairLoopList hv_ne γ) (pairLoopList_len4 hv_ne γ)
+      (by rw [hloop]; exact htrail) (pairLoopList_closed hv_ne γ) hcl
+    rwa [pairLoopPoly_eq, hpoly] at this
+  have hgetLast : (u :: nu :: tl.map correctHexEmbed).getLast? = some pu := by
+    have h1 : (u :: nu :: tl.map correctHexEmbed) = (v :: nex :: tl).map correctHexEmbed := by
+      simp [hu, hnu]
+    rw [h1, List.getLast?_map]
+    have h2 : (v :: nex :: tl).getLast? = some nk := by
+      have h3 := List.getLast?_eq_some_getLast (l := nex :: tl) (List.cons_ne_nil _ _)
+      rw [hlast] at h3
+      simpa using h3
+    rw [h2]; rfl
+  have hn1 : ‖nu - u‖ = 1 := hex_edge_norm_one' v nex (hexNeighbors3_adj v ex)
+  have hp1 : ‖pu - u‖ = 1 := hex_edge_norm_one' v nk (hexNeighbors3_adj v k)
+  have hdk : pu - u = midEdgeDir v k := rfl
+  have hde : nu - u = midEdgeDir v ex := rfl
+  have hX : HexArea.cross (pu - u) (nu - u) ≠ 0 := by
+    rw [hdk, hde]
+    exact hex_corner_cross_ne_zero v k ex (Ne.symm hexk)
+  have hoff : ∀ e ∈ closedEdges (u :: nu :: tl.map correctHexEmbed), e.1 ≠ u → e.2 ≠ u →
+      u ∉ segment ℝ e.1 e.2 := by
+    have hbase := hexEmbeddedPolygon_vertex_not_mem_edge (pairLoopList hv_ne γ)
+      (pairLoopList_len4 hv_ne γ) (by rw [hloop]; exact htrail) (pairLoopList_closed hv_ne γ) v
+    rwa [pairLoopPoly_eq, hpoly] at hbase
+  have hzero : ∃ η > 0, ∀ ρ : ℝ, 0 < ρ → ρ < η →
+      ptWind (u - ρ • (pu - u) - ρ • (nu - u)) (u :: nu :: tl.map correctHexEmbed) = 0 := by
+    refine ⟨1, one_pos, fun rho hr0 hr1 => ?_⟩
+    have hthird : midEdgeDir v m = -(midEdgeDir v k + midEdgeDir v ex) :=
+      midEdgeDir_third v m k ex (pairArriveIdx_ne_k hv_ne γ)
+        (pairArriveIdx_ne_exit hv_ne γ) (Ne.symm hexk)
+    have hpt : u - rho • (pu - u) - rho • (nu - u) = u + rho • midEdgeDir v m := by
+      rw [hthird, hdk, hde]; module
+    rw [hpt, ← hpoly]
+    exact pairLoop_ptWind_third_edge hv hv_ne γ hout rho hr0 (le_of_lt hr1)
+  have hor := HexArea.corner_orient_of_third_edge u nu pu (tl.map correctHexEmbed)
+    h3 hsimple hgetLast hn1 hp1 hX hoff hzero
+  -- the signed Umlaufsatz for the loop
+  have hturn := hex_closed_loop_turning_signed v nex nk tl hM1 hlast htrail hnodup
+  have hcorner : Complex.arg ((nu - u) / (u - pu)) = pairCornerTurn hv_ne γ := by
+    have h1 : (nu - u) / (u - pu) = -midEdgeDir v ex / midEdgeDir v k := by
+      rw [hde, show u - pu = -(pu - u) by ring, hdk, div_neg, neg_div]
+    rw [h1, pairCornerTurn]
+  have hmapeq : (v :: nex :: tl).map correctHexEmbed = u :: nu :: tl.map correctHexEmbed := by
+    simp [hu, hnu]
+  rw [hmapeq] at hturn
+  rw [← hloop] at hturn
+  rw [hcorner] at hturn
+  -- the sign of the corner turn is the sign of the cross product
+  have hwne : u - pu ≠ 0 := by
+    intro h0
+    have hz : pu - u = 0 := by rw [show pu - u = -(u - pu) by ring, h0, neg_zero]
+    rw [hz] at hp1
+    simp at hp1
+  have hflip : HexArea.cross (u - pu) (nu - u) = -HexArea.cross (pu - u) (nu - u) := by
+    simp only [HexArea.cross, Complex.sub_re, Complex.sub_im]; ring
+  set X : ℝ := HexArea.cross (u - pu) (nu - u) with hXdef
+  have hXne : X ≠ 0 := by
+    rw [hflip]
+    simpa using hX
+  rcases lt_trichotomy X 0 with hneg | hzz | hpos
+  · have hcr : HexArea.cross (u - pu) (nu - u) < 0 := by rw [← hXdef]; exact hneg
+    have hturnneg : pairCornerTurn hv_ne γ < 0 := by
+      rw [← hcorner]
+      exact arg_neg_of_cross_neg _ _ hwne hcr
+    have hsh : ¬ (0 < HexArea.shoelace2 (u :: nu :: tl.map correctHexEmbed)) := by
+      intro hc
+      have := hor.mp hc
+      linarith
+    rw [if_neg hsh] at hturn
+    rw [hturn]
+    have := Real.pi_pos
+    nlinarith
+  · exact absurd hzz hXne
+  · have hcr : 0 < HexArea.cross (u - pu) (nu - u) := by rw [← hXdef]; exact hpos
+    have hturnpos : 0 < pairCornerTurn hv_ne γ := by
+      rw [← hcorner]
+      exact arg_pos_of_cross_pos _ _ hwne hcr
+    have hsh : 0 < HexArea.shoelace2 (u :: nu :: tl.map correctHexEmbed) := hor.mpr hpos
+    rw [if_pos hsh] at hturn
+    rw [hturn]
+    have := Real.pi_pos
+    nlinarith
 
 /-- **The remaining geometric input.**  The total turning of the loop and the
 turn of the loop at `v` have the same sign: the corner of the loop at `v` is
@@ -513,10 +867,10 @@ lemma pair_loop_turning_eq (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
 /-- The two members of a pair share their prefix, hence their first edge. -/
 lemma pair_fullSupport_take_two (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
-    γ.1.fullSupport.take 2 = (pairInvol hv hv_ne γ).1.fullSupport.take 2 := by
+    γ.1.fullSupport.take 2 = (pairInvol hv_ne γ).1.fullSupport.take 2 := by
   have h2 : 2 ≤ (pairPrefix hv_ne γ).support.length := by
     rw [pairPrefix_support_split hv_ne γ]; simp
-  rw [original_fullSupport_eq hv_ne γ, paired_fullSupport_eq hv hv_ne γ]
+  rw [original_fullSupport_eq hv_ne γ, paired_fullSupport_eq hv_ne γ]
   simp only [List.append_assoc]
   rw [List.take_append_of_le_length h2, List.take_append_of_le_length h2]
 
@@ -527,11 +881,11 @@ theorem pair_winding_relation_geom_raw (hv : PaperFinStrip T L v) (hv_ne : v ≠
     ∃ (W_common : ℝ) (jj : Fin 3),
       ((k = (fin3_other jj).1 ∧ pairExitIdx hv_ne γ = (fin3_other jj).2 ∧
         γ.1.rawWinding = W_common - 4 * Real.pi / 3 ∧
-        (pairInvol hv hv_ne γ).1.rawWinding = W_common + 4 * Real.pi / 3) ∨
+        (pairInvol hv_ne γ).1.rawWinding = W_common + 4 * Real.pi / 3) ∨
        (k = (fin3_other jj).2 ∧ pairExitIdx hv_ne γ = (fin3_other jj).1 ∧
         γ.1.rawWinding = W_common + 4 * Real.pi / 3 ∧
-        (pairInvol hv hv_ne γ).1.rawWinding = W_common - 4 * Real.pi / 3)) ∧
-      (pairInvol hv hv_ne γ).1.len = γ.1.len := by
+        (pairInvol hv_ne γ).1.rawWinding = W_common - 4 * Real.pi / 3)) ∧
+      (pairInvol hv_ne γ).1.len = γ.1.len := by
   refine ⟨hexWalkWinding (pairPrefix hv_ne γ).support, pairArriveIdx hv_ne γ, ?_, ?_⟩
   · have hsplit := pair_winding_split hv_ne γ
     have hsplitr := pair_winding_split_rev hv hv_ne γ
@@ -548,7 +902,7 @@ theorem pair_winding_relation_geom_raw (hv : PaperFinStrip T L v) (hv_ne : v ≠
       refine ⟨h2, h1, ?_, ?_⟩
       · rw [hsplit, he, hturn, hc]; ring
       · rw [hsplitr, her, hrev, hturn, hc]; ring
-  · exact pairInvol_length hv hv_ne γ
+  · exact pairInvol_length hv_ne γ
 
 /-- The winding relation for loop-reversed pairs, in the exact form consumed by
     `pair_exp_cancellation`.  Both members of the pair share their first edge,
@@ -558,16 +912,16 @@ theorem pair_winding_relation_geom (hv : PaperFinStrip T L v) (hv_ne : v ≠ pap
     ∃ (W_common : ℝ) (jj : Fin 3),
       ((k = (fin3_other jj).1 ∧ pairExitIdx hv_ne γ = (fin3_other jj).2 ∧
         γ.1.winding = W_common - 4 * Real.pi / 3 ∧
-        (pairInvol hv hv_ne γ).1.winding = W_common + 4 * Real.pi / 3) ∨
+        (pairInvol hv_ne γ).1.winding = W_common + 4 * Real.pi / 3) ∨
        (k = (fin3_other jj).2 ∧ pairExitIdx hv_ne γ = (fin3_other jj).1 ∧
         γ.1.winding = W_common + 4 * Real.pi / 3 ∧
-        (pairInvol hv hv_ne γ).1.winding = W_common - 4 * Real.pi / 3)) ∧
-      (pairInvol hv hv_ne γ).1.len = γ.1.len := by
+        (pairInvol hv_ne γ).1.winding = W_common - 4 * Real.pi / 3)) ∧
+      (pairInvol hv_ne γ).1.len = γ.1.len := by
   obtain ⟨W, jj, hcases, hlen⟩ := pair_winding_relation_geom_raw hv hv_ne γ
   set c := hexHeadTurn hexOrigin γ.1.fullSupport with hc
   have h1 : γ.1.winding = c + γ.1.rawWinding := γ.1.winding_eq
-  have h2 : (pairInvol hv hv_ne γ).1.winding
-      = c + (pairInvol hv hv_ne γ).1.rawWinding := by
+  have h2 : (pairInvol hv_ne γ).1.winding
+      = c + (pairInvol hv_ne γ).1.rawWinding := by
     rw [FreshTrail.winding_eq, hc,
       hexHeadTurn_congr hexOrigin (pair_fullSupport_take_two hv hv_ne γ)]
   refine ⟨W + c, jj, ?_, hlen⟩

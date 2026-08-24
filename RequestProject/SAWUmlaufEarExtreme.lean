@@ -89,7 +89,7 @@ lemma convexCombo_re_im (a b c : ℂ) (α β γ : ℝ) :
     (α • a + β • b + γ • c).re = α * a.re + β * b.re + γ * c.re ∧
     (α • a + β • b + γ • c).im = α * a.im + β * b.im + γ * c.im := by
   constructor <;> simp [Complex.add_re, Complex.add_im, Complex.real_smul,
-    Complex.mul_re, Complex.mul_im] <;> ring
+    Complex.mul_re, Complex.mul_im]
 
 /-
 **A strict interior point is never lexicographically minimal among the
@@ -121,7 +121,7 @@ lemma inTriangleStrict_not_lexMin (a b c x : ℂ) (h : inTriangleStrict a b c x)
       grind;
     have h_im_eq : α * (a.im - x.im) + β * (b.im - x.im) + γ * (c.im - x.im) = 0 := by
       rw [hx]
-      simp [Complex.ext_iff];
+      simp;
       linear_combination -h_sum * ( α * a.im + β * b.im + γ * c.im );
     exact ⟨ by nlinarith, by nlinarith, by nlinarith ⟩;
   unfold inTriangleStrict at h;

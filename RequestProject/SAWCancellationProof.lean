@@ -53,14 +53,14 @@ lemma j_cube_eq_one' : j ^ 3 = 1 := by
 -/
 lemma j_sum_zero' : (1 : ℂ) + j + j ^ 2 = 0 := by
   norm_num [ Complex.ext_iff, sq ];
-  norm_num [ j_eq_complex ] ; ring ; norm_num;
+  norm_num [ j_eq_complex ] ; ring_nf ; norm_num;
 
 /-
 j² = conj(j).
 -/
 lemma j_sq_eq_conj' : j ^ 2 = conj j := by
   unfold j; norm_num [ pow_two, Complex.ext_iff ] ;
-  norm_num [ Complex.exp_re, Complex.exp_im, ( by ring : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 ) ] ; ring ; norm_num;
+  norm_num [ Complex.exp_re, Complex.exp_im, ( by ring : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 ) ] ; ring_nf ; norm_num;
 
 /-! ## Direction vector properties -/
 
@@ -70,7 +70,7 @@ lemma midEdgeDir_zero_ne_zero (v : HexVertex) : midEdgeDir v 0 ≠ 0 := by
   unfold midEdgeDir hexNeighbors3
   cases b
   · -- FALSE vertex: direction to TRUE(x,y) is 1
-    simp only [ite_false]
+    simp only
     show correctHexEmbed (falseNeighbors x y 0) - correctHexEmbed (x, y, false) ≠ 0
     simp only [falseNeighbors]
     rw [false_to_true_dir]; exact one_ne_zero

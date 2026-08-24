@@ -14,7 +14,7 @@ attribute [local instance] Classical.propDecidable
 
 set_option maxHeartbeats 8000000
 
-def extraPrefix (W n k : ℕ) (s : SAW paperStart n) (hk_le : k ≤ n) : SAW paperStart k :=
+def extraPrefix (n k : ℕ) (s : SAW paperStart n) (hk_le : k ≤ n) : SAW paperStart k :=
   ⟨s.p.1.getVert k,
    ⟨s.p.1.take k, walk_take_isPath s.p.1 s.p.2 k⟩,
    by rw [SimpleGraph.Walk.take_length]; simp [s.l, min_eq_left hk_le]⟩
@@ -23,20 +23,20 @@ lemma extraPrefix_in_bridge (W n k : ℕ) (s : SAW paperStart n)
     (hs_strip : ∀ v ∈ s.p.1.support, -(↑(W + 1) : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0)
     (h_exists : ∃ j, j ≤ s.p.1.length ∧ (s.p.1.getVert j).1 + (s.p.1.getVert j).2.1 = -(↑(W + 1) : ℤ))
     (hk_eq : lastDCIndex s.p.1 (-(↑(W + 1) : ℤ)) h_exists = k) (hk_le : k ≤ n) :
-    let b := extraPrefix W n k s hk_le
+    let b := extraPrefix n k s hk_le
     b.w.1 + b.w.2.1 = -(↑(W + 1) : ℤ) ∧
     ∀ v ∈ b.p.1.support, -(↑(W + 1) : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0 := by
   unfold extraPrefix
   refine' ⟨ _, fun v hv => _ ⟩
   · grind +suggestions
-  · exact hs_strip v (by convert List.mem_append_left _ hv using 1; convert walk_support_take_drop s.p.1 k (by linarith [s.l]) using 1)
+  · exact hs_strip v (by convert List.mem_append_left _ hv using 1; convert walk_support_take_drop s.p.1 k using 1)
 
 lemma extraVertex_false (W n k : ℕ) (s : SAW paperStart n)
     (hs_strip : ∀ v ∈ s.p.1.support, -(↑(W + 1) : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0)
     (h_exists : ∃ j, j ≤ s.p.1.length ∧ (s.p.1.getVert j).1 + (s.p.1.getVert j).2.1 = -(↑(W + 1) : ℤ))
     (hk_eq : lastDCIndex s.p.1 (-(↑(W + 1) : ℤ)) h_exists = k) (hk_lt : k < n) :
     (s.p.1.getVert k).2.2 = false ∧ (s.p.1.getVert k).1 + (s.p.1.getVert k).2.1 = -(↑(W + 1) : ℤ) := by
-  convert lastDCIndex_is_false' s.p.1 s.p.2 W hs_strip h_exists ?_
+  convert lastDCIndex_is_false' s.p.1 W hs_strip h_exists ?_
   · rw [← hk_eq, lastDCIndex_dc]; norm_num
   · linarith [s.l]
 
@@ -88,10 +88,10 @@ lemma dropToSuffix_injective (n k : ℕ) (b : SAW paperStart k) (s₁ s₂ : SAW
     (hk_le : k ≤ n) (h1 : (s₁.p.1.take k).support = b.p.1.support)
     (h2 : (s₂.p.1.take k).support = b.p.1.support)
     (h_eq : dropToSuffix n k b s₁ hk_le h1 = dropToSuffix n k b s₂ hk_le h2) : s₁ = s₂ := by
-  contrapose! h_eq; simp_all +decide [Finset.ext_iff]
+  contrapose! h_eq; simp_all +decide
   have h_support : (s₁.p.1.drop k).support = (s₂.p.1.drop k).support → False := by
-    intro h; exact h_eq (suffix_fiber_injective n k s₁ s₂ (by simp [s₁.l, hk_le]) (by simp [s₂.l, hk_le]) (by aesop) (by aesop))
-  intro h; have := congr_arg (fun x => x.p.1.support) h; simp_all +decide [SimpleGraph.Walk.support_copy]
+    intro h; exact h_eq (suffix_fiber_injective n k s₁ s₂ (by aesop) (by aesop))
+  intro h; have := congr_arg (fun x => x.p.1.support) h; simp_all +decide
   exact h_support (by simpa [dropToSuffix] using this)
 
 lemma dropToSuffix_relaxed (W n k : ℕ) (b : SAW paperStart k) (s : SAW paperStart n)
@@ -129,7 +129,7 @@ lemma fiber_bound (W n k : ℕ) (hk_lt : k < n)
         refine' not_not.mpr ( le_trans _ ( relaxed_suffix_le_narrow W b.w hb_false hb_dc _ ) );
         refine' Finset.card_le_card_of_injOn _ _ _;
         use fun s => if h : ( s.p.1.take k ).support = b.p.1.support then dropToSuffix n k b s ( by linarith ) h else dropToSuffix n k b s₀ ( by linarith ) hs₀.2.2;
-        · intro s hs; simp_all +decide [ Set.MapsTo ] ;
+        · intro s hs; simp_all +decide ;
           convert dropToSuffix_relaxed W n k b s _ _ _ _ _ using 1;
           all_goals norm_num [ hs.2.2 ];
           all_goals try linarith;
@@ -138,7 +138,7 @@ lemma fiber_bound (W n k : ℕ) (hk_lt : k < n)
           exact hs.2.1.choose_spec;
         · intro s hs t ht h_eq;
           simp +zetaDelta at *;
-          split_ifs at h_eq ; simp_all +decide [ dropToSuffix_injective ];
+          split_ifs at h_eq ; simp_all +decide;
           · exact dropToSuffix_injective n k b s t ( by linarith ) ( by tauto ) ( by tauto ) h_eq;
           · tauto;
           · tauto;

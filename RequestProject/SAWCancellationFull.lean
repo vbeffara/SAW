@@ -56,7 +56,6 @@ lemma vEdgeCount_single_edge (v u w : HexVertex) (hadj : hexGraph.Adj u w) :
     has exactly 1 v-edge (the new edge). -/
 lemma extend_gives_one_v_edge {s v : HexVertex} (j : Fin 3)
     (trail : hexGraph.Walk s (hexNeighbors3 v j))
-    (h_trail : trail.IsTrail)
     (h_no_v : vEdgeCount v trail = 0) :
     vEdgeCount v (trail.append (.cons (hexNeighbors3_adj v j).symm .nil)) = 1 := by
   rw [vEdgeCount_append, h_no_v, zero_add]
@@ -98,7 +97,7 @@ lemma retract_extend_gives_j {s v : HexVertex} (j : Fin 3)
       vEdgeCount v prefix_trail = 0 ∧
       k = j := by
   -- Use the fact that the length of the appended walk is the length of the original walk plus one.
-  simp [append_cons_nil_length];
+  simp;
   grind
 
 /-! ## The vertex relation for paths in the strip
@@ -119,11 +118,10 @@ Each triplet sums to zero by triplet_cancellation. -/
 For paths (not just trails), only 0 and 1 v-edges are possible.
 -/
 lemma path_vEdgeCount_zero_or_one {s v : HexVertex}
-    (trail : hexGraph.Walk s v) (h_path : trail.IsPath)
-    (h_sv : s ≠ v) :
+    (trail : hexGraph.Walk s v) (h_path : trail.IsPath) :
     vEdgeCount v trail = 0 ∨ vEdgeCount v trail = 1 := by
   have h_vEdgeCount_le_one : vEdgeCount v trail ≤ 1 := by
-    exact?;
+    exact path_vEdgeCount_le_one trail h_path;
   interval_cases vEdgeCount v trail <;> trivial
 
 /-! ## Extension produces a valid path from a path
@@ -168,7 +166,7 @@ v is in the support of the extended trail.
 lemma extend_v_in_support {s v : HexVertex} (j : Fin 3)
     (trail : hexGraph.Walk s (hexNeighbors3 v j)) :
     v ∈ (trail.append (.cons (hexNeighbors3_adj v j).symm .nil)).support := by
-  exact?
+  exact SimpleGraph.Walk.end_mem_support _
 
 /-
 The support of the extended trail is the original support plus v.
@@ -177,7 +175,7 @@ lemma extend_support {s v : HexVertex} (j : Fin 3)
     (trail : hexGraph.Walk s (hexNeighbors3 v j)) :
     (trail.append (.cons (hexNeighbors3_adj v j).symm .nil)).support =
     trail.support ++ [v] := by
-  simp +decide [ hexNeighbors3_adj j, SimpleGraph.Walk.support_append ]
+  simp +decide [ SimpleGraph.Walk.support_append ]
 
 /-
 Extension is injective: different 0-v-edge trails give different extensions.

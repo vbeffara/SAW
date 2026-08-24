@@ -45,7 +45,7 @@ lemma ear_turning_bounds (a b c p q : ℂ) (rest : List ℂ)
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
     (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+    (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
@@ -66,15 +66,15 @@ lemma ear_turning_bounds (a b c p q : ℂ) (rest : List ℂ)
     difference has *no `2π` wrap*.  Pure `Complex.arg_div_coe_angle` telescoping. -/
 lemma ear_turning_identity_mod (a b c p q : ℂ)
     (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0) :
+    (hca : c - a ≠ 0) (hqc : q - c ≠ 0) :
     ((Complex.arg ((b - a) / (a - p)) + Complex.arg ((c - b) / (b - a))
         + Complex.arg ((q - c) / (c - b)) : ℝ) : Real.Angle)
       = ((Complex.arg ((c - a) / (a - p)) + Complex.arg ((q - c) / (c - a)) : ℝ)
           : Real.Angle) := by
   simp only [Real.Angle.coe_add]
   rw [Complex.arg_div_coe_angle hab hpa, Complex.arg_div_coe_angle hbc hab,
-      Complex.arg_div_coe_angle hcq hbc, Complex.arg_div_coe_angle hca hpa,
-      Complex.arg_div_coe_angle hcq hca]
+      Complex.arg_div_coe_angle hqc hbc, Complex.arg_div_coe_angle hca hpa,
+      Complex.arg_div_coe_angle hqc hca]
   abel
 
 /-
@@ -124,12 +124,12 @@ lemma arg_split_one_add (w : ℂ) (hw : w ≠ 0) (hw1 : 1 + w ≠ 0) :
         have h_arg_sum : Complex.exp (Complex.I * Complex.arg w) = Complex.exp (Complex.I * (Complex.arg (1 + w) + Complex.arg (w / (1 + w)))) := by
           have h_arg_sum : Complex.exp (Complex.I * Complex.arg w) = w / ‖w‖ ∧ Complex.exp (Complex.I * Complex.arg (1 + w)) = (1 + w) / ‖1 + w‖ ∧ Complex.exp (Complex.I * Complex.arg (w / (1 + w))) = (w / (1 + w)) / ‖w / (1 + w)‖ := by
             have h_arg_sum : ∀ z : ℂ, z ≠ 0 → Complex.exp (Complex.I * Complex.arg z) = z / ‖z‖ := by
-              intro z hz; rw [ mul_comm ] ; rw [ Complex.exp_mul_I ] ; simp +decide [ hz, Complex.ext_iff ] ;
+              intro z hz; rw [ mul_comm ] ; rw [ Complex.exp_mul_I ] ; simp +decide [ Complex.ext_iff ] ;
               norm_cast; simp +decide [ Complex.cos_arg, Complex.sin_arg, hz ] ;
             exact ⟨ h_arg_sum w hw, h_arg_sum ( 1 + w ) hw1, h_arg_sum ( w / ( 1 + w ) ) ( div_ne_zero hw hw1 ) ⟩;
           simp_all +decide [ mul_add, Complex.exp_add ];
           field_simp [mul_comm, mul_assoc, mul_left_comm];
-          rw [ div_eq_div_iff ] <;> norm_cast <;> ring <;> norm_num [ hw, hw1 ];
+          rw [ div_eq_div_iff ] <;> norm_cast <;> ring_nf <;> norm_num [ hw, hw1 ];
         rw [ Complex.exp_eq_exp_iff_exists_int ] at h_arg_sum; obtain ⟨ k, hk ⟩ := h_arg_sum; exact ⟨ k, by norm_num [ Complex.ext_iff ] at hk; linarith ⟩ ;
       obtain ⟨ k, hk ⟩ := h_arg_sum;
       have h_arg_range : Complex.arg w ∈ Set.Ioo 0 Real.pi := by
@@ -218,7 +218,7 @@ lemma arg_add_eq_arg_mul_of_im_sign (z1 z2 : ℂ) (hz1 : z1 ≠ 0)
         cases h <;> nlinarith;
     · -- Since $z2.arg \notin (0, \pi)$, we have $z2.arg \in (-\pi, 0)$.
       have h_case3 : z2.arg ∈ Set.Ioo (-Real.pi) 0 := by
-        cases lt_or_gt_of_ne hz2im <;> simp_all +decide [ Complex.arg_le_pi, Complex.neg_pi_lt_arg ];
+        cases lt_or_gt_of_ne hz2im <;> simp_all +decide [ Complex.neg_pi_lt_arg ];
         contrapose! h_case2;
         rw [ Complex.arg ];
         split_ifs <;> norm_num [ Complex.normSq, Complex.norm_def ] at *;
@@ -339,8 +339,8 @@ lemma corner_a_cross_sign (a b c p q : ℂ) (rest : List ℂ)
     (hsimple : PolygonSimple (a :: b :: c :: rest))
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
-    (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+ (hab : b - a ≠ 0)
+ (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
@@ -350,13 +350,13 @@ lemma corner_a_cross_sign (a b c p q : ℂ) (rest : List ℂ)
   unfold polyCycNondeg at hnd;
   induction' rest using List.reverseRecOn with rest ih <;> simp_all +decide [ polyNondeg ];
   have h_cross_nonzero : ∀ {l : List ℂ}, polyNondeg l → ∀ {i : ℕ}, i + 2 < l.length → HexArea.cross (l[i + 1]! - l[i]!) (l[i + 2]! - l[i + 1]!) ≠ 0 := by
-    intros l hl i hi; induction' i with i ih generalizing l <;> simp_all +decide [ polyNondeg ] ;
+    intros l hl i hi; induction' i with i ih generalizing l <;> simp_all +decide ;
     · rcases l with ( _ | ⟨ a, _ | ⟨ b, _ | ⟨ c, _ | l ⟩ ⟩ ⟩ ) <;> simp_all +decide [ polyNondeg ];
     · rcases l with ( _ | ⟨ a, _ | ⟨ b, _ | ⟨ c, l ⟩ ⟩ ⟩ ) <;> simp_all +decide [ polyNondeg ];
       grind;
-  specialize @h_cross_nonzero ( b :: c :: ( rest ++ [ p, a, b ] ) ) hnd ( List.length rest + 2 ) ; simp_all +decide [ List.getElem?_append ];
-  convert h_cross_nonzero using 1 ; unfold HexArea.cross ; ring;
-  norm_num [ Complex.ext_iff ] ; ring) (by
+  specialize @h_cross_nonzero ( b :: c :: ( rest ++ [ p, a, b ] ) ) hnd ( List.length rest + 2 ) ; simp_all +decide;
+  convert h_cross_nonzero using 1 ; unfold HexArea.cross ; ring_nf;
+  norm_num [ Complex.ext_iff ] ; ring_nf) (by
   have h_disjoint : Disjoint (segment ℝ p a) (segment ℝ b c) := by
     have := hsimple.2;
     convert this ( p, a ) _ ( b, c ) _ _ _ _ _ using 1 <;> simp +decide [ closedEdges ];
@@ -381,8 +381,8 @@ lemma corner_c_cross_sign (a b c p q : ℂ) (rest : List ℂ)
     (hsimple : PolygonSimple (a :: b :: c :: rest))
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
-    (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+ (hbc : c - b ≠ 0)
+ (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
@@ -390,7 +390,7 @@ lemma corner_c_cross_sign (a b c p q : ℂ) (rest : List ℂ)
       HexArea.cross (c - b) (q - c) * HexArea.cross (c - a) (q - c) > 0 := by
   have h_c_notin : ¬ HexArea.inTriangleStrict c b a q := by
     convert hempty q ( List.mem_of_mem_head? hq ) using 1;
-    unfold HexArea.inTriangleStrict; simp +decide [ HexArea.cross ] ; ring;
+    unfold HexArea.inTriangleStrict; simp +decide [ HexArea.cross ] ; ring_nf;
     grind;
   have h_c_diagp : q ∉ segment ℝ c a := by
     rw [ segment_symm ] ; exact hdiag q ( List.mem_of_mem_head? hq );
@@ -413,8 +413,9 @@ lemma corner_c_cross_sign (a b c p q : ℂ) (rest : List ℂ)
   have := cone_cross_sign_of_disjoint c b a q (by
   unfold HexArea.cross at *; simp_all +decide [ Complex.ext_iff ] ;
   exact fun h => hndtri <| by linarith;) h_c_notin h_c_diagp h_c_hpab h_c_hdisj; simp_all +decide [ HexArea.cross ] ;
-  cases this <;> first | left; linarith | skip;
-  cases lt_or_gt_of_ne h_c_hpab <;> cases lt_or_gt_of_ne hndtri <;> first | left; nlinarith | skip; all_goals exact Or.inr ( by nlinarith )
+  cases this <;> first | (left; linarith) | skip
+  cases lt_or_gt_of_ne h_c_hpab <;> cases lt_or_gt_of_ne hndtri <;> first | (left; nlinarith) | skip
+  all_goals exact Or.inr ( by nlinarith )
 
 /-
 **Per-corner turning concatenation at vertex `a` (the `rngA` fact).**
@@ -434,8 +435,8 @@ lemma ear_corner_turn_a (a b c p q : ℂ) (rest : List ℂ)
     (hsimple : PolygonSimple (a :: b :: c :: rest))
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
-    (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+    (hpa : a - p ≠ 0) (hab : b - a ≠ 0)
+ (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
@@ -447,7 +448,7 @@ lemma ear_corner_turn_a (a b c p q : ℂ) (rest : List ℂ)
   · simp_all +decide [ Complex.div_im, HexArea.cross ];
     rw [ div_sub_div_same, div_eq_iff ] <;> simp_all +decide [ Complex.normSq_eq_norm_sq ];
     exact fun h => hndtri <| by linarith;
-  · obtain h | h := corner_a_cross_sign a b c p q rest hsimple hnd hp hq hpa hab hbc hcq hca hndtri hempty hdiag <;> simp_all +decide [ Complex.div_im ];
+  · obtain h | h := corner_a_cross_sign a b c p q rest hsimple hnd hp hq hab hca hndtri hempty hdiag <;> simp_all +decide [ Complex.div_im ];
     · simp_all +decide [ HexArea.cross ];
       field_simp;
       exact Or.inl ( div_neg_of_neg_of_pos ( by linarith ) ( mul_pos ( normSq_pos.mpr hpa ) ( normSq_pos.mpr hab ) ) );
@@ -471,15 +472,15 @@ lemma ear_corner_turn_c (a b c p q : ℂ) (rest : List ℂ)
     (hsimple : PolygonSimple (a :: b :: c :: rest))
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
-    (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+ (hbc : c - b ≠ 0)
+ (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
     Complex.arg ((c - b) / (c - a)) + Complex.arg ((q - c) / (c - b))
       = Complex.arg ((q - c) / (c - a)) := by
   have h_cross_sign : HexArea.cross (c - a) (c - b) * HexArea.cross (c - b) (q - c) < 0 ∨ HexArea.cross (c - b) (q - c) * HexArea.cross (c - a) (q - c) > 0 := by
-    apply corner_c_cross_sign a b c p q rest hsimple hnd hp hq hpa hab hbc hcq hca hndtri hempty hdiag;
+    apply corner_c_cross_sign a b c p q rest hsimple hnd hp hq hbc hca hndtri hempty hdiag;
   convert arg_add_eq_arg_mul_of_im_sign ( ( c - b ) / ( c - a ) ) ( ( q - c ) / ( c - b ) ) _ _ _ using 1;
   · grind;
   · exact div_ne_zero hbc hca;
@@ -488,7 +489,7 @@ lemma ear_corner_turn_c (a b c p q : ℂ) (rest : List ℂ)
     · contrapose! hndtri; simp_all +decide [ polyCycNondeg ] ;
       cases h_cross_sign <;> simp_all +decide [ mul_comm ];
     · exact fun h => hbc <| by norm_num [ Complex.ext_iff ] ; constructor <;> nlinarith;
-  · simp_all +decide [ Complex.div_im, Complex.div_re, Complex.normSq ];
+  · simp_all +decide [ Complex.div_im, Complex.normSq ];
     simp_all +decide [ HexArea.cross ];
     field_simp;
     exact Or.imp ( fun h => div_neg_of_neg_of_pos ( by linarith ) ( mul_pos ( by exact not_le.mp fun h' => hca <| by refine' Complex.ext _ _ <;> norm_num <;> nlinarith ) ( by exact not_le.mp fun h' => hbc <| by refine' Complex.ext _ _ <;> norm_num <;> nlinarith ) ) ) ( fun h => div_pos h ( mul_pos ( by exact not_le.mp fun h' => hca <| by refine' Complex.ext _ _ <;> norm_num <;> nlinarith ) ( by exact not_le.mp fun h' => hbc <| by refine' Complex.ext _ _ <;> norm_num <;> nlinarith ) ) ) h_cross_sign
@@ -530,16 +531,16 @@ lemma ear_turn_concat (a b c p q : ℂ) (rest : List ℂ)
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
     (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+    (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
     Complex.arg ((b - a) / (a - p)) + Complex.arg ((c - a) / (b - a))
         + Complex.arg ((c - b) / (c - a)) + Complex.arg ((q - c) / (c - b))
       = Complex.arg ((c - a) / (a - p)) + Complex.arg ((q - c) / (c - a)) := by
-  have hA := ear_corner_turn_a a b c p q rest hsimple hnd hp hq hpa hab hbc hcq
+  have hA := ear_corner_turn_a a b c p q rest hsimple hnd hp hq hpa hab
     hca hndtri hempty hdiag
-  have hC := ear_corner_turn_c a b c p q rest hsimple hnd hp hq hpa hab hbc hcq
+  have hC := ear_corner_turn_c a b c p q rest hsimple hnd hp hq hbc
     hca hndtri hempty hdiag
   linarith [hA, hC]
 
@@ -566,7 +567,7 @@ lemma ear_local_turning_identity (a b c p q : ℂ) (rest : List ℂ)
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
     (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+    (hca : c - a ≠ 0)
     (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c) :
@@ -586,7 +587,7 @@ lemma ear_local_turning_identity (a b c p q : ℂ) (rest : List ℂ)
       field_simp] at h
     exact h
   rw [hsplit]
-  have hcat := ear_turn_concat a b c p q rest hsimple hnd hp hq hpa hab hbc hcq hca
+  have hcat := ear_turn_concat a b c p q rest hsimple hnd hp hq hpa hab hbc hca
     hndtri hempty hdiag
   linarith [hcat]
 
@@ -739,7 +740,7 @@ lemma exists_front_ear (V : List ℂ) (hlen : 4 ≤ V.length)
     exists_front_ear_core V hlen hsimple hnd
   have hsimprot : PolygonSimple (a :: b :: c :: rest) := by
     rw [← hrot]; exact (PolygonSimple_rotate V r).mpr hsimple
-  have hside := diag_disjoint_of_empty_corner a b c rest hsimprot hndtri hca hempty hdiagempty
+  have hside := diag_disjoint_of_empty_corner a b c rest hsimprot hndtri hempty hdiagempty
   exact ⟨r, a, b, c, p, q, rest, hrot, hp, hq, hpa, hab, hbc, hcq, hca,
     hident, hside, hndclip, htri⟩
 
@@ -788,7 +789,7 @@ lemma exists_ear_rotation (V : List ℂ) (hlen : 4 ≤ V.length)
     rw [← hrot]; exact (PolygonSimple_rotate V r).mpr hsimple
   refine ⟨r, a, b, c, rest, hrot, ?_, hndclip, ?_, ?_⟩
   · exact PolygonSimple_clip a b c rest hsimprot hside
-  · exact polyCycWind_clip_eq_of_identity a b c p q rest hp hq hpa hab hbc hcq hca hident
+  · exact polyCycWind_clip_eq_of_identity a b c p q rest hp hq hident
   · exact shoelace2_orient_clip a b c rest htri
 
 /-- **The genuine topological core of the planar Umlaufsatz (the two-ears
@@ -984,7 +985,7 @@ lemma clip_triangle_nondeg (a b c x : ℂ)
     HexArea.cross (c - a) (x - c) ≠ 0 := by
   intro hzero
   have hnd : ([a, b, c, x] : List ℂ).Nodup := hsimple.1
-  simp only [List.nodup_cons, List.mem_cons, List.mem_singleton, List.not_mem_nil] at hnd
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil] at hnd
   have hac : a ≠ c := by tauto
   have hax : a ≠ x := by tauto
   have hcx : c ≠ x := by tauto
@@ -1083,7 +1084,7 @@ lemma exists_shorter_reduction (N : ℕ) (hN : DichBelow N)
   obtain ⟨p, hp⟩ : ∃ p, rest.getLast? = some p := by
     cases rest with
     | nil => exact absurd rfl hrest
-    | cons y t => exact ⟨(y :: t).getLast (by simp), by simp [List.getLast?_eq_getLast]⟩
+    | cons y t => exact ⟨(y :: t).getLast (by simp), by simp [List.getLast?_eq_some_getLast]⟩
   obtain ⟨q, hq⟩ : ∃ q, rest.head? = some q := by
     cases rest with
     | nil => exact absurd rfl hrest
@@ -1110,10 +1111,10 @@ lemma exists_shorter_reduction (N : ℕ) (hN : DichBelow N)
   -- the clip
   have hCsimple : PolygonSimple (a :: c :: rest) :=
     PolygonSimple_clip a b c rest hWsimple
-      (diag_disjoint_of_empty_corner a b c rest hWsimple hndtri hca hempty hdiag)
+      (diag_disjoint_of_empty_corner a b c rest hWsimple hndtri hempty hdiag)
   have hCwind : polyCycWind (a :: c :: rest) = polyCycWind (a :: b :: c :: rest) :=
-    polyCycWind_clip_eq_of_identity a b c p q rest hp hq hpa hab hbc hcq hca
-      (ear_local_turning_identity a b c p q rest hWsimple hWnd hp hq hpa hab hbc hcq hca
+    polyCycWind_clip_eq_of_identity a b c p q rest hp hq
+      (ear_local_turning_identity a b c p q rest hWsimple hWnd hp hq hpa hab hbc hca
         hndtri hempty hdiag)
   have hCorient : (0:ℝ) < HexArea.shoelace2 (a :: b :: c :: rest)
       ↔ (0:ℝ) < HexArea.shoelace2 (a :: c :: rest) :=
@@ -1242,8 +1243,7 @@ lemma polygon_umlaufsatz (N : ℕ) (hN : DichBelow N)
 lemma hexEmbeddedPolygon_edges_disjoint (L : List HexVertex)
     (hL : 4 ≤ L.length)
     (h_trail : HexTrailList L)
-    (h_closed : L.head? = L.getLast?)
-    (h_simple : L.tail.dropLast.Nodup) :
+    (h_closed : L.head? = L.getLast?) :
     ∀ e₁ ∈ closedEdges (hexEmbeddedPolygon L),
       ∀ e₂ ∈ closedEdges (hexEmbeddedPolygon L),
         e₁.1 ≠ e₂.1 → e₁.1 ≠ e₂.2 → e₁.2 ≠ e₂.1 → e₁.2 ≠ e₂.2 →
@@ -1252,13 +1252,13 @@ lemma hexEmbeddedPolygon_edges_disjoint (L : List HexVertex)
   intros a b hab a_2 b_1 hab_2 hneq1 hneq2 hneq3 hneq4
   obtain ⟨i, hi⟩ : ∃ i, i < (List.map correctHexEmbed L).dropLast.length ∧ a = (List.map correctHexEmbed L).dropLast[i]! ∧ b = ((List.map correctHexEmbed L).dropLast.rotate 1)[i]! := by
     rw [ List.mem_iff_get ] at hab;
-    obtain ⟨ n, hn ⟩ := hab; use n; simp_all +decide [ List.get ] ;
+    obtain ⟨ n, hn ⟩ := hab; use n; simp_all +decide ;
     grind
   obtain ⟨j, hj⟩ : ∃ j, j < (List.map correctHexEmbed L).dropLast.length ∧ a_2 = (List.map correctHexEmbed L).dropLast[j]! ∧ b_1 = ((List.map correctHexEmbed L).dropLast.rotate 1)[j]! := by
     rw [ List.mem_iff_get ] at hab_2;
-    obtain ⟨ j, hj ⟩ := hab_2; use j; simp_all +decide [ List.get ] ;
+    obtain ⟨ j, hj ⟩ := hab_2; use j; simp_all +decide ;
     grind;
-  simp_all +decide [ List.getElem?_eq_getElem, List.getElem_rotate ];
+  simp_all +decide [ List.getElem_rotate ];
   apply hexEdge_segments_disjoint;
   any_goals intro H; simp_all +decide [ correctHexEmbed_injective.eq_iff ];
   · by_cases hi' : i + 1 < L.length - 1;
@@ -1269,9 +1269,9 @@ lemma hexEmbeddedPolygon_edges_disjoint (L : List HexVertex)
       · norm_num [ show i + 1 = L.length - 1 by omega ];
   · by_cases h : j + 1 < L.length - 1 <;> simp_all +decide [ Nat.mod_eq_of_lt ];
     · convert hexTrailList_adj_get L h_trail ( by omega ) j ( by omega ) using 1;
-    · cases h.eq_or_lt <;> simp_all +decide [ Nat.mod_eq_of_lt ];
+    · cases h.eq_or_lt <;> simp_all +decide;
       · convert hex_closure_adj L ( by linarith ) h_trail h_closed |>.1 using 1;
-        simp +decide [ *, Nat.sub_sub ];
+        simp +decide [ * ];
       · omega
 
 /-- For any honeycomb trail `M` (a `HexTrailList`), the embedded chain
@@ -1349,7 +1349,7 @@ lemma hexEmbeddedPolygon_polyNondeg (L : List HexVertex)
        (hexEmbeddedPolygon L)[1]'(by rw [hexEmbeddedPolygon_length]; omega)]
       = (L.dropLast ++ [L.get ⟨0, by omega⟩, L.get ⟨1, by omega⟩]).map
           correctHexEmbed := by
-    unfold hexEmbeddedPolygon; simp +decide [ List.getElem_map, List.getElem?_eq_getElem ] ;
+    unfold hexEmbeddedPolygon; simp +decide [ List.getElem_map ] ;
   rw [hmap]
   exact hexTrailList_map_emb_polyNondeg _
     (hexClosedTrail_dropLast_append_trailList L hL h_trail h_closed h_simple)
@@ -1367,6 +1367,6 @@ lemma hexEmbeddedPolygon_polygonSimple (L : List HexVertex)
     (h_simple : L.tail.dropLast.Nodup) :
     PolygonSimple (hexEmbeddedPolygon L) :=
   ⟨hex_closed_trail_embed_nodup L hL h_trail h_closed h_simple,
-   hexEmbeddedPolygon_edges_disjoint L hL h_trail h_closed h_simple⟩
+   hexEmbeddedPolygon_edges_disjoint L hL h_trail h_closed⟩
 
 end

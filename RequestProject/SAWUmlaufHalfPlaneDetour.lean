@@ -98,14 +98,14 @@ lemma liftedSemicirclePath_endpoints_mem_detourPositiveSide
       (liftedSemicirclePath c u r h 1 ∈ detourPositiveSide c u) := by
   have hu_norm : 0 < ‖u‖ := norm_pos_iff.mpr hu
   have hu_sq : u.re ^ 2 + u.im ^ 2 = ‖u‖ ^ 2 := by
-    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; norm_cast; ring
+    rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]; ring
   constructor
   · simp only [Set.mem_setOf_eq, detourPositiveSide, detourSide]
-    simp [liftedSemicirclePath_apply, liftedSemicirclePoint_zero, detourSide, semicirclePoint_zero]
+    simp
     field_simp
     nlinarith [sq_nonneg u.re, sq_nonneg u.im, mul_pos hh hu_norm, hu_sq]
   · simp only [Set.mem_setOf_eq, detourPositiveSide, detourSide]
-    simp [liftedSemicirclePath_apply, liftedSemicirclePoint_one, detourSide, semicirclePoint_one]
+    simp
     field_simp
     nlinarith [sq_nonneg u.re, sq_nonneg u.im, mul_pos hh hu_norm, hu_sq]
 
@@ -116,7 +116,6 @@ pointwise brick needed by the finite crossing-interval selection in
 `exists_inner_avoiding_replacement`. -/
 lemma exists_connected_local_detour
     (p q c u : ℂ) (newEdge oldTail : Set ℂ) {ε : ℝ}
-    (hε : 0 < ε) (hu : u ≠ 0)
     (hpBall : p ∈ Metric.ball c ε) (hqBall : q ∈ Metric.ball c ε)
     (hpSide : p ∈ detourPositiveSide c u)
     (hqSide : q ∈ detourPositiveSide c u)

@@ -72,7 +72,7 @@ lemma ratio_mem_slitPlane (a b w : ℂ) (h : w ∉ segment ℝ a b) :
   · rw [ segment_eq_image ];
     refine' ⟨ 1 / ( 1 - r ), _, _ ⟩ <;> norm_num [ ha, hr ];
     · exact ⟨ by linarith, inv_le_one_of_one_le₀ <| by linarith ⟩;
-    · by_cases h : ( 1 - r : ℂ ) = 0 <;> simp_all +decide [ sub_eq_iff_eq_add, mul_assoc, mul_left_comm ];
+    · by_cases h : ( 1 - r : ℂ ) = 0 <;> simp_all +decide [ sub_eq_iff_eq_add, mul_left_comm ];
       · norm_cast at h; linarith;
       · grind)
 
@@ -131,7 +131,7 @@ lemma vertices_ne_of_avoids_cycleEdges (V : List ℂ) (w : ℂ)
       exact lt_of_le_of_lt ( Nat.pred_le _ ) k.2 ⟩
     exact w
     all_goals generalize_proofs at *;
-    · rcases k with ⟨ _ | k, hk ⟩ <;> simp_all +decide [ List.get ];
+    · rcases k with ⟨ _ | k, hk ⟩ <;> simp_all +decide;
       · cases V <;> aesop;
       · rw [ List.mem_iff_get ];
         use ⟨ k + 1, by

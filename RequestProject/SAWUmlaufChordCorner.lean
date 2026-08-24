@@ -345,7 +345,7 @@ lemma chordPiece_cycleEdge_or_diag (W : List ℂ) (k : ℕ)
   cases' hP with hP_left hP_right;
   · simp_all +decide [ HexArea.cycleEdges, List.zip ];
     obtain ⟨ i, hi, rfl ⟩ := List.mem_iff_get.mp he; simp_all +decide [ HexArea.chordLeft ] ;
-    by_cases hi : ( i : ℕ ) < k <;> simp_all +decide [ List.getElem_append, List.getElem?_take ];
+    by_cases hi : ( i : ℕ ) < k <;> simp_all +decide [ List.getElem_append ];
     · split_ifs <;> simp_all +decide [ List.mem_iff_getElem ];
       · refine' ⟨ ⟨ ⟨ i, by linarith, rfl ⟩, ⟨ i + 1, by linarith, rfl ⟩ ⟩, Or.inl ⟨ i, _, _ ⟩ ⟩ <;> norm_num [ closedEdges ];
         linarith;
@@ -353,8 +353,8 @@ lemma chordPiece_cycleEdge_or_diag (W : List ℂ) (k : ℕ)
         rw [List.getElem_rotate]
         simp [Nat.mod_eq_of_lt hlt]
       · grind;
-    · split_ifs <;> simp_all +decide [ List.getElem?_eq_none ];
-      · cases hi.eq_or_lt <;> first | linarith | simp_all +decide [ List.getElem?_eq_none ] ;
+    · split_ifs <;> simp_all +decide;
+      · cases hi.eq_or_lt <;> first | linarith | simp_all +decide ;
         refine' ⟨ ⟨ _, _ ⟩, Or.inr _ ⟩;
         · rw [ List.mem_iff_get ];
           use ⟨ i, by
@@ -379,7 +379,7 @@ lemma chordPiece_cycleEdge_or_diag (W : List ℂ) (k : ℕ)
           unfold closedEdges; simp +arith +decide [ List.length_zip ] ; omega; ⟩
         generalize_proofs at *;
         unfold closedEdges; simp +decide [ *, List.getElem_append ] ;
-        unfold HexArea.chordRight; simp +decide [ *, List.getElem?_eq_getElem ] ;
+        unfold HexArea.chordRight; simp +decide [ * ] ;
         have hW0 : 0 < W.length := by omega
         have hlenR : (HexArea.chordRight W k).length = W.length - k + 1 := by
           simp [HexArea.chordRight]; omega
@@ -407,7 +407,7 @@ lemma chordPiece_cycleEdge_or_diag (W : List ℂ) (k : ℕ)
         grind +qlia;
       rcases k with ( _ | k ) <;> simp_all +decide [ HexArea.chordRight ];
       rcases W with ( _ | ⟨ x, _ | ⟨ y, W ⟩ ⟩ ) <;> simp_all +decide [ List.getElem_append ];
-      refine' ⟨ ⟨ ⟨ W.length + 1 - k, _ ⟩, _ ⟩, ⟨ ⟨ 0, _ ⟩, _ ⟩ ⟩ <;> simp_all +decide [ Nat.sub_sub ]
+      refine' ⟨ ⟨ ⟨ W.length + 1 - k, _ ⟩, _ ⟩, ⟨ ⟨ 0, _ ⟩, _ ⟩ ⟩ <;> simp_all +decide
 
 /-- Dropping the head does not change the last element of a nonempty tail. -/
 lemma getLast?_cons_ne (a : ℂ) (L : List ℂ) (h : L ≠ []) : (a :: L).getLast? = L.getLast? := by

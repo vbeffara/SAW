@@ -163,15 +163,15 @@ theorem triplet_sum_perm1_zero (v : HexVertex) (W : ℝ) (ℓ : ℕ) :
   unfold walkVertexContrib;
   convert triplet_sum_perm_zero v W using 1;
   constructor;
-  · exact?;
+  · exact fun a ℓ => triplet_sum_perm_zero v W ℓ;
   · intro h
     have := h ℓ
     simp [walkVertexContrib] at this;
-    convert congr_arg ( fun x => x * j ) this using 1 <;> ring;
-    rw [ show midEdgeDir v 1 = j * midEdgeDir v 0 from midEdgeDir_j_relation v |>.1, show midEdgeDir v 2 = conj j * midEdgeDir v 0 from midEdgeDir_j_relation v |>.2 ] ; ring;
-    rw [ show starRingEnd ℂ j = j ^ 2 from ?_ ] ; ring;
+    convert congr_arg ( fun x => x * j ) this using 1 <;> ring_nf;
+    rw [ show midEdgeDir v 1 = j * midEdgeDir v 0 from midEdgeDir_j_relation v |>.1, show midEdgeDir v 2 = conj j * midEdgeDir v 0 from midEdgeDir_j_relation v |>.2 ] ; ring_nf;
+    rw [ show starRingEnd ℂ j = j ^ 2 from ?_ ] ; ring_nf;
     · rw [ show j ^ 3 = 1 by exact j_cube_eq_one' ] ; ring;
-    · exact?
+    · exact Eq.symm j_sq_eq_conj'
 
 /-
 Same for cyclic permutation starting at 2.
@@ -297,8 +297,8 @@ For walks from paperStart to the left boundary (TRUE, diagCoord 0, ≠ start):
 /-- Left boundary phase. -/
 theorem left_phase_real_part :
     ((-1 : ℂ) * Complex.exp (-Complex.I * ↑sigma * ↑Real.pi)).re = c_alpha := by
-  unfold c_alpha; norm_num [Complex.exp_re, Complex.exp_im, sigma]; ring;
-  rw [← Real.cos_pi_sub]; ring
+  unfold c_alpha; norm_num [Complex.exp_re, Complex.exp_im, sigma]; ring_nf;
+  rw [← Real.cos_pi_sub]; ring_nf
 
 /-! ## The Strip Identity (Lemma 2)
 

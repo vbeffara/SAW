@@ -128,14 +128,11 @@ def bridge_partition (T : ℕ) (x : ℝ) : ℝ :=
 
 /-! ## Elementary bounds on SAW counts -/
 
-/-- Every vertex in hexGraph has exactly 3 neighbors. -/
-lemma hexGraph_degree (v : HexVertex) : (hexGraph.neighborFinset v).card = 3 := by
-  cases' v with x y b
-  cases y; simp +decide [hexGraph]
-  cases ‹Bool› <;> simp +decide [SimpleGraph.degree, SimpleGraph.neighborFinset]
-  · rename_i y; exact Finset.card_eq_three.mpr ⟨(x, y, true), (x + 1, y, true), (x, y + 1, true), by aesop⟩
-  · rename_i y; erw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem] <;> simp +decide
-    grind
+/-- Every vertex in hexGraph has exactly 3 neighbors.  This is the 3-regularity
+of the honeycomb lattice, `hexGraph_degree_eq_three`, in terms of the
+neighbour finset. -/
+lemma hexGraph_degree (v : HexVertex) : (hexGraph.neighborFinset v).card = 3 :=
+  hexGraph_degree_eq_three v
 
 /-- For a path of length ≥ 1 ending at w, at most 2 of w's 3 neighbors
     are not in the path's support. -/

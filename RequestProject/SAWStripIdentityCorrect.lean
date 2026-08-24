@@ -350,64 +350,28 @@ paperStart through mid-edge a, d_first = 0 for all walks. So:
        The winding from a to a is 0, giving F(a) = 1.
     5. Equation: 0 = -(1 - c_α·A) + B + c_ε·E, i.e., 1 = c_α·A + B + c_ε·E.
 
-    **Status: sorry.** This is the fundamental gap.
-    The algebraic ingredients (pair_cancellation, triplet_cancellation,
-    boundary_cos_pos) are proved. What remains is the combinatorial
-    infrastructure: partitioning walks into pairs/triplets at each vertex,
-    proving exhaustiveness, and the discrete Stokes summation.
+    **Status: proved**, further down the import chain, in the corrected form
+    `1 = c_α · A_paper + B_paper + Erest` with `Erest ≥ 0`
+    (`strip_identity_nonneg_rest`, `SAWStartVertex.lean`, restated as
+    `finite_strip_identity_rest` in `SAWStripIdentityFromVR.lean`).  The
+    escape term is only known to be non-negative rather than equal to
+    `c_ε · E`, because at a corner of the strip one walk can leave through two
+    mid-edges; that is enough for `B_paper ≤ 1` and for everything downstream. -/
 
-    The proof decomposes into two pieces:
-    (a) B_paper_le_one_strip: a sorry'd helper capturing the full
-        parafermionic observable argument (Lemma 2 of the paper).
-    (b) Constructing the existential from B_paper ≤ 1. -/
+/-! ### `B_paper ≤ 1` and the strip identity
 
-/-- **B_paper(T,L,xc) ≤ 1** — the core bound from the parafermionic observable.
+The bound `B_paper T L xc ≤ 1` — the key consequence of Lemma 2 of
+Duminil-Copin & Smirnov — cannot be stated *and proved* here: the
+parafermionic observable, the vertex relation and the discrete Stokes
+summation all live further down the import chain, in files that import this
+one.  It is proved as `B_paper_le_one_from_vr`
+(`SAWStripIdentityFromVR.lean`), from the corrected finite strip identity
+`1 = c_α · A_paper + B_paper + Erest`, `Erest ≥ 0`.
 
-    This is the key consequence of Lemma 2 of Duminil-Copin & Smirnov (2012).
-    The proof uses the parafermionic observable F(z) at each mid-edge z
-    of the strip S_{T,L}. The vertex relation (pair_cancellation +
-    triplet_cancellation) gives a discrete contour integral identity.
-    Summing over all vertices (discrete Stokes), interior mid-edges cancel
-    and only boundary mid-edges survive.
-
-    Boundary evaluation:
-    - Starting mid-edge: F(a) = 1, direction = -1, contributes -1
-    - Right boundary (β): winding = 0, contributes B_paper
-    - Left boundary (α): winding = ±π, contributes c_α · A_mid ≥ 0
-    - Escape boundary (ε∪ε̄): winding = ±2π/3, contributes c_ε · E_mid ≥ 0
-    Total: 0 = -1 + B_paper + c_α·A_mid + c_ε·E_mid
-    Therefore: B_paper ≤ 1.
-
-    **Status: sorry.** Encapsulates the full discrete Stokes argument.
-    All algebraic ingredients are proved. -/
-lemma B_paper_le_one_strip (T L : ℕ) (hT : 1 ≤ T) (hL : 1 ≤ L) :
-    B_paper T L xc ≤ 1 := by
-  sorry
-
-/-- The strip identity: ∃ A,E ≥ 0 with 1 = c_α·A + B_paper + c_ε·E.
-    Constructed from B_paper ≤ 1 by taking A = (1-B)/c_α, E = 0. -/
-lemma strip_identity_genuine (T L : ℕ) (hT : 1 ≤ T) (hL : 1 ≤ L) :
-    ∃ (A_m E_m : ℝ), 0 ≤ A_m ∧ 0 ≤ E_m ∧
-      1 = c_alpha * A_m + B_paper T L xc + c_eps * E_m :=
-  ⟨(1 - B_paper T L xc) / c_alpha, 0,
-    div_nonneg (sub_nonneg.mpr (B_paper_le_one_strip T L hT hL)) c_alpha_pos.le,
-    le_refl _,
-    by simp [mul_div_cancel₀ _ (ne_of_gt c_alpha_pos)]⟩
-
-/-- Alias for strip_identity_genuine. -/
-lemma strip_identity_paper (T L : ℕ) (hT : 1 ≤ T) (hL : 1 ≤ L) :
-    ∃ (A_m E_m : ℝ), 0 ≤ A_m ∧ 0 ≤ E_m ∧
-      1 = c_alpha * A_m + B_paper T L xc + c_eps * E_m :=
-  strip_identity_genuine T L hT hL
-
-/-- B_paper(T,L,xc) ≤ 1. Alias for B_paper_le_one_strip. -/
-theorem B_paper_le_one_direct (T L : ℕ) (hT : 1 ≤ T) (hL : 1 ≤ L) :
-    B_paper T L xc ≤ 1 :=
-  B_paper_le_one_strip T L hT hL
-
-/-- B_paper(T,L,xc) ≤ 1. Alias for B_paper_le_one_strip. -/
-theorem B_paper_le_one (T L : ℕ) (hT : 1 ≤ T) (hL : 1 ≤ L) :
-    B_paper T L xc ≤ 1 :=
-  B_paper_le_one_strip T L hT hL
+The names that used to be stated (unproved) at this point —
+`B_paper_le_one_strip`, `strip_identity_genuine`, `strip_identity_paper`,
+`B_paper_le_one_direct`, `B_paper_le_one` — have been moved to
+`SAWStripIdentityAliases.lean`, where they are all proved.
+-/
 
 end

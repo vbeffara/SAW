@@ -118,12 +118,12 @@ lemma hex_edge_norm_one (v w : HexVertex) (h : hexGraph.Adj v w) :
     Complex.normSq (correctHexEmbed w - correctHexEmbed v) = 1 := by
   rcases v with ⟨ x, y, b ⟩ ; rcases w with ⟨ x', y', b' ⟩ ;
   cases b <;> cases b' <;> simp_all +decide [ hexGraph ];
-  · unfold correctHexEmbed; norm_num [ Complex.normSq ] ; ring;
+  · unfold correctHexEmbed; norm_num [ Complex.normSq ] ; ring_nf;
     rcases h with ( ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ ) <;> norm_num <;> ring;
   · rcases h with ( ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ ) <;> norm_num [ correctHexEmbed ];
     · norm_num [ Complex.normSq ];
-    · norm_num [ Complex.normSq ] ; ring ; norm_num;
-    · norm_num [ Complex.normSq ] ; ring ; norm_num
+    · norm_num [ Complex.normSq ] ; ring_nf ; norm_num;
+    · norm_num [ Complex.normSq ] ; ring_nf ; norm_num
 
 /-! ## Edge directions have unit modulus
 
@@ -200,7 +200,7 @@ lemma hexTrailList_winding_telescope (L : List HexVertex)
   rw [ mul_assoc, show hexFirstDir ( a :: b :: c :: L ) = correctHexEmbed b - correctHexEmbed a from rfl ];
   rw [ show hexFirstDir ( L.reverse ++ [ c, b, a ] ) = hexFirstDir ( L.reverse ++ [ c, b ] ) from ?_ ];
   · convert h_ind using 1;
-    rw [ div_mul_eq_mul_div, div_eq_iff ] <;> ring!;
+    rw [ div_mul_eq_mul_div, div_eq_iff ] <;> ring_nf!;
     · rw [ show hexFirstDir ( b :: c :: L ) = correctHexEmbed c - correctHexEmbed b from rfl ] ; ring;
     · exact sub_ne_zero_of_ne <| by intro h; have := h_trail.1; simp_all +decide ;
   · convert hexFirstDir_append ( L.reverse ++ [ c, b ] ) a _ using 1;

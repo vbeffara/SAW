@@ -44,28 +44,28 @@ The direction ratio from n_idx through v to n_k, for the clockwise case.
 lemma direction_ratio_clockwise (v : HexVertex) (idx : Fin 3) :
     (correctHexEmbed (hexNeighbors3 v (fin3_other idx).1) - correctHexEmbed v) /
     (correctHexEmbed v - correctHexEmbed (hexNeighbors3 v idx)) = -(j : ℂ) := by
-  fin_cases idx <;> simp +decide [ Fin.forall_fin_succ ];
+  fin_cases idx <;> simp +decide;
   · unfold hexNeighbors3;
     unfold fin3_other;
     split_ifs <;> simp +decide [ *, j ];
-    · unfold correctHexEmbed; norm_num [ trueNeighbors ] ; ring; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, mul_div ] ;
+    · unfold correctHexEmbed; norm_num [ trueNeighbors ] ; ring_nf; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, mul_div ] ;
       rcases v with ⟨ x, y, b ⟩ ; rcases b with ( _ | _ ) <;> norm_num [ Complex.normSq ] <;> ring_nf <;> norm_num [ mul_div ] ;
       · contradiction;
       · norm_num [ show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring ];
-    · unfold correctHexEmbed falseNeighbors; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
-      rcases v with ⟨ x, y, b ⟩ ; rcases b with ( _ | _ ) <;> norm_num [ Complex.normSq ] ; ring ; norm_num;
+    · unfold correctHexEmbed falseNeighbors; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
+      rcases v with ⟨ x, y, b ⟩ ; rcases b with ( _ | _ ) <;> norm_num [ Complex.normSq ] ; ring_nf ; norm_num;
       contradiction;
   · obtain ⟨ x, y, b ⟩ := v;
     cases b <;> simp +decide [ correctHexEmbed, hexNeighbors3 ];
     · unfold falseNeighbors;
-      unfold fin3_other; norm_num [ Complex.ext_iff, j ] ; ring;
-      norm_num [ Complex.normSq, Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
+      unfold fin3_other; norm_num [ Complex.ext_iff, j ] ; ring_nf;
+      norm_num [ Complex.normSq, Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
     · unfold trueNeighbors;
-      unfold fin3_other; norm_num [ Complex.ext_iff, j ] ; ring;
-      norm_num [ Complex.normSq, Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
+      unfold fin3_other; norm_num [ Complex.ext_iff, j ] ; ring_nf;
+      norm_num [ Complex.normSq, Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
   · rcases v with ⟨ x, y, b ⟩;
-    unfold correctHexEmbed hexNeighbors3 fin3_other j; simp +decide [ Complex.ext_iff ] ; ring;
-    cases b <;> simp +decide [ trueNeighbors, falseNeighbors ] <;> ring_nf <;> norm_num [ Complex.exp_re, Complex.exp_im, mul_div ]; all_goals norm_num [ Complex.normSq, show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num
+    unfold correctHexEmbed hexNeighbors3 fin3_other j; simp +decide [ Complex.ext_iff ] ; ring_nf;
+    cases b <;> simp +decide [ trueNeighbors, falseNeighbors ] <;> ring_nf <;> norm_num [ Complex.exp_re, Complex.exp_im, mul_div ]; all_goals norm_num [ Complex.normSq, show Real.pi * 2 / 3 = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num
 
 /-
 The direction ratio for the counterclockwise case.
@@ -73,10 +73,10 @@ The direction ratio for the counterclockwise case.
 lemma direction_ratio_counterclockwise (v : HexVertex) (idx : Fin 3) :
     (correctHexEmbed (hexNeighbors3 v (fin3_other idx).2) - correctHexEmbed v) /
     (correctHexEmbed v - correctHexEmbed (hexNeighbors3 v idx)) = -(conj (j : ℂ)) := by
-  by_cases h : correctHexEmbed v - correctHexEmbed ( hexNeighbors3 v idx ) = 0 <;> simp_all +decide [ div_eq_iff, mul_assoc ];
+  by_cases h : correctHexEmbed v - correctHexEmbed ( hexNeighbors3 v idx ) = 0 <;> simp_all +decide [ div_eq_iff ];
   · fin_cases idx <;> simp_all +decide [ sub_eq_zero ];
     · unfold correctHexEmbed at h; unfold hexNeighbors3 at h;
-      rcases v with ⟨ x, y, b ⟩ ; simp +decide [ trueNeighbors, falseNeighbors ] at h ⊢;
+      rcases v with ⟨ x, y, b ⟩ ; simp +decide at h ⊢;
       cases b <;> simp +decide [ trueNeighbors, falseNeighbors ] at h;
     · unfold correctHexEmbed at h; rcases v with ⟨ x, y, b ⟩ ; simp_all +decide [ hexNeighbors3 ] ;
       cases b <;> simp_all +decide [ trueNeighbors, falseNeighbors ];
@@ -87,19 +87,19 @@ lemma direction_ratio_counterclockwise (v : HexVertex) (idx : Fin 3) :
   · fin_cases idx <;> simp +decide [ *, hexNeighbors3 ];
     · unfold fin3_other; split_ifs <;> simp_all +decide [ trueNeighbors, falseNeighbors ] ;
       · grind +suggestions;
-      · unfold correctHexEmbed; simp +decide [ *, j ] ; ring;
-        erw [ show ( v : HexVertex ) = ( v.1, v.2.1, false ) by cases v; aesop ] ; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring;
+      · unfold correctHexEmbed; simp +decide [ *, j ] ; ring_nf;
+        erw [ show ( v : HexVertex ) = ( v.1, v.2.1, false ) by cases v; aesop ] ; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf;
         norm_num;
     · split_ifs <;> simp_all +decide [ trueNeighbors, falseNeighbors, fin3_other ];
       · grind +suggestions;
-      · unfold correctHexEmbed j; simp +decide [ *, Complex.ext_iff ] ; ring;
-        rw [ show v = ( v.1, v.2.1, false ) by cases v; aesop ] ; norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
-    · unfold fin3_other; simp +decide [ *, trueNeighbors, falseNeighbors ] ; ring;
-      split_ifs <;> simp +decide [ *, trueNeighbors, falseNeighbors ] <;> ring!;
-      · unfold correctHexEmbed; simp +decide [ *, Complex.ext_iff ] ; ring;
+      · unfold correctHexEmbed j; simp +decide [ *, Complex.ext_iff ] ; ring_nf;
+        rw [ show v = ( v.1, v.2.1, false ) by cases v; aesop ] ; norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
+    · unfold fin3_other; simp +decide [ * ] ; ring_nf;
+      split_ifs <;> simp +decide [ *, trueNeighbors, falseNeighbors ] <;> ring_nf!;
+      · unfold correctHexEmbed; simp +decide [ *, Complex.ext_iff ] ; ring_nf;
         rcases v with ⟨ x, y, b ⟩ ; rcases b with ( _ | _ | b ) <;> norm_num [ j ] <;> ring_nf <;> norm_num;
         · contradiction;
-        · norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
+        · norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
       · grind +suggestions
 
 /-- The turning angle at v going from n_idx to the clockwise neighbor is -π/3. -/

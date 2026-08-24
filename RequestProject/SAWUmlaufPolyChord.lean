@@ -108,7 +108,7 @@ lemma mem_pathEdges_take (V : List ℂ) (m : ℕ) (e : ℂ × ℂ)
   · cases he;
   · rcases V with ( _ | ⟨ a, _ | ⟨ b, V ⟩ ⟩ ) <;> simp_all +decide [ pathEdges_cons_cons ];
     cases m <;> simp_all +decide [ pathEdges_cons_cons ];
-    cases he <;> simp_all +decide [ pathEdges_cons_cons ]
+    cases he <;> simp_all +decide
 
 /-
 Every path edge of the left split piece `chordLeft V k` is a cyclic edge of
@@ -145,7 +145,7 @@ lemma pathEdges_chordRight_mem_closedEdges (V : List ℂ) (k : ℕ) (hk : k < V.
     sub-polygon.
 -/
 lemma chordLeft_PolygonSimple (V : List ℂ) (k : ℕ) (v0 vk : ℂ)
-    (hk2 : 2 ≤ k) (hk : k + 1 ≤ V.length)
+ (hk : k + 1 ≤ V.length)
     (hsimple : PolygonSimple V)
     (hv0 : V.head? = some v0) (hvk : V[k]? = some vk)
     (hclear : ∀ e ∈ pathEdges (chordLeft V k),
@@ -256,7 +256,7 @@ lemma chordRight_polyCycNondeg (V : List ℂ) (k : ℕ) (v0 vk vk1 vlast : ℂ)
   · convert polyNondeg_take ( V.drop k ++ V.take 2 ) ( V.length - k + 1 ) _ using 1;
     · rcases V with ( _ | ⟨ x, _ | ⟨ y, V ⟩ ⟩ ) <;> simp_all +decide [ List.take_append ];
     · convert polyNondeg_drop ( V ++ V.take 2 ) k _ using 1;
-      · simp +arith +decide [ List.drop_append, List.take_append ];
+      · simp +arith +decide [ List.drop_append ];
         rw [ Nat.sub_eq_zero_of_le ( by linarith ) ] ; norm_num;
       · exact hnd
 
@@ -284,12 +284,12 @@ lemma closedEdge_mem_chord_pathEdges (V : List ℂ) (k : ℕ)
     have h_zip : e ∈ List.zip V (V.rotate 1) := by
       exact he;
     rw [ List.mem_iff_get ] at h_zip;
-    rcases h_zip with ⟨ n, rfl ⟩ ; use n; rcases n with ( _ | n ) <;> simp_all +decide [ List.get ] ;
+    rcases h_zip with ⟨ n, rfl ⟩ ; use n; rcases n with ( _ | n ) <;> simp_all +decide ;
     · rcases V with ( _ | ⟨ x, _ | ⟨ y, V ⟩ ⟩ ) <;> simp_all +decide [ List.rotate ];
     · grind +suggestions;
   by_cases h : i < k <;> simp_all +decide [ chordLeft, chordRight ];
-  · left; simp [pathEdges, List.take] at *; (
-    rw [ List.mem_iff_getElem ] ; simp_all +decide [ List.getElem?_take ] ;
+  · left; simp [pathEdges] at *; (
+    rw [ List.mem_iff_getElem ] ; simp_all +decide ;
     simp_all +decide [ Nat.mod_eq_of_lt ( by linarith : i + 1 < V.length ) ];
     exact ⟨ i, h, rfl, by rw [ List.getElem?_eq_getElem ( by linarith ) ] ; rfl ⟩);
   · have h_pair : (V[i], V[(i + 1) % V.length]?.getD default) ∈ pathEdges (List.drop k V ++ List.take 1 V) := by
@@ -299,7 +299,7 @@ lemma closedEdge_mem_chord_pathEdges (V : List ℂ) (k : ℕ)
           · omega;
           · grind;
           · grind;
-        · cases h.eq_or_lt <;> first | linarith | simp_all +decide [ Nat.mod_eq_of_lt ] ;
+        · cases h.eq_or_lt <;> first | linarith | simp_all +decide ;
           use i - k;
           grind
       obtain ⟨ j, hj₁, hj₂ ⟩ := h_pair; rw [ hj₂ ] ; simp +decide [ pathEdges ] ;
@@ -399,7 +399,7 @@ lemma consec_edges_triple (W : List ℂ) (hnodup : W.Nodup) (a' b' c' : ℂ)
   obtain ⟨j, hj, hjb', hjc'⟩ : ∃ j < W.length, W[j]? = some b' ∧ W[(j + 1) % W.length]? = some c' := by
     unfold closedEdges at hbc;
     rw [ List.mem_iff_get ] at hbc;
-    rcases hbc with ⟨ n, hn ⟩ ; use n; simp_all +decide [ List.get ] ;
+    rcases hbc with ⟨ n, hn ⟩ ; use n; simp_all +decide ;
     grind +suggestions;
   -- Since `W` is `Nodup` and `W[(i+1)%n]? = some b' = W[j]?`, index-uniqueness gives `(i+1) % n = j`.
   have hmod : (i + 1) % W.length = j := by
@@ -440,7 +440,7 @@ lemma chord_consec_triple_lift (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
       have h_edges : (a', b') ∈ closedEdges (a' :: b' :: c' :: tl) ∧ (b', c') ∈ closedEdges (a' :: b' :: c' :: tl) := by
         simp +decide [ closedEdges ];
       rw [ ← hrot ] at h_edges; exact mem_closedEdges_rotate _ _ _ |>.1 h_edges.1 |> fun h => ⟨ h, mem_closedEdges_rotate _ _ _ |>.1 h_edges.2 |> fun h => h ⟩ ;
-    rcases hP with ( rfl | rfl ) <;> simp_all +decide [ pathEdges_chordLeft_mem_closedEdges, pathEdges_chordRight_mem_closedEdges ];
+    rcases hP with ( rfl | rfl ) <;> simp_all +decide;
     · have h_mem_closedEdges : (a', b') ∈ pathEdges (chordLeft W k) ∧ (b', c') ∈ pathEdges (chordLeft W k) := by
         have h_closedEdges : closedEdges (chordLeft W k) = pathEdges (chordLeft W k) ++ [(W[k]!, W[0]!)] := by
           convert closedEdges_eq_pathEdges ( chordLeft W k ) ( W[0]! ) ( W[k]! ) _ _ using 1 <;> simp +decide [ chordLeft ];
@@ -587,13 +587,13 @@ lemma simple_vertex_not_on_far_edge (V : List ℂ) (h4 : 4 ≤ V.length)
     grind;
   have h_incident : V[(i + V.length - 1) % V.length]! ≠ e.1 ∧ V[(i + V.length - 1) % V.length]! ≠ e.2 ∨ V[(i + 1) % V.length]! ≠ e.1 ∧ V[(i + 1) % V.length]! ≠ e.2 := by
     by_cases h_cases : j = (i + V.length - 1) % V.length ∨ (j + 1) % V.length = (i + V.length - 1) % V.length;
-    · rcases h_cases with ( rfl | h_cases ) <;> simp_all +decide [ Nat.mod_eq_of_lt ];
+    · rcases h_cases with ( rfl | h_cases ) <;> simp_all +decide;
       · rcases i with ( _ | i ) <;> simp_all +decide [ Nat.mod_eq_of_lt ];
-        rcases V with ( _ | ⟨ a, _ | ⟨ b, V ⟩ ⟩ ) <;> simp_all +decide [ Nat.mod_eq_of_lt ];
+        rcases V with ( _ | ⟨ a, _ | ⟨ b, V ⟩ ⟩ ) <;> simp_all +decide;
       · have h_distinct : (i + 1) % V.length ≠ j ∧ (i + 1) % V.length ≠ (i + V.length - 1) % V.length := by
-          constructor <;> intro h <;> have := Nat.mod_add_div ( i + 1 ) V.length <;> have := Nat.mod_add_div ( i + V.length - 1 ) V.length <;> simp_all +decide [ Nat.mod_eq_of_lt ];
-          · rcases k : ( i + 1 ) / V.length with ( _ | _ | k ) <;> simp_all +decide [ Nat.mod_eq_of_lt ];
-            · have := Nat.modEq_iff_dvd.mp h_cases.symm; simp_all +decide [ Nat.dvd_iff_mod_eq_zero ] ;
+          constructor <;> intro h <;> have := Nat.mod_add_div ( i + 1 ) V.length <;> have := Nat.mod_add_div ( i + V.length - 1 ) V.length <;> simp_all +decide;
+          · rcases k : ( i + 1 ) / V.length with ( _ | _ | k ) <;> simp_all +decide;
+            · have := Nat.modEq_iff_dvd.mp h_cases.symm; simp_all +decide ;
               obtain ⟨ a, ha ⟩ := this; rw [ Nat.cast_sub ( by linarith ) ] at ha; norm_num at ha; nlinarith [ show a = 0 by nlinarith ] ;
             · norm_num [ show i = V.length - 1 by omega ] at *;
               norm_num [ show j = 0 by omega ] at *;
@@ -602,7 +602,7 @@ lemma simple_vertex_not_on_far_edge (V : List ℂ) (h4 : 4 ≤ V.length)
               norm_num [ Nat.mod_eq_of_lt ] at *;
               grind +qlia;
             · nlinarith;
-          · rcases V with ( _ | ⟨ _, _ | V ⟩ ) <;> simp_all +arith +decide [ Nat.mod_eq_of_lt ];
+          · rcases V with ( _ | ⟨ _, _ | V ⟩ ) <;> simp_all +arith +decide;
             nlinarith [ show ( i + 1 ) / ( List.length ‹_› + 2 ) = ( i + List.length ‹_› + 1 ) / ( List.length ‹_› + 2 ) by nlinarith ];
         have := hsimple.1;
         rw [ List.nodup_iff_injective_get ] at this;
@@ -619,7 +619,7 @@ lemma simple_vertex_not_on_far_edge (V : List ℂ) (h4 : 4 ≤ V.length)
         convert List.mem_iff_getElem.mpr _ using 1;
         use (i + V.length - 1) % V.length;
         simp +decide [ closedEdges, List.getElem_zip ];
-        simp +decide [ List.getElem_rotate, Nat.mod_lt ];
+        simp +decide [ List.getElem_rotate ];
         simp +decide [ Nat.sub_add_cancel ( by linarith : 1 ≤ i + V.length ), Nat.mod_eq_of_lt hi ];
         exact ⟨ Nat.mod_lt _ ( by linarith ), by rw [ List.getElem?_eq_getElem ( Nat.mod_lt _ ( by linarith ) ) ] ; rfl ⟩;
       grind;
@@ -652,7 +652,7 @@ lemma chord_disjoint_ear_ab (a b c : ℂ) (rest : List ℂ) (z y : ℂ)
     (e : ℂ × ℂ) (he : e ∈ closedEdges (a :: b :: c :: rest))
     (hb1 : b ≠ e.1) (hb2 : b ≠ e.2)
     (hz : z ∈ segment ℝ e.1 e.2) (hy : y ∈ segment ℝ e.1 e.2)
-    (hbe : b ∉ segment ℝ e.1 e.2) (hazy : a ∉ segment ℝ z y)
+ (hazy : a ∉ segment ℝ z y)
     (hzab : HexArea.cross (b - a) (z - a) ≠ 0) :
     Disjoint (segment ℝ z y) (segment ℝ a b) := by
   simp_all +decide [ Set.disjoint_left, segment_eq_image ];
@@ -681,7 +681,7 @@ lemma chord_disjoint_ear_bc (a b c : ℂ) (rest : List ℂ) (z y : ℂ)
     (e : ℂ × ℂ) (he : e ∈ closedEdges (a :: b :: c :: rest))
     (hb1 : b ≠ e.1) (hb2 : b ≠ e.2)
     (hz : z ∈ segment ℝ e.1 e.2) (hy : y ∈ segment ℝ e.1 e.2)
-    (hbe : b ∉ segment ℝ e.1 e.2) (hczy : c ∉ segment ℝ z y)
+ (hczy : c ∉ segment ℝ z y)
     (hzbc : HexArea.cross (c - b) (z - b) ≠ 0) :
     Disjoint (segment ℝ z y) (segment ℝ b c) := by
   -- Suppose there exists a point `p` in both segments.
@@ -795,7 +795,7 @@ lemma interior_chord_is_diagonal (a b c w : ℂ) (rest : List ℂ)
   -- From `hy`, `hz_pos`, and `hwmax`, we get `y ∈ rest` and `¬ inTriangleStrict a b c y`.
   have hy_rest : y ∈ rest := by
     have hy_rest : y ∈ a :: b :: c :: rest := by
-      have := List.of_mem_zip he; simp_all +decide [ List.mem_rotate ] ;
+      have := List.of_mem_zip he; simp_all +decide ;
       grind +ring;
     by_cases hya : y = a <;> by_cases hyc : y = c <;> simp_all +decide;
     · unfold HexArea.cross at * ; aesop;
@@ -840,11 +840,11 @@ lemma interior_chord_is_diagonal (a b c w : ℂ) (rest : List ℂ)
   linarith) hy_not_in_triangle;
   rcases this with ( ⟨ p, hp₁, hp₂ ⟩ | ⟨ p, hp₁, hp₂ ⟩ );
   · have := chord_disjoint_ear_ab a b c rest z y hsimple e he hb1 hb2 hz.2 (by
-    rcases hy.1 with ( rfl | rfl ) <;> [ exact left_mem_segment _ _ _; exact right_mem_segment _ _ _ ]) hb_not_in_segment ha_not_in_segment (by
+    rcases hy.1 with ( rfl | rfl ) <;> [ exact left_mem_segment _ _ _; exact right_mem_segment _ _ _ ]) ha_not_in_segment (by
     exact fun h => by simp_all +decide [ HexArea.cross ] ;);
     exact this.le_bot ⟨ hp₁, hp₂ ⟩;
   · have := chord_disjoint_ear_bc a b c rest z y hsimple e he hb1 hb2 hz.2 (by
-    rcases hy.1 with ( rfl | rfl ) <;> [ exact left_mem_segment _ _ _; exact right_mem_segment _ _ _ ]) hb_not_in_segment hc_not_in_segment (by
+    rcases hy.1 with ( rfl | rfl ) <;> [ exact left_mem_segment _ _ _; exact right_mem_segment _ _ _ ]) hc_not_in_segment (by
     exact fun h => by simp_all +decide [ HexArea.cross ] ;);
     exact this.le_bot ⟨ hp₁, hp₂ ⟩
 
@@ -874,16 +874,16 @@ lemma boundary_seam_split (a c : ℂ) (rest : List ℂ) (a' b' c' : ℂ)
     (hnotint : ¬ ∃ s t, rest' = s ++ a :: c :: t) :
     (c' = a ∧ rest'.head? = some c) ∨ (a' = c ∧ rest'.getLast? = some a) := by
   rcases r' with ( _ | _ | r' ) <;> simp_all +decide [ List.rotate ];
-  · rcases rest with ( _ | ⟨ a, rest ⟩ ) <;> simp_all +decide [ List.append ];
+  · rcases rest with ( _ | ⟨ a, rest ⟩ ) <;> simp_all +decide;
     induction rest <;> aesop;
   · rcases n : ( r' + 1 + 1 ) % ( rest.length + 1 + 1 ) with ( _ | _ | n ) <;> simp_all +decide [ List.drop, List.take ];
-    · rcases rest' with ( _ | ⟨ x, _ | ⟨ y, rest' ⟩ ⟩ ) <;> simp_all +decide [ List.append_assoc ];
-      · rcases rest with ( _ | ⟨ x, _ | ⟨ y, rest ⟩ ⟩ ) <;> simp_all +decide [ List.append_assoc ];
+    · rcases rest' with ( _ | ⟨ x, _ | ⟨ y, rest' ⟩ ⟩ ) <;> simp_all +decide;
+      · rcases rest with ( _ | ⟨ x, _ | ⟨ y, rest ⟩ ⟩ ) <;> simp_all +decide;
       · rcases rest with ( _ | ⟨ y, _ | ⟨ z, rest ⟩ ⟩ ) <;> simp_all +decide [ List.append_eq_cons_iff ];
       · replace hrot' := congr_arg List.reverse hrot'.2 ; simp_all +decide [ List.reverse_append ];
         replace hrot' := congr_arg List.reverse hrot'; simp_all +decide [ List.reverse_append ] ;
         replace hrot' := congr_arg List.getLast? hrot'; simp_all +decide [ List.getLast?_append ] ;
-    · rcases x : List.drop ‹_› rest with ( _ | ⟨ a', _ | ⟨ b', _ | ⟨ c', rest' ⟩ ⟩ ⟩ ) <;> simp_all +decide [ List.drop ];
+    · rcases x : List.drop ‹_› rest with ( _ | ⟨ a', _ | ⟨ b', _ | ⟨ c', rest' ⟩ ⟩ ⟩ ) <;> simp_all +decide;
       · aesop;
       · grind
 
@@ -925,7 +925,7 @@ lemma boundary_lift_caseA_nonspike (V : List ℂ) (z1 z2 : ℂ)
   -- Apply `clip_ear_lift_general` to get the required rotation.
   obtain ⟨r'', hr''⟩ : ∃ r'', (a :: b :: c :: rest).rotate r'' = a' :: b' :: a :: b :: c :: rest'' := by
     apply clip_ear_lift_general a b c rest [a', b'] rest'' r' hac hanr hrot';
-  refine' ⟨ r + r'', a', b', a, p', b, b :: c :: rest'', _, _, _, _, _ ⟩ <;> simp_all +decide [ List.rotate_rotate ];
+  refine' ⟨ r + r'', a', b', a, p', b, b :: c :: rest'', _, _, _, _, _ ⟩ <;> simp_all +decide;
   · rw [ ← hr'', ← hrot, List.rotate_rotate ];
   · refine' ⟨ _, _, _ ⟩;
     · replace hrot := congr_arg List.toFinset hrot; rw [ Finset.ext_iff ] at hrot; specialize hrot a; aesop;
@@ -966,7 +966,7 @@ lemma clip_ear_lift_seamB (a b c c' b' : ℂ) (rest s' : List ℂ) (r' : ℕ)
     apply clip_ear_lift_general a b c rest (b' :: c' :: s') [] (r' + 1) hac hanr hrot1
   generalize_proofs at *; (
   use r'' + (b' :: c' :: (s' ++ [a, b])).length
-  simp_all +decide [ List.rotate_rotate ];
+  simp_all +decide;
   convert congr_arg ( fun l => l.rotate ( l.length - 1 ) ) hr'' using 1;
   · rw [ ← List.rotate_rotate ] ; simp +arith +decide [ hr'' ] ;
   · simp +decide [ List.rotate ];
@@ -1006,12 +1006,12 @@ lemma boundary_lift_caseB_nonspike (V : List ℂ) (z1 z2 : ℂ)
         ↔ (0:ℝ) < HexArea.shoelace2 (c :: c' :: (s' ++ [a])))) :
     EmptyCornerData2 V z1 z2 := by
   obtain ⟨ ρ, hρ ⟩ := clip_ear_lift_seamB a b c c' b' rest s' r' hac hanr hrot';
-  refine' ⟨ r + ρ, c, b', c', b, q', s' ++ [ a, b ], _, _, _, _, _ ⟩ <;> simp_all +decide [ List.rotate_rotate ];
+  refine' ⟨ r + ρ, c, b', c', b, q', s' ++ [ a, b ], _, _, _, _, _ ⟩ <;> simp_all +decide;
   · rw [ ← hρ, ← hrot, List.rotate_rotate ];
   · have hrotate : HexArea.shoelace2 (c :: c' :: (s' ++ [a, b])) = HexArea.shoelace2 (a :: b :: c :: c' :: s') := by
       have hrotate : ∃ n : ℕ, (c :: c' :: (s' ++ [a, b])).rotate n = a :: b :: c :: c' :: s' := by
         use 2 + s'.length;
-        simp +arith +decide [ Nat.mod_eq_of_lt ];
+        simp +arith +decide;
       obtain ⟨ n, hn ⟩ := hrotate;
       rw [ ← hn, shoelace2_rotate ];
     have hrotate : HexArea.shoelace2 (a :: b :: c :: c' :: s') = HexArea.shoelace2 (a :: c :: c' :: s') + HexArea.shoelace2 [a, b, c] := by
@@ -1042,14 +1042,14 @@ lemma segment_subset_union_of_mem (u v w : ℂ) (hw : w ∈ segment ℝ u v) :
   intro p hp;
   simp_all +decide [ segment_eq_image ];
   rcases hw with ⟨ x, hx, rfl ⟩ ; rcases hp with ⟨ y, hy, rfl ⟩ ; (rcases lt_trichotomy y x with h | rfl | h );
-  · refine Or.inl ⟨ y / x, ⟨ by rw [ le_div_iff₀ ] <;> linarith, by rw [ div_le_iff₀ ] <;> linarith ⟩, ?_ ⟩ ; ring;
-    simp +decide [ mul_assoc, mul_comm, mul_left_comm, ne_of_gt ( show 0 < x from lt_of_le_of_lt hy.1 h ) ] ; ring;
+  · refine Or.inl ⟨ y / x, ⟨ by rw [ le_div_iff₀ ] <;> linarith, by rw [ div_le_iff₀ ] <;> linarith ⟩, ?_ ⟩ ; ring_nf;
+    simp +decide [ mul_comm, mul_left_comm, ne_of_gt ( show 0 < x from lt_of_le_of_lt hy.1 h ) ] ; ring_nf;
     simp +decide [ mul_assoc, mul_comm ( x : ℂ ), show x ≠ 0 by linarith ];
   · exact Or.inr ⟨ 0, by norm_num, by norm_num ⟩;
   · refine' Or.inr ⟨ ( y - x ) / ( 1 - x ), ⟨ _, _ ⟩, _ ⟩;
     · exact div_nonneg ( by linarith ) ( by linarith );
     · rw [ div_le_iff₀ ] <;> linarith;
-    · norm_num [ Complex.ext_iff, hx, hy, h.ne', sub_ne_zero.mpr ( by linarith : ( 1 : ℝ ) ≠ x ) ] ; ring;
+    · norm_num [ Complex.ext_iff, hx, hy, h.ne', sub_ne_zero.mpr ( by linarith : ( 1 : ℝ ) ≠ x ) ] ; ring_nf;
       norm_cast; norm_num [ show ( 1 - x ) ≠ 0 by linarith ] ; ring_nf ;
       grind
 
@@ -1062,29 +1062,29 @@ lemma segment_subset_union_of_mem (u v w : ℂ) (hw : w ∈ segment ℝ u v) :
 lemma mem_closedEdges_remove_mid (pre suf : List ℂ) (u w v : ℂ) (e : ℂ × ℂ)
     (he : e ∈ closedEdges (pre ++ u :: v :: suf)) :
     e = (u, v) ∨ e ∈ closedEdges (pre ++ u :: w :: v :: suf) := by
-  induction' pre with pre_head pre_tail pre_ih generalizing u w v e <;> simp_all +decide [ List.rotate ];
+  induction' pre with pre_head pre_tail pre_ih generalizing u w v e <;> simp_all +decide;
   · rcases suf with ( _ | ⟨ x, _ | ⟨ y, suf ⟩ ⟩ ) <;> simp_all +decide [ closedEdges ]; all_goals grind;
   · unfold closedEdges at *; simp_all +decide [ List.zip ] ;
-    rw [ List.mem_iff_get ] at he; rcases he with ⟨ i, hi ⟩ ; rcases i with ( _ | i ) <;> simp_all +decide [ List.get ] ;
+    rw [ List.mem_iff_get ] at he; rcases he with ⟨ i, hi ⟩ ; rcases i with ( _ | i ) <;> simp_all +decide ;
     · cases pre_tail <;> aesop;
-    · rcases le_or_gt ( List.length pre_tail ) i with hi' | hi' <;> simp_all +decide [ List.getElem_append, List.getElem?_append ];
-      · rcases i' : i - pre_tail.length with ( _ | _ | i' ) <;> simp_all +decide [ List.get ];
+    · rcases le_or_gt ( List.length pre_tail ) i with hi' | hi' <;> simp_all +decide [ List.getElem_append ];
+      · rcases i' : i - pre_tail.length with ( _ | _ | i' ) <;> simp_all +decide;
         · rw [ Nat.sub_eq_iff_eq_add ] at i' <;> aesop;
         · rw [ Nat.sub_eq_iff_eq_add ] at i' <;> try linarith;
           rw [ ← hi ];
           simp +arith +decide [ i', List.getElem_append ];
-          rcases suf with ( _ | ⟨ x, suf ⟩ ) <;> simp +arith +decide [ List.get ] at *;
-          · rw [ List.mem_iff_get ] ; simp +arith +decide [ List.get ];
+          rcases suf with ( _ | ⟨ x, suf ⟩ ) <;> simp +arith +decide at *;
+          · rw [ List.mem_iff_get ] ; simp +arith +decide;
             exact Or.inr ⟨ ⟨ pre_tail.length + 3, by simp +arith +decide ⟩, by simp +arith +decide, by simp +arith +decide ⟩;
-          · rw [ List.mem_iff_get ] ; simp +arith +decide [ List.get ];
-            refine' Or.inr ⟨ ⟨ pre_tail.length + 3, _ ⟩, _, _ ⟩ <;> simp +arith +decide [ List.get ];
-        · rw [ ← hi ] ; simp +decide [ List.getElem_append, List.getElem?_append, i' ] ;
-          rw [ List.mem_iff_get ] ; simp +decide [ List.getElem_append, List.getElem?_append, i' ] ;
-          refine' Or.inr ⟨ ⟨ i + 1 - pre_tail.length + pre_tail.length + 1, _ ⟩, _, _ ⟩ <;> simp +decide [ List.getElem_append, List.getElem?_append, i' ];
+          · rw [ List.mem_iff_get ] ; simp +arith +decide;
+            refine' Or.inr ⟨ ⟨ pre_tail.length + 3, _ ⟩, _, _ ⟩ <;> simp +arith +decide;
+        · rw [ ← hi ] ; simp +decide ;
+          rw [ List.mem_iff_get ] ; simp +decide [ List.getElem_append ] ;
+          refine' Or.inr ⟨ ⟨ i + 1 - pre_tail.length + pre_tail.length + 1, _ ⟩, _, _ ⟩ <;> simp +decide;
           grind; all_goals grind;
       · refine' Or.inr _;
         rw [ List.mem_iff_get ] ; use ⟨ i + 1, by
-          grind ⟩ ; simp +decide [ List.get ];
+          grind ⟩ ; simp +decide;
         grind
 
 /-
@@ -1096,10 +1096,10 @@ lemma uw_wv_mem_closedEdges (pre suf : List ℂ) (u w v : ℂ) :
     (w, v) ∈ closedEdges (pre ++ u :: w :: v :: suf) := by
   unfold closedEdges;
   constructor <;> rw [ List.mem_iff_get ];
-  · use ⟨ pre.length, by simp +arith +decide ⟩ ; simp +decide [ List.get ] ;
+  · use ⟨ pre.length, by simp +arith +decide ⟩ ; simp +decide ;
     simp +decide [ List.rotate ];
-    simp +arith +decide [ List.getElem_append ];
-  · use ⟨ pre.length + 1, by simp +arith +decide ⟩ ; simp +arith +decide [ List.get ] ;
+    simp +arith +decide;
+  · use ⟨ pre.length + 1, by simp +arith +decide ⟩ ; simp +arith +decide ;
     simp +arith +decide [ List.rotate ]
 
 /-
@@ -1145,7 +1145,7 @@ lemma PolygonSimple_remove_flat_mid (pre suf : List ℂ) (u w v : ℂ)
           · grind;
           · have := hsimple.1;
             contrapose! h₁; have := hsimple.2; simp_all +decide [ closedEdges ] ;
-            rw [ List.mem_iff_get ] at he₁; obtain ⟨ i, hi ⟩ := he₁; simp_all +decide [ List.get ] ;
+            rw [ List.mem_iff_get ] at he₁; obtain ⟨ i, hi ⟩ := he₁; simp_all +decide ;
             grind;
           · grind +ring;
           · have h_mem : ∀ e ∈ closedEdges (pre ++ u :: v :: suf), e.1 ∈ pre ++ u :: v :: suf ∧ e.2 ∈ pre ++ u :: v :: suf := by
@@ -1161,11 +1161,11 @@ lemma PolygonSimple_remove_flat_mid (pre suf : List ℂ) (u w v : ℂ)
             exact uw_wv_mem_closedEdges pre suf u w v |>.2;
           apply hsimple.2 e₁ (by
           exact mem_closedEdges_remove_mid _ _ _ _ _ _ he₁ |> Or.resolve_left <| by aesop;) (w, v) h_disjoint_wv (by
-          contrapose! h_disjoint_uw; simp_all +decide [ segment_same ] ;
+          contrapose! h_disjoint_uw; simp_all +decide ;
           rw [ Set.not_disjoint_iff ];
           exact ⟨ w, left_mem_segment _ _ _, right_mem_segment _ _ _ ⟩) (by
           grobner) (by
-          contrapose! h_disjoint_uw; simp_all +decide [ segment_same ] ;
+          contrapose! h_disjoint_uw; simp_all +decide ;
           exact Set.not_disjoint_iff_nonempty_inter.mpr ⟨ w, right_mem_segment _ _ _, right_mem_segment _ _ _ ⟩) (by
           grind +ring);
         have h_subset : segment ℝ u v ⊆ segment ℝ u w ∪ segment ℝ w v := by
@@ -1189,7 +1189,7 @@ lemma cross_pred_corner_remove_flat (x u v w : ℂ) (hw : w ∈ segment ℝ u v)
     (h : HexArea.cross (u - x) (w - u) ≠ 0) :
     HexArea.cross (u - x) (v - u) ≠ 0 := by
   obtain ⟨ a, b, ha, hb, hab, rfl ⟩ := hw;
-  contrapose! h; simp_all +decide [ HexArea.cross ] ; ring;
+  contrapose! h; simp_all +decide [ HexArea.cross ] ; ring_nf;
   grind
 
 /-

@@ -92,7 +92,7 @@ lemma paper_bridge_sigma_sum_le_Z (F : Finset (Σ T : ℕ, PaperBridge (T + 1)))
       exact mul_le_mul_of_nonneg_right ( mod_cast h_card ) ( pow_nonneg ( by exact div_nonneg zero_le_one ( Real.sqrt_nonneg _ ) ) _ );
     · intro b hb b' hb' h_eq;
       rcases b with ⟨ T, b ⟩ ; rcases b' with ⟨ T', b' ⟩ ; simp_all +decide [ bridgeToSAWSigma ];
-      cases b ; cases b' ; simp_all +decide [ PaperBridge ];
+      cases b ; cases b' ; simp_all +decide;
       grind;
   have h_sum_le_Z : ∑ b ∈ F, xc ^ b.2.walk.1.length ≤ ∑ n ∈ Finset.image (fun b => b.2.walk.1.length) F, ∑ b ∈ F.filter (fun b => b.2.walk.1.length = n), xc ^ n := by
     rw [ Finset.sum_image' ];
@@ -130,8 +130,8 @@ lemma paper_bridge_sum_le_Z_direct (N : ℕ)
     -- The sum of the geometric series $\sum_{T=0}^{N} \frac{1}{2^{T+1}}$ is $1 - \frac{1}{2^{N+1}}$.
     have h_geo_series : ∑ T ∈ Finset.range (N + 1), (1 / 2 : ℝ) ^ (T + 1) = 1 - (1 / 2 : ℝ) ^ (N + 1) := by
       exact Nat.recOn N ( by norm_num ) fun n ih => by norm_num [ pow_succ', Finset.sum_range_succ ] at * ; linarith;
-    have := Finset.sum_le_sum fun i ( hi : i ∈ Finset.range ( N + 1 ) ) => hF i; simp_all +decide [ div_eq_mul_inv, Finset.mul_sum _ _ _, Finset.sum_mul ] ;
-    simp_all +decide [ ← Finset.mul_sum _ _ _, ← Finset.sum_mul ];
+    have := Finset.sum_le_sum fun i ( hi : i ∈ Finset.range ( N + 1 ) ) => hF i; simp_all +decide [ div_eq_mul_inv ] ;
+    simp_all +decide [ ← Finset.mul_sum _ _ _ ];
     exact this.trans ( add_le_add h_combined ( by nlinarith [ inv_pos.mpr ( pow_pos ( zero_lt_two' ℝ ) ( N + 1 ) ) ] ) )
 
 /-! ## paper_bridge_partition_one_pos (from exact value, no B_paper_le_one_strip) -/

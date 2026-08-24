@@ -240,7 +240,7 @@ lemma toOrderedDetourSchedule {x y : ℂ} {γ : Path x y} {a b : ℂ}
   | done start suffixNew =>
       exact OrderedDetourSchedule.done_of_suffix_avoids start suffixNew
   | step start A hstart hkeptNew rest ih =>
-      obtain ⟨δ, hδNew, hδTail⟩ := A.exists_replacement hab hε
+      obtain ⟨δ, hδNew, hδTail⟩ := A.exists_replacement
       exact ⟨OrderedDetourSchedule.step start A.left A.right hstart (le_trans A.left_le_center A.center_le_right) δ hkeptNew hδNew hδTail ih.some⟩
 
 end AttachmentDetourSchedule

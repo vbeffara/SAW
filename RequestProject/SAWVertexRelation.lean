@@ -36,8 +36,8 @@ These properties underpin the cancellation identity. -/
 j³ = 1: j is a cube root of unity.
 -/
 lemma j_cube_eq_one : j ^ 3 = 1 := by
-  unfold j; norm_num [ Complex.ext_iff, pow_three ] ; ring; norm_num;
-  norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
+  unfold j; norm_num [ Complex.ext_iff, pow_three ] ; ring_nf; norm_num;
+  norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
   norm_num [ pow_three ] ; ring
 
 /-
@@ -59,7 +59,7 @@ j² = conj(j): the square of j is its conjugate.
 -/
 lemma j_sq_eq_conj : j ^ 2 = conj j := by
   unfold j; norm_num [ Complex.ext_iff, sq ] ;
-  norm_num [ Complex.exp_re, Complex.exp_im, ( by ring : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 ) ] ; ring ; norm_num;
+  norm_num [ Complex.exp_re, Complex.exp_im, ( by ring : 2 * Real.pi / 3 = Real.pi - Real.pi / 3 ) ] ; ring_nf ; norm_num;
 
 /-! ## Edge directions on the hexagonal lattice -/
 
@@ -115,7 +115,7 @@ lemma falseNeighbors_adj (x y : ℤ) (i : Fin 3) :
 /-- Each true neighbor is adjacent to v. -/
 lemma trueNeighbors_adj (x y : ℤ) (i : Fin 3) :
     hexGraph.Adj (x, y, true) (trueNeighbors x y i) := by
-  fin_cases i <;> simp [trueNeighbors, hexGraph] <;> omega
+  fin_cases i <;> simp [trueNeighbors, hexGraph]
 
 /-! ## Triplet cancellation at a vertex
 
@@ -162,13 +162,13 @@ lemma right_boundary_phase' :
     Re((-1) · e^{-iσπ}) = c_alpha = cos(3π/8). -/
 lemma left_boundary_contrib_re :
     ((-1 : ℂ) * Complex.exp (-Complex.I * ↑sigma * ↑Real.pi)).re = c_alpha := by
-  unfold c_alpha; norm_num [ Complex.exp_re, Complex.exp_im, sigma ] ; ring;
-  rw [ ← Real.cos_pi_sub ] ; ring
+  unfold c_alpha; norm_num [ Complex.exp_re, Complex.exp_im, sigma ] ; ring_nf;
+  rw [ ← Real.cos_pi_sub ] ; ring_nf
 
 /-- Same result for winding -π (walks going the other direction). -/
 lemma left_boundary_contrib_re_neg :
     ((-1 : ℂ) * Complex.exp (-Complex.I * ↑sigma * ↑(-Real.pi))).re = c_alpha := by
-  convert left_boundary_contrib_re using 1 ; ring;
+  convert left_boundary_contrib_re using 1 ; ring_nf;
   norm_num [ Complex.exp_re ]
 
 /-! ## Discrete Stokes: interior edge cancellation -/

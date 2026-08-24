@@ -71,7 +71,7 @@ lemma path_interior_two_distinct_neighbors
       z₁ ∈ p.support ∧ z₂ ∈ p.support := by
   -- By definition of `IsPath`, since `p.IsPath`, `p.support` contains no duplicates.
   have h_no_dup : p.support.Nodup := by
-    exact?;
+    exact hp.support_nodup;
   obtain ⟨q₁, q₂, hq₁, hq₂, huq₁, huq₂⟩ : ∃ q₁ q₂ : hexGraph.Walk v u × hexGraph.Walk u w, p = q₁.1.append q₂.2 ∧ q₁.1.IsPath ∧ q₂.2.IsPath := by
     have h_split : ∃ q₁ : hexGraph.Walk v u, ∃ q₂ : hexGraph.Walk u w, p = q₁.append q₂ := by
       exact ⟨ p.takeUntil u hu, p.dropUntil u hu, by rw [ SimpleGraph.Walk.take_spec ] ⟩;
@@ -90,7 +90,26 @@ lemma path_interior_two_distinct_neighbors
   obtain ⟨z₂, hz₂⟩ : ∃ z₂, hexGraph.Adj z₂ u ∧ z₂ ∈ q₁.1.support ∧ z₂ ≠ u := by
     have := walk_has_pred q₁.1 u;
     obtain ⟨ z₂, hz₂₁, hz₂₂ ⟩ := this ( by aesop ) huv; use z₂; aesop;
-  grind +suggestions
+  -- `z₁` lies in the tail of the second piece, `z₂` in the first piece, and the
+  -- support of a path is nodup, so the two are distinct.
+  have hnodup : (q₁.1.support ++ q₂.2.support.tail).Nodup := by
+    have := h_no_dup
+    rw [hq₁, SimpleGraph.Walk.support_append] at this
+    exact this
+  have hz₁tail : z₁ ∈ q₂.2.support.tail := by
+    have hmem := hz₁.2.1
+    rw [SimpleGraph.Walk.support_eq_cons q₂.2] at hmem
+    rcases List.mem_cons.1 hmem with h | h
+    · exact absurd h hz₁.2.2
+    · exact h
+  have hne : z₁ ≠ z₂ := by
+    intro hEq
+    exact (List.disjoint_of_nodup_append hnodup) hz₂.2.1 (hEq ▸ hz₁tail)
+  refine ⟨z₁, z₂, hne, hz₁.1, hz₂.1, ?_, ?_⟩
+  · rw [hq₁, SimpleGraph.Walk.support_append]
+    exact List.mem_append_right _ hz₁tail
+  · rw [hq₁, SimpleGraph.Walk.support_append]
+    exact List.mem_append_left _ hz₂.2.1
 
 /-! ## TRUE vertex at strip boundary has FALSE neighbor at lower diagCoord -/
 

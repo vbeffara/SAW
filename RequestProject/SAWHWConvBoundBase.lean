@@ -33,7 +33,7 @@ lemma extra_count_eq_sum (W n : ℕ) :
       refine' ⟨ h.2, _, _, _, _ ⟩;
       exact ( s.p.1.getVert j ).1;
       exact ( s.p.1.getVert j ).2.1;
-      · cases h : ( s.p.1.getVert j ).2.2 <;> simp_all +decide [ SimpleGraph.Walk.getVert ];
+      · cases h : ( s.p.1.getVert j ).2.2 <;> simp_all +decide;
         · grind +suggestions;
         · exact Or.inr ( by rw [ SimpleGraph.Walk.mem_support_iff_exists_getVert ] ; aesop );
       · exact hj₂;
@@ -57,12 +57,11 @@ lemma suffix_drop_narrow (W n k : ℕ) (s : SAW paperStart n)
     (hk_lt : k < n) (j : ℕ) (hj_pos : 0 < j) (hj_le : j ≤ n - k) :
     -(↑W : ℤ) ≤ ((s.p.1.drop k).getVert j).1 + ((s.p.1.drop k).getVert j).2.1 ∧
     ((s.p.1.drop k).getVert j).1 + ((s.p.1.drop k).getVert j).2.1 ≤ 0 := by
-  convert suffix_after_lastDCIndex_in_narrow _ s.p.2 _ _ _ _ ( k + j ) _ _ using 1
+  convert suffix_after_lastDCIndex_in_narrow _ _ _ _ ( k + j ) _ _ using 1
   any_goals exact W
   any_goals assumption
-  · simp +decide [ SimpleGraph.Walk.getVert ]
-  · simp +decide [ SimpleGraph.Walk.getVert ]
-  · exact hk_eq.symm ▸ by linarith [ s.l ]
+  · simp +decide
+  · simp +decide
   · linarith [ s.l, Nat.sub_add_cancel hk_lt.le ]
   · grind
 
@@ -72,14 +71,13 @@ lemma saw_eq_of_support (n : ℕ) (s₁ s₂ : SAW paperStart n)
   have h_unique_support : ∀ p q : hexGraph.Path paperStart s₁.w, p.1.support = q.1.support → p = q := by
     intros p q hpq
     have h_unique_support : p.1 = q.1 := by
-      exact?
+      exact SimpleGraph.Walk.ext_support hpq
     exact Subtype.ext h_unique_support;
-  by_cases h : s₁.w = s₂.w <;> simp_all +decide [ Finset.ext_iff ];
+  by_cases h : s₁.w = s₂.w <;> simp_all +decide;
   · cases s₁ ; cases s₂ ; aesop;
   · replace h_support := congr_arg List.getLast? h_support ; simp_all +decide [ List.getLast?_eq_some_getLast ] ;
 
-lemma walk_support_take_drop {v w : HexVertex} (p : hexGraph.Walk v w) (k : ℕ)
-    (hk : k ≤ p.length) :
+lemma walk_support_take_drop {v w : HexVertex} (p : hexGraph.Walk v w) (k : ℕ) :
     p.support = (p.take k).support ++ (p.drop k).support.tail := by
   convert congr_arg _ ( SimpleGraph.Walk.take_spec _ _ ) using 1;
   any_goals exact hexGraph;
@@ -92,13 +90,12 @@ lemma walk_support_take_drop {v w : HexVertex} (p : hexGraph.Walk v w) (k : ℕ)
 
 lemma suffix_fiber_injective (n k : ℕ)
     (s₁ s₂ : SAW paperStart n)
-    (hk₁ : k ≤ s₁.p.1.length) (hk₂ : k ≤ s₂.p.1.length)
     (h_take_support : (s₁.p.1.take k).support = (s₂.p.1.take k).support)
     (h_drop_support : (s₁.p.1.drop k).support = (s₂.p.1.drop k).support) :
     s₁ = s₂ := by
   apply saw_eq_of_support;
   convert congr_arg₂ ( fun x y => x ++ List.tail y ) h_take_support h_drop_support using 1;
-  · convert walk_support_take_drop _ _ hk₁ using 1;
-  · convert walk_support_take_drop _ _ hk₂ using 1
+  · convert walk_support_take_drop _ _ using 1;
+  · convert walk_support_take_drop _ _ using 1
 
 end

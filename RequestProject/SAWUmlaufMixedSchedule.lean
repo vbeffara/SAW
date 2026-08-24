@@ -68,7 +68,7 @@ lemma exists_replacement {x y : ℂ} {γ : Path x y} {a b : ℂ}
     ∃ δ : Path (γ A.left) (γ A.right),
       (∀ q, δ q ∉ segment ℝ a b) ∧ (∀ q, δ q ∉ oldTail) := by
   cases A with
-  | sameSide A => exact A.exists_replacement hab hε
+  | sameSide A => exact A.exists_replacement
   | endpointEscape A => exact A.exists_replacement hab
   | endpointCorridor A => exact A.exists_replacement hab
   | corridor A => exact A.exists_replacement hab

@@ -85,11 +85,10 @@ lemma flat_turning_identity (a b c p q : ℂ) (s : ℝ) (hs0 : 0 < s) (hs1 : s <
 /-- **Turning is preserved when a flat second vertex is deleted.** -/
 lemma polyCycWind_remove_flat_second (a b c p q : ℂ) (rest : List ℂ)
     (hp : rest.getLast? = some p) (hq : rest.head? = some q)
-    (hpa : a - p ≠ 0) (hab : b - a ≠ 0) (hbc : c - b ≠ 0)
-    (hcq : q - c ≠ 0) (hca : c - a ≠ 0)
+ (hca : c - a ≠ 0)
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hb : b - a = (s : ℂ) * (c - a)) :
     polyCycWind (a :: c :: rest) = polyCycWind (a :: b :: c :: rest) :=
-  polyCycWind_clip_eq_of_identity a b c p q rest hp hq hpa hab hbc hcq hca
+  polyCycWind_clip_eq_of_identity a b c p q rest hp hq
     (flat_turning_identity a b c p q s hs0 hs1 hb hca)
 
 /-- **The signed area is preserved when a flat second vertex is deleted**: the
@@ -101,7 +100,7 @@ lemma shoelace2_remove_flat_second (a b c : ℂ) (rest : List ℂ) (s : ℝ)
   have htri : HexArea.shoelace2 [a, b, c] = 0 := by
     have hb' : b = a + (s : ℂ) * (c - a) := by linear_combination hb
     subst hb'
-    simp [HexArea.shoelace2_triple, HexArea.cross, Complex.ext_iff]
+    simp [HexArea.shoelace2_triple, HexArea.cross]
     ring
   rw [htri, add_zero]
 
@@ -262,7 +261,7 @@ lemma flat_removal_step (a b c : ℂ) (rest : List ℂ) (hrest : rest ≠ [])
   obtain ⟨p, hp⟩ : ∃ p, rest.getLast? = some p := by
     cases rest with
     | nil => exact absurd rfl hrest
-    | cons x t => exact ⟨(x :: t).getLast (by simp), by simp [List.getLast?_eq_getLast]⟩
+    | cons x t => exact ⟨(x :: t).getLast (by simp), by simp [List.getLast?_eq_some_getLast]⟩
   obtain ⟨q, hq⟩ : ∃ q, rest.head? = some q := by
     cases rest with
     | nil => exact absurd rfl hrest
@@ -289,7 +288,7 @@ lemma flat_removal_step (a b c : ℂ) (rest : List ℂ) (hrest : rest ≠ [])
   have hflat : b ∈ segment ℝ a c :=
     mem_segment_of_param a c s (le_of_lt hs0) (le_of_lt hs1) b hb
   refine ⟨PolygonSimple_remove_flat_second a b c rest hsimple hflat, ?_, ?_, hflat⟩
-  · exact polyCycWind_remove_flat_second a b c p q rest hp hq hpa hab hbc hcq hca s hs0 hs1 hb
+  · exact polyCycWind_remove_flat_second a b c p q rest hp hq hca s hs0 hs1 hb
   · exact (shoelace2_remove_flat_second a b c rest s hb).symm
 
 

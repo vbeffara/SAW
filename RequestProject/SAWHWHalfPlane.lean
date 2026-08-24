@@ -34,7 +34,7 @@ def hp_sum (W N : ℕ) (x : ℝ) : ℝ :=
 
 /-- hp_sum is nonneg for x ≥ 0. -/
 lemma hp_sum_nonneg (W N : ℕ) (x : ℝ) (hx : 0 ≤ x) : 0 ≤ hp_sum W N x :=
-  Finset.sum_nonneg fun n _ => mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx _)
+  Finset.sum_nonneg fun _ _ => mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx _)
 
 /-! ## Base case: width 0 -/
 
@@ -42,18 +42,18 @@ lemma hp_sum_nonneg (W N : ℕ) (x : ℝ) (hx : 0 ≤ x) : 0 ≤ hp_sum W N x :=
 lemma hp_walk_count_zero_ge2 (n : ℕ) (hn : 2 ≤ n) : hp_walk_count 0 n = 0 := by
   refine' Finset.card_eq_zero.mpr _
   ext s
-  rcases s with ⟨ w, ⟨ p, hp ⟩, hn ⟩ ; rcases p with ( _ | ⟨ u, _ | ⟨ v, p ⟩ ⟩ ) <;> simp_all +decide [ SimpleGraph.Walk.cons ] ;
+  rcases s with ⟨ w, ⟨ p, hp ⟩, hn ⟩ ; rcases p with ( _ | ⟨ u, _ | ⟨ v, p ⟩ ⟩ ) <;> simp_all +decide ;
   · cases hn ; contradiction;
   · cases hn ; aesop;
   · rename_i k hk ; simp_all +decide [ hexGraph ];
     rcases k with ⟨ k₁, k₂, k₃ ⟩ ; rcases hk with ⟨ hk₁, hk₂, hk₃ ⟩ ; simp_all +decide [ hexGraph ] ;
-    rcases u with ( ⟨ ⟩ | ⟨ ⟩ ) <;> rcases v with ( ⟨ ⟩ | ⟨ ⟩ ) <;> simp_all +decide [ hexGraph ];
+    rcases u with ( ⟨ ⟩ | ⟨ ⟩ ) <;> rcases v with ( ⟨ ⟩ | ⟨ ⟩ ) <;> simp_all +decide;
     rcases ‹k₃ = false ∧ _› with ⟨ rfl, h | h | h ⟩ <;> simp_all +decide [ paperStart ];
-    · rcases ‹hk₃ = true ∧ _› with ⟨ rfl, ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ ⟩ <;> simp_all +decide [ hexGraph ];
+    · rcases ‹hk₃ = true ∧ _› with ⟨ rfl, ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ | ⟨ rfl, rfl ⟩ ⟩ <;> simp_all +decide;
       · rcases p with ( _ | ⟨ u, p ⟩ ) <;> simp_all +decide [ hexGraph ];
         grind;
-      · rcases p with ( _ | ⟨ u, p ⟩ ) <;> simp_all +decide [ SimpleGraph.Walk.cons ];
-        rcases u with ( ⟨ ⟩ | ⟨ ⟩ ) <;> simp_all +decide [ hexGraph ];
+      · rcases p with ( _ | ⟨ u, p ⟩ ) <;> simp_all +decide;
+        rcases u with ( ⟨ ⟩ | ⟨ ⟩ ) <;> simp_all +decide;
         grind;
     · omega;
     · omega
@@ -74,17 +74,17 @@ lemma hp_walk_count_zero_one_le : hp_walk_count 0 1 ≤ 1 := by
   refine' Finset.card_le_one.mpr _;
   intros a ha b hb
   have h_step : a.p.1.getVert 1 = (0, 0, false) ∧ b.p.1.getVert 1 = (0, 0, false) := by
-    rcases a with ⟨ w, ⟨ p, hp ⟩, hl ⟩ ; rcases b with ⟨ w', ⟨ p', hp' ⟩, hl' ⟩ ; simp_all +decide [ SimpleGraph.Walk.getVert ] ;
+    rcases a with ⟨ w, ⟨ p, hp ⟩, hl ⟩ ; rcases b with ⟨ w', ⟨ p', hp' ⟩, hl' ⟩ ; simp_all +decide ;
     rcases p with ( _ | ⟨ _, _, p ⟩ ) <;> rcases p' with ( _ | ⟨ _, _, p' ⟩ ) <;> norm_num at *;
     rcases w with ⟨ x, y, b ⟩ ; rcases w' with ⟨ x', y', b' ⟩ ; simp_all +decide [ hexGraph ] ;
     unfold hexGraph at *; simp_all +decide [ paperStart ] ;
     omega;
-  rcases a with ⟨ w₁, ⟨ p₁, hp₁ ⟩, l₁ ⟩ ; rcases b with ⟨ w₂, ⟨ p₂, hp₂ ⟩, l₂ ⟩ ; simp_all +decide [ SAW ];
-  rcases p₁ with ( _ | ⟨ _, _, p₁ ⟩ ) <;> rcases p₂ with ( _ | ⟨ _, _, p₂ ⟩ ) <;> simp_all +decide [ SimpleGraph.Walk.cons_isPath_iff ] ;
+  rcases a with ⟨ w₁, ⟨ p₁, hp₁ ⟩, l₁ ⟩ ; rcases b with ⟨ w₂, ⟨ p₂, hp₂ ⟩, l₂ ⟩ ; simp_all +decide;
+  rcases p₁ with ( _ | ⟨ _, _, p₁ ⟩ ) <;> rcases p₂ with ( _ | ⟨ _, _, p₂ ⟩ ) <;> simp_all +decide ;
   grind +locals
 
 /-- hp_sum at width 0 is at most 1 + x. -/
-lemma hp_sum_zero_le (N : ℕ) (x : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 1) :
+lemma hp_sum_zero_le (N : ℕ) (x : ℝ) (hx : 0 ≤ x) :
     hp_sum 0 N x ≤ 1 + x := by
   unfold hp_sum
   have h2 : ∀ n ≥ 2, (hp_walk_count 0 n : ℝ) * x ^ n = 0 := by

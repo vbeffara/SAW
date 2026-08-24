@@ -375,7 +375,7 @@ lemma pair_winding_split (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L 
     simp only [List.append_assoc, List.cons_append, List.nil_append, ← hnex, ← htl]
   have hloop : pairLoopList hv_ne γ = v :: nex :: (tl ++ [v]) := by
     rw [pairLoopList_eq]
-    simp only [List.append_assoc, List.cons_append, List.nil_append, ← hnex, ← htl]
+    simp only [List.cons_append, List.nil_append, ← hnex, ← htl]
   have hturn : Complex.arg ((correctHexEmbed nex - correctHexEmbed v) /
       (correctHexEmbed v - correctHexEmbed nm)) = pairEntryTurn hv_ne γ := by
     have hsub : correctHexEmbed v - correctHexEmbed nm
@@ -388,7 +388,7 @@ lemma pair_winding_split (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L 
 
 lemma pair_winding_split_rev (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
-    (pairInvol hv hv_ne γ).1.rawWinding =
+    (pairInvol hv_ne γ).1.rawWinding =
       hexWalkWinding (pairPrefix hv_ne γ).support + pairEntryTurnRev hv_ne γ +
         hexWalkWinding (pairLoopListRev hv_ne γ) := by
   have hpre := pairPrefix_support_split hv_ne γ
@@ -396,19 +396,19 @@ lemma pair_winding_split_rev (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStar
   set nm := hexNeighbors3 v (pairArriveIdx hv_ne γ) with hnm
   set nk := hexNeighbors3 v k with hnk
   set tl := (pairInner hv_ne γ).reverse.support.tail with htl
-  have hfull : (pairInvol hv hv_ne γ).1.fullSupport = M ++ nm :: v :: (nk :: (tl ++ [v])) := by
-    rw [paired_fullSupport_eq hv hv_ne γ]
+  have hfull : (pairInvol hv_ne γ).1.fullSupport = M ++ nm :: v :: (nk :: (tl ++ [v])) := by
+    rw [paired_fullSupport_eq hv_ne γ]
     rw [hpre]
     simp only [List.append_assoc, List.cons_append, List.nil_append, ← hnk, ← htl]
   have hloop : pairLoopListRev hv_ne γ = v :: nk :: (tl ++ [v]) := by
     rw [pairLoopListRev_eq]
-    simp only [List.append_assoc, List.cons_append, List.nil_append, ← hnk, ← htl]
+    simp only [List.cons_append, List.nil_append, ← hnk, ← htl]
   have hturn : Complex.arg ((correctHexEmbed nk - correctHexEmbed v) /
       (correctHexEmbed v - correctHexEmbed nm)) = pairEntryTurnRev hv_ne γ := by
     have hsub : correctHexEmbed v - correctHexEmbed nm
         = -(correctHexEmbed nm - correctHexEmbed v) := by ring
     simp only [pairEntryTurnRev, midEdgeDir, ← hnm, ← hnk, hsub, div_neg, neg_div]
-  show hexWalkWinding (pairInvol hv hv_ne γ).1.fullSupport = _
+  show hexWalkWinding (pairInvol hv_ne γ).1.fullSupport = _
   rw [hfull, hexWalkWinding_split_two M nm v (nk :: (tl ++ [v])),
     hexWalkWinding_cons3 nm v nk (tl ++ [v]), ← hpre, hloop, hturn]
   ring

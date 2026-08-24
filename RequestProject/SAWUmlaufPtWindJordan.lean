@@ -88,7 +88,7 @@ lemma exp_I_ptTurn (x : ℂ) :
   · -- Apply the definition of `ptTurn` to split the list into the first element and the rest.
     have h_ptTurn : ptTurn x (a :: b :: L) = Complex.arg ((b - x) / (a - x)) + ptTurn x (b :: L) := by
       grind +suggestions;
-    simp_all +decide [ Complex.exp_add, mul_add, add_mul, Complex.exp_add ];
+    simp_all +decide [ Complex.exp_add, mul_add, Complex.exp_add ];
     have h_exp_arg : Complex.exp (I * Complex.arg ((b - x) / (a - x))) = ((b - x) / (a - x)) / ‖((b - x) / (a - x))‖ := by
       have := Complex.norm_mul_exp_arg_mul_I ( ( b - x ) / ( a - x ) ) ; simp_all +decide [ mul_comm ] ;
       exact eq_div_of_mul_eq ( div_ne_zero ( Complex.ofReal_ne_zero.mpr <| norm_ne_zero_iff.mpr <| sub_ne_zero.mpr hL.2.1 ) ( Complex.ofReal_ne_zero.mpr <| norm_ne_zero_iff.mpr <| sub_ne_zero.mpr hL.1 ) ) this;
@@ -153,15 +153,15 @@ lemma ptWind_diagonal_split (x : ℂ) (V : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
     (hk : k < V.length) (hx : x ∉ segment ℝ (V[0]!) (V[k]!)) :
     ptWind x (chordLeft V k) + ptWind x (chordRight V k) = ptWind x V := by
   obtain ⟨a, L, hL⟩ : ∃ a L, V.take k = a :: L ∧ L.length = k - 1 := by
-    rcases k with ( _ | k ) <;> simp_all +decide [ List.length_take ];
+    rcases k with ( _ | k ) <;> simp_all +decide;
     rcases V with ( _ | ⟨ a, _ | ⟨ b, V ⟩ ⟩ ) <;> simp_all +decide [ List.take ];
     · contradiction;
     · grind;
     · grind;
   obtain ⟨b, M, hM⟩ : ∃ b M, V.drop k = b :: M ∧ M.length = V.length - k - 1 := by
-    rcases h : List.drop k V with ( _ | ⟨ b, M ⟩ ) <;> simp_all +decide [ List.length_drop ];
+    rcases h : List.drop k V with ( _ | ⟨ b, M ⟩ ) <;> simp_all +decide;
     · linarith;
-    · replace h := congr_arg List.length h; simp_all +decide [ Nat.sub_sub ] ;
+    · replace h := congr_arg List.length h; simp_all +decide ;
   simp_all +decide [ chordLeft, chordRight ];
   rw [ show List.take ( k + 1 ) V = a :: L ++ [ b ] from ?_, show V = a :: L ++ b :: M from ?_ ];
   · have h_arg_sum : Complex.arg ((a - x) / (b - x)) + Complex.arg ((b - x) / (a - x)) = 0 := by
@@ -177,17 +177,17 @@ lemma ptWind_diagonal_split (x : ℂ) (V : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
           norm_num [ Complex.ext_iff ] at *;
           norm_num [ Complex.normSq ];
           exact ⟨ ⟨ by linarith, inv_le_one_of_one_le₀ <| by linarith ⟩, by nlinarith [ inv_mul_cancel_left₀ ( by linarith : ( 1 - t ) ≠ 0 ) ( a.re ), inv_mul_cancel_left₀ ( by linarith : ( 1 - t ) ≠ 0 ) ( b.re ) ], by nlinarith [ inv_mul_cancel_left₀ ( by linarith : ( 1 - t ) ≠ 0 ) ( a.im ), inv_mul_cancel_left₀ ( by linarith : ( 1 - t ) ≠ 0 ) ( b.im ) ] ⟩;
-        · intro h; simp_all +decide [ sub_eq_iff_eq_add ] ;
+        · intro h; simp_all +decide ;
       have h_arg_neg : a = V[0]! ∧ b = V[k]! := by
         have h_arg_neg : a = V[0]! := by
-          rcases V with ( _ | ⟨ a, _ | ⟨ b, V ⟩ ⟩ ) <;> simp_all +decide [ List.take ];
+          rcases V with ( _ | ⟨ a, _ | ⟨ b, V ⟩ ⟩ ) <;> simp_all +decide;
           · grind;
           · cases k <;> aesop
         have h_arg_neg' : b = V[k]! := by
           replace hM := congr_arg List.head? hM.1; aesop;
         exact ⟨h_arg_neg, h_arg_neg'⟩;
       aesop;
-    simp_all +decide [ ptWind, ptTurn_append ];
+    simp_all +decide [ ptWind ];
     grind +suggestions;
   · rw [ ← hL.1, ← hM.1, List.take_append_drop ];
   · grind

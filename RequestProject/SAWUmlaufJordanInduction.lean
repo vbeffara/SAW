@@ -218,7 +218,7 @@ theorem polyDichotomy_step (V : List ℂ) (h3 : 3 ≤ V.length)
         exact (List.nodup_cons.mp hM.1).1 (by simp [← h])
       have hCs : PolygonSimple (a :: c :: rest) :=
         PolygonSimple_clip a b c rest hM
-          (diag_disjoint_of_empty_corner a b c rest hM hD hca hempty hdiag)
+          (diag_disjoint_of_empty_corner a b c rest hM hD hempty hdiag)
       have hdich : PolyDichotomy (a :: c :: rest) :=
         hIH (a :: c :: rest) (by simp; omega) (by simp; omega) hCs
       have hkey := keystone_below V.length hIH a b c rest (by omega) hrest hM hD

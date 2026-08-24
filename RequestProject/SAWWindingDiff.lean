@@ -48,7 +48,15 @@ local edge graph is a single cycle. Each turn is ±π/3. The sum of
 exterior angles of a simple polygon in the plane equals ±2π (positive
 for counterclockwise traversal, negative for clockwise). -/
 
-/-- The discrete turning number theorem for hex lattice trails.
+/- **Moved.**  The turning-number theorem for simple closed hex trails is now
+proved, as `hex_simple_closed_trail_winding` in
+`RequestProject.SAWWindingDiffProved`.  It cannot be proved at this point of
+the import chain: its proof goes through `hex_closed_trail_turning_number`
+(`SAWUmlaufGaussBonnet.lean`), a file that is downstream of this one.  The
+statement is kept here, commented out, so that the shape of the local
+development stays readable.
+
+/- The discrete turning number theorem for hex lattice trails.
     For a closed trail [v₀, v₁, ..., vₙ, v₀] where:
     - Each consecutive pair is adjacent in hexGraph
     - Each edge is used at most once (trail condition)
@@ -70,6 +78,7 @@ lemma hex_simple_closed_trail_winding (L : List HexVertex)
       ((correctHexEmbed (L.get ⟨1, by omega⟩) - correctHexEmbed (L.get ⟨0, by omega⟩)) /
        (correctHexEmbed (L.get ⟨0, by omega⟩) - correctHexEmbed (L.get ⟨L.length - 2, by omega⟩))) := by
   sorry
+-/
 
 /-! ## The pair winding difference
 
@@ -84,8 +93,8 @@ The pair winding difference is ±8π/3.
 lemma pair_winding_diff {T L : ℕ} {v : HexVertex} {k : Fin 3}
     (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
-    (pairInvol hv hv_ne γ).1.winding - γ.1.winding = 8 * Real.pi / 3 ∨
-    (pairInvol hv hv_ne γ).1.winding - γ.1.winding = -(8 * Real.pi / 3) := by
+    (pairInvol hv_ne γ).1.winding - γ.1.winding = 8 * Real.pi / 3 ∨
+    (pairInvol hv_ne γ).1.winding - γ.1.winding = -(8 * Real.pi / 3) := by
   obtain ⟨W, j, h_cases, _⟩ := pair_winding_relation hv hv_ne γ
   rcases h_cases with ⟨_, _, hw1, hw2⟩ | ⟨_, _, hw1, hw2⟩
   · left; linarith

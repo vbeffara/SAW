@@ -93,7 +93,7 @@ def FreshTrail.winding {T L : ℕ} {prev next : HexVertex}
 lemma FreshTrail.two_le_fullSupport_length {T L : ℕ} {prev next : HexVertex}
     (γ : FreshTrail T L prev next) : 2 ≤ γ.fullSupport.length := by
   have h : 1 ≤ γ.walk.support.length := by
-    simpa using Nat.succ_le_succ (Nat.zero_le γ.walk.length)
+    simp
   simp only [FreshTrail.fullSupport, List.length_append, List.length_cons,
     List.length_nil]
   omega
@@ -121,7 +121,7 @@ instance fresh_trail_finite (T L : ℕ) (prev next : HexVertex) :
   apply Finite.of_injective (fun γ : FreshTrail T L prev next =>
     (⟨γ.walk, γ.is_trail, γ.adj, γ.in_strip⟩ : StripTrail T L prev next))
   intro γ₁ γ₂ h
-  cases γ₁; cases γ₂; simp [StripTrail.mk.injEq] at h; congr <;> tauto
+  cases γ₁; cases γ₂; simp [StripTrail.mk.injEq] at h; congr
 
 /-! ## Fresh observable and vertex sum -/
 

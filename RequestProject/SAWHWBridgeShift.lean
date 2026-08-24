@@ -46,11 +46,8 @@ lemma true_bridge_penultimate_false (T k : ℕ) (hk : 0 < k)
 
 /-! ## Truncation function -/
 
-def truncateTrueBridge (T : ℕ) (k : ℕ)
-    (s : SAW paperStart (k + 1))
-    (hdc : s.w.1 + s.w.2.1 = -(T : ℤ))
-    (htrue : s.w.2.2 = true)
-    (hstrip : ∀ v ∈ s.p.1.support, -(T : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0) :
+def truncateTrueBridge (k : ℕ)
+    (s : SAW paperStart (k + 1)) :
     SAW paperStart k :=
   ⟨s.p.1.getVert k,
    ⟨s.p.1.take k, walk_take_isPath s.p.1 s.p.2 k⟩,
@@ -61,7 +58,7 @@ lemma truncateTrueBridge_is_bridge (T : ℕ) (k : ℕ)
     (hdc : s.w.1 + s.w.2.1 = -(T : ℤ))
     (htrue : s.w.2.2 = true)
     (hstrip : ∀ v ∈ s.p.1.support, -(T : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0) :
-    let t := truncateTrueBridge T k s hdc htrue hstrip
+    let t := truncateTrueBridge k s
     t.w.1 + t.w.2.1 = -(T : ℤ) ∧
     t.w.2.2 = false ∧
     ∀ v ∈ t.p.1.support, -(T : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0 := by
@@ -90,12 +87,10 @@ lemma truncateTrueBridge_injective (T : ℕ) (k : ℕ)
     (h₁t : s₁.w.2.2 = true) (h₂t : s₂.w.2.2 = true)
     (h₁s : ∀ v ∈ s₁.p.1.support, -(T : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0)
     (h₂s : ∀ v ∈ s₂.p.1.support, -(T : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0)
-    (h_eq : truncateTrueBridge T k s₁ h₁dc h₁t h₁s =
-            truncateTrueBridge T k s₂ h₂dc h₂t h₂s) :
+    (h_eq : truncateTrueBridge k s₁ =
+            truncateTrueBridge k s₂) :
     s₁ = s₂ := by
   apply suffix_fiber_injective (k + 1) k s₁ s₂;
-  · linarith [ s₁.l ];
-  · linarith [ s₂.l ];
   · convert congr_arg ( fun s : SAW paperStart k => s.p.1.support ) h_eq using 1;
   · rw [ walk_length_one_support, walk_length_one_support ];
     · have := true_bridge_penultimate_false T ( k + 1 ) ( Nat.succ_pos _ ) s₁ h₁dc h₁t h₁s; have := true_bridge_penultimate_false T ( k + 1 ) ( Nat.succ_pos _ ) s₂ h₂dc h₂t h₂s; simp_all +decide [ truncateTrueBridge ] ;
@@ -105,16 +100,16 @@ lemma truncateTrueBridge_injective (T : ℕ) (k : ℕ)
 
 lemma bridge_count_true_zero (T : ℕ) (hT : 1 ≤ T) : bridge_count_true T 0 = 0 := by
   convert Finset.card_eq_zero.mpr ?_;
-  ext ⟨ w, p, hl ⟩ ; simp +decide [ SAW ] ;
+  ext ⟨ w, p, hl ⟩ ; simp +decide ;
   rcases p with ⟨ _ | ⟨ a, p ⟩, hp ⟩ <;> simp_all +decide [ SimpleGraph.Walk.length ];
   exact fun h => absurd h ( by norm_num [ paperStart ] ; linarith )
 
-lemma bridge_count_true_succ_le (T : ℕ) (k : ℕ) (hT : 1 ≤ T) :
+lemma bridge_count_true_succ_le (T : ℕ) (k : ℕ) :
     bridge_count_true T (k + 1) ≤ bridge_count T k := by
   unfold bridge_count_true bridge_count;
   apply Finset.card_le_card_of_injOn;
   case f => exact fun s => ⟨ s.p.1.getVert k, ⟨ s.p.1.take k, walk_take_isPath s.p.1 s.p.2 k ⟩, by simp +decide [ SimpleGraph.Walk.take_length, s.l ] ⟩;
-  · intro s hs; simp_all +decide [ Set.MapsTo ] ;
+  · intro s hs; simp_all +decide ;
     convert truncateTrueBridge_is_bridge T k s hs.1 hs.2.1 _;
     all_goals norm_num [ truncateTrueBridge ];
     congr! 3;
@@ -132,7 +127,7 @@ lemma bridge_count_true_le_shifted (T k : ℕ) (hT : 1 ≤ T) :
     bridge_count_true T k ≤ bridge_count T (k - 1) := by
   rcases k with _ | k
   · simp [bridge_count_true_zero T hT]
-  · simp; exact bridge_count_true_succ_le T k hT
+  · simp; exact bridge_count_true_succ_le T k
 
 theorem bridge_count_any_le_shifted' (T k : ℕ) (hT : 1 ≤ T) :
     bridge_count_any T k ≤ bridge_count T k + bridge_count T (k - 1) := by

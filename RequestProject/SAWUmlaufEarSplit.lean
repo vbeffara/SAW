@@ -107,7 +107,7 @@ lemma chordRight_head (V : List ℂ) (k : ℕ) (hk : k < V.length) :
 
 /-- Together the two pieces cover every vertex of the cycle: any vertex of `V`
     lies in the left piece or the right piece. -/
-lemma mem_chord_split (V : List ℂ) (k : ℕ) (hk : k < V.length) (x : ℂ)
+lemma mem_chord_split (V : List ℂ) (k : ℕ) (x : ℂ)
     (hx : x ∈ V) : x ∈ chordLeft V k ∨ x ∈ chordRight V k := by
   rw [← List.take_append_drop (k + 1) V] at hx
   rcases List.mem_append.mp hx with h | h
@@ -139,7 +139,7 @@ lemma chordRight_nodup (V : List ℂ) (k : ℕ) (hk1 : 1 ≤ k) (hk : k < V.leng
   convert List.Nodup.append ?_ ?_ ?_ using 1;
   · exact hV.sublist ( List.drop_sublist _ _ );
   · exact hV.sublist ( List.take_sublist _ _ );
-  · cases V <;> simp_all +decide [ List.disjoint_left ];
+  · cases V <;> simp_all +decide;
     rw [ List.mem_iff_getElem ];
     grind
 
@@ -209,15 +209,15 @@ lemma shoelace2_chord_split (V : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
     shoelace2 (chordLeft V k) + shoelace2 (chordRight V k) = shoelace2 V := by
   rcases V with ( _ | ⟨ v, _ | ⟨ w, V ⟩ ⟩ ) <;> norm_num at *;
   · grind;
-  · induction' k with k ih generalizing v w V <;> simp_all +decide [ List.take, List.drop ];
+  · induction' k with k ih generalizing v w V <;> simp_all +decide;
     rcases k with ( _ | k ) <;> simp_all +decide [ chordLeft, chordRight ];
     · unfold shoelace2;
       induction V <;> simp_all +decide [ List.getLast? ];
       · unfold cross; ring;
-      · cases ‹List ℂ› <;> simp_all +decide [ shoelaceOpen ] ; ring;
+      · cases ‹List ℂ› <;> simp_all +decide [ shoelaceOpen ] ; ring_nf;
         · linear_combination' ‹cross w v + cross v w = 0›;
         · linarith [ cross_antisymm v w ];
-    · cases V <;> simp_all +decide [ List.take, List.drop ];
+    · cases V <;> simp_all +decide [ List.take ];
       grind +suggestions
 
 /-
@@ -235,7 +235,7 @@ lemma chord_pieces_inter (V : List ℂ) (k : ℕ) (hk1 : 1 ≤ k) (hk : k < V.le
     (hV : V.Nodup) {x : ℂ} (hL : x ∈ chordLeft V k) (hR : x ∈ chordRight V k) :
     x = V[0]! ∨ x = V[k]! := by
   simp_all +decide [ chordLeft, chordRight ];
-  rcases hR with ( hR | hR ) <;> rw [ List.mem_iff_getElem ] at * <;> simp_all +decide [ List.getElem?_take, List.getElem?_drop ];
+  rcases hR with ( hR | hR ) <;> rw [ List.mem_iff_getElem ] at * <;> simp_all +decide;
   · grind +suggestions;
   · grind
 
@@ -316,7 +316,7 @@ lemma chord_other_piece_mem (V : List ℂ) (k : ℕ)
     `chord_ear_empty_other` (the `chordRight` case).
 -/
 lemma chord_other_piece_mem_left (V : List ℂ) (k : ℕ)
-    (hk1 : 1 ≤ k) (hk : k + 1 ≤ V.length) {x : ℂ}
+ (hk : k + 1 ≤ V.length) {x : ℂ}
     (hx : x ∈ V) (hxR : x ∉ chordRight V k) :
     x ∈ chordLeft V k ∧ x ≠ V[0]! ∧ x ≠ V[k]! := by
   refine' ⟨ _, _, _ ⟩;

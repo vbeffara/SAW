@@ -58,7 +58,7 @@ lemma chord_lift_ear_rotation (W : List ℂ) (k : ℕ) (hk1 : 1 ≤ k)
     ∃ (j : ℕ) (tl : List ℂ), W.rotate j = a' :: b' :: c' :: tl := by
   rcases hP with rfl | rfl
   · obtain ⟨i, hi1, hi2, hrot⟩ :=
-      chordLeft_interior_ear_extract W k hk1 hk hWnd s a' b' c' rest0 hrotP hbu hbv
+      chordLeft_interior_ear_extract W k hk1 hk s a' b' c' rest0 hrotP hbu hbv
     exact ⟨i - 1, _, hrot⟩
   · obtain ⟨i, tl, hi1, hi2, hrot⟩ :=
       chordRight_interior_ear_extract W k hk1 hk hWnd s a' b' c' rest0 hrotP hbu hbv
@@ -115,7 +115,7 @@ lemma chord_lift_other_not_on_diagonal (N : ℕ) (hN : DichBelow N)
     · exact vertex_off_nonincident_edge W h4 hsimple x hxW e.1 e.2 heW
         (fun h => hxP (h ▸ h1P)) (fun h => hxP (h ▸ h2P))
     · rw [hseg]
-      exact other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk1 hk u v hu hv hdiag
+      exact other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk u v hu hv hdiag
         P hP x hxW hxP
   -- (2) `x` lies in the *relative interior* of the ear base.
   have ha'P : a' ∈ P := by
@@ -223,7 +223,7 @@ lemma chord_pieces_PolygonSimple (W : List ℂ) (hsimple : PolygonSimple W) (k :
         Disjoint (segment ℝ u v) (segment ℝ e.1 e.2)) :
     PolygonSimple (HexArea.chordLeft W k) ∧ PolygonSimple (HexArea.chordRight W k) := by
   constructor
-  · refine HexArea.chordLeft_PolygonSimple W k u v hk2 hk hsimple hu hv ?_
+  · refine HexArea.chordLeft_PolygonSimple W k u v hk hsimple hu hv ?_
     intro e he hv1 hv2 hu1 hu2
     rw [segment_symm]
     refine hdiag e (HexArea.mem_closedEdges_of_mem_pathEdges W e ?_) hu1 hu2 hv1 hv2
@@ -521,7 +521,7 @@ lemma chord_triangle_piece_package (N : ℕ) (hN : DichBelow N)
         _ (Or.inl rfl) u w1 v hPeq x (hxW' x hx) (hxP' x hx)
     · -- diagonal avoidance: the ear diagonal is the chord itself
       intro x hx
-      exact other_piece_vertex_not_on_valid_diagonal _ h4 hsimple hnd 2 hk1 hk u v
+      exact other_piece_vertex_not_on_valid_diagonal _ h4 hsimple hnd 2 hk u v
         (by simp) (by simp) hdiag _ (Or.inl rfl) x (hxW' x hx) (hxP' x hx)
     · -- orientation
       have hT : HexArea.shoelace2 [u, w1, v]
@@ -593,7 +593,7 @@ lemma chord_triangle_piece_package (N : ℕ) (hN : DichBelow N)
         hint _ (Or.inr rfl) v W[k + 1] u hPeq x (hxW' x hx) (hxP' x hx)
     · -- diagonal avoidance
       intro x hx
-      have := other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk1 hk u v
+      have := other_piece_vertex_not_on_valid_diagonal W h4 hsimple hnd k hk u v
         (by rw [hWdef]; simp) hv hdiag _ (Or.inr rfl) x (hxW' x hx) (hxP' x hx)
       rwa [segment_symm]
     · -- orientation

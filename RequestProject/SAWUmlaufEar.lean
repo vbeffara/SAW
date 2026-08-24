@@ -150,7 +150,7 @@ If the triangle `a,b,c` has a strict interior point then it is
 -/
 lemma inTriangleStrict_nondeg (a b c x : ℂ) (h : inTriangleStrict a b c x) :
     cross (b - a) (c - b) ≠ 0 := by
-  cases h <;> simp_all +decide [ inTriangleStrict ];
+  cases h <;> simp_all +decide;
   · unfold cross at * ; norm_num at * ; linarith;
   · unfold cross at *; norm_num [ Complex.ext_iff ] at *; linarith;
 

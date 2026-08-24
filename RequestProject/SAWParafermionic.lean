@@ -166,7 +166,7 @@ lemma extraWalk_cut_injective {T : ℕ} (hT : 0 < T)
     exact congr_arg ( fun x : PaperBridge ( T + 1 ) => x.walk.1.support ) hb1;
   have h_drop_eq : (w₁.1.dropUntil (extraWalkCutVertex hT ⟨e₁, w₁, el₁, is₁⟩ h₁).1 (extraWalkCutVertex hT ⟨e₁, w₁, el₁, is₁⟩ h₁).2.1).support = (w₂.1.dropUntil (extraWalkCutVertex hT ⟨e₁, w₂, el₂, is₂⟩ h₂).1 (extraWalkCutVertex hT ⟨e₁, w₂, el₂, is₂⟩ h₂).2.1).support := by
     replace hb2 := congr_arg ( fun b : PaperBridge ( T + 1 ) => b.walk.1.support ) hb2 ; simp_all +decide [ extraWalkB2 ] ;
-    unfold mkSuffixBridge at hb2; simp_all +decide [ SimpleGraph.Walk.support_reverse ] ;
+    unfold mkSuffixBridge at hb2; simp_all +decide ;
     simp_all +decide [ shiftWalk_support ];
     exact List.map_injective_iff.mpr ( hexShift_injective _ _ ) hb2;
   have h_support_eq : ∀ (p : hexGraph.Walk paperStart e₁) (u : HexVertex) (hu : u ∈ p.support), p.support = (p.takeUntil u hu).support ++ (p.dropUntil u hu).support.tail := by
@@ -175,7 +175,7 @@ lemma extraWalk_cut_injective {T : ℕ} (hT : 0 < T)
       have h_take_drop : p = (p.takeUntil u hu).append (p.dropUntil u hu) := by
         grind +suggestions
       conv_lhs => rw [ h_take_drop ];
-      exact?;
+      exact SimpleGraph.Walk.support_append (p.takeUntil u hu) (p.dropUntil u hu);
     exact h_support_eq);
   rw [ h_support_eq _ _ ( extraWalkCutVertex hT ⟨ e₁, w₁, el₁, is₁ ⟩ h₁ |>.2.1 ), h_support_eq _ _ ( extraWalkCutVertex hT ⟨ e₁, w₂, el₂, is₂ ⟩ h₂ |>.2.1 ), h_take_eq, h_drop_eq ]
 
@@ -189,7 +189,7 @@ lemma bridge_pair_summable (T : ℕ) (hT : 1 ≤ T) :
       xc ^ p.1.walk.1.length * xc ^ p.2.walk.1.length) := by
   have h_summable : Summable (fun b : PaperBridge (T + 1) => xc ^ b.walk.1.length) := by
     refine' summable_of_sum_le _ _;
-    exact?;
+    exact π;
     · exact fun _ => pow_nonneg ( by exact le_of_lt ( by exact xc_pos ) ) _;
     · intro u;
       -- By definition of $paper_bridge_partition$, we know that

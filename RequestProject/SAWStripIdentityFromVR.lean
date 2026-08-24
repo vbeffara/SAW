@@ -51,16 +51,12 @@ theorem vertex_relation_at_interior (T L : ℕ) (v : HexVertex)
 /-- At every hex vertex, the three direction vectors sum to zero.
     This is the key geometric fact for the discrete Stokes cancellation:
     interior mid-edges cancel when summing the vertex relation. -/
-lemma midEdgeDir_sum_zero (v : HexVertex) :
-    midEdgeDir v 0 + midEdgeDir v 1 + midEdgeDir v 2 = 0 := by
-  have ⟨h1, h2⟩ := midEdgeDir_j_relation v
-  rw [h1, h2]; ring_nf
-  have hj : j + starRingEnd ℂ j = -1 := by
-    unfold j; simp [Complex.ext_iff, Complex.exp_re, Complex.exp_im]
-    rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring]
-    simp [Real.cos_pi_sub]
-    linarith [Real.cos_pi_div_three]
-  linear_combination midEdgeDir v 0 * hj
+-- (The lemma `midEdgeDir_sum_zero` itself is now proved upstream, in
+-- `RequestProject/SAWCornerSignTools.lean`, with exactly this statement; the
+-- former local copy here would be a duplicate declaration and was removed.)
+example (v : HexVertex) :
+    midEdgeDir v 0 + midEdgeDir v 1 + midEdgeDir v 2 = 0 :=
+  midEdgeDir_sum_zero v
 
 /-- midEdgeDir v 0 is nonzero (unit length). -/
 lemma midEdgeDir_zero_ne_zero' (v : HexVertex) : midEdgeDir v 0 ≠ 0 :=

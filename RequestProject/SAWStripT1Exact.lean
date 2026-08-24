@@ -59,7 +59,6 @@ def strip1_pos (v : HexVertex) : ℤ :=
 Adjacent strip-1 vertices have positions differing by exactly 1.
 -/
 lemma strip1_adj_pos_diff {v w : HexVertex}
-    (hv : PaperInfStrip 1 v) (hw : PaperInfStrip 1 w)
     (hadj : hexGraph.Adj v w) :
     strip1_pos w - strip1_pos v = 1 ∨ strip1_pos w - strip1_pos v = -1 := by
   cases hadj;
@@ -77,8 +76,7 @@ On a path in the strip, consecutive position differences have
 -/
 lemma strip1_path_constant_sign {v w : HexVertex}
     (p : hexGraph.Walk v w) (hp : p.IsPath)
-    (hstrip : ∀ u ∈ p.support, PaperInfStrip 1 u)
-    (hlen : 2 ≤ p.length) :
+    (hstrip : ∀ u ∈ p.support, PaperInfStrip 1 u) :
     (∀ i, i + 1 < p.length →
       strip1_pos (p.getVert (i+2)) - strip1_pos (p.getVert (i+1)) =
       strip1_pos (p.getVert (i+1)) - strip1_pos (p.getVert i)) := by
@@ -88,14 +86,8 @@ lemma strip1_path_constant_sign {v w : HexVertex}
       grind +suggestions;
     apply And.intro;
     · apply strip1_adj_pos_diff;
-      · apply hstrip;
-        exact?;
-      · apply hstrip;
-        exact?;
-      · exact?;
-    · apply strip1_adj_pos_diff (hstrip (p.getVert i) (by
-      exact?)) (hstrip (p.getVert (i + 1)) (by
-      exact?)) (h_diff i hi);
+      · exact SimpleGraph.Walk.adj_getVert_succ p hi;
+    · exact strip1_adj_pos_diff (h_diff i hi);
   by_contra h_contra;
   have h_eq : strip1_pos (p.getVert (i + 2)) = strip1_pos (p.getVert i) := by
     grind;
@@ -126,23 +118,20 @@ lemma strip1_saw_monotone {v w : HexVertex}
   · rcases p with ( _ | ⟨ _, _, p ⟩ ) <;> simp_all +decide;
     · bv_omega;
     · rcases hstrip with ⟨ h₁, h₂ ⟩;
-      cases strip1_adj_pos_diff h₁ h₂ ‹_› <;> simp_all +decide [ strip1_pos ];
+      cases strip1_adj_pos_diff ‹_› <;> simp_all +decide [ strip1_pos ];
       · exact Or.inl fun i j hij hj => by interval_cases j <;> interval_cases i ; simp +decide at * ; linarith;
       · exact Or.inr fun i j hij hj => by interval_cases j <;> interval_cases i ; simp +decide at * ; linarith;
   · -- By strip1_path_constant_sign, all consecutive position differences are equal. Let d = strip1_pos(p.getVert 1) - strip1_pos(p.getVert 0).
     obtain ⟨d, hd⟩ : ∃ d : ℤ, ∀ i < p.length, strip1_pos (p.getVert (i + 1)) - strip1_pos (p.getVert i) = d := by
       have h_monotone : ∀ i < p.length - 1, strip1_pos (p.getVert (i + 2)) - strip1_pos (p.getVert (i + 1)) = strip1_pos (p.getVert (i + 1)) - strip1_pos (p.getVert i) := by
-        exact fun i hi => strip1_path_constant_sign p hp hstrip ( by linarith ) i ( by omega );
+        exact fun i hi => strip1_path_constant_sign p hp hstrip i ( by omega );
       use strip1_pos (p.getVert 1) - strip1_pos (p.getVert 0);
       intro i hi; induction' i with i ih <;> norm_num at *;
       rw [ h_monotone i ( Nat.lt_pred_iff.mpr hi ), ih ( Nat.lt_of_succ_lt hi ) ];
     -- By strip1_adj_pos_diff, d = 1 or d = -1.
     have hd_cases : d = 1 ∨ d = -1 := by
       have := hd 0 (by linarith)
-      have := strip1_adj_pos_diff (hstrip (p.getVert 0) (by
-      exact?)) (hstrip (p.getVert 1) (by
-      cases p <;> aesop)) (by
-      rcases p with ( _ | ⟨ _, _, p ⟩ ) <;> aesop)
+      have := strip1_adj_pos_diff (p.adj_getVert_succ (show 0 < p.length by omega))
       aesop;
     -- By induction on $j - i$, we can show that the position difference is $d * (j - i)$.
     have h_ind : ∀ i j : ℕ, i ≤ j → j ≤ p.length → strip1_pos (p.getVert j) - strip1_pos (p.getVert i) = d * (j - i) := by
@@ -187,10 +176,7 @@ lemma strip1_increasing_walk_pos {v w : HexVertex}
         have h_diff : strip1_pos (p.getVert (i + 1)) - strip1_pos (p.getVert i) = 1 := by
           have h_diff : strip1_pos (p.getVert (i + 1)) - strip1_pos (p.getVert i) = 1 ∨ strip1_pos (p.getVert (i + 1)) - strip1_pos (p.getVert i) = -1 := by
             apply strip1_adj_pos_diff;
-            · apply hstrip;
-              exact?;
-            · exact hstrip _ ( by simp );
-            · exact?;
+            · exact SimpleGraph.Walk.adj_getVert_succ p hi;
           exact h_diff.resolve_right ( by linarith [ hmono i ( i + 1 ) ( Nat.lt_succ_self i ) hi ] );
         grind
 
@@ -207,7 +193,7 @@ lemma paper_bridge_1_length_eq_pos (b : PaperBridge 1) :
       cases' h_mono with h_mono h_mono;
       · have h_pos : strip1_pos b.end_v = strip1_pos paperStart + b.walk.1.length := by
           convert strip1_increasing_walk_pos b.walk.1 b.walk.2 _ _ _ _ using 1;
-          · simp +decide [ SimpleGraph.Walk.getVert ];
+          · simp +decide;
           · exact b.in_strip;
           · assumption;
           · norm_num;
@@ -217,8 +203,6 @@ lemma paper_bridge_1_length_eq_pos (b : PaperBridge 1) :
             intros i hi
             have h_step : strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = 1 ∨ strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = -1 := by
               apply strip1_adj_pos_diff;
-              · exact b.in_strip _ ( by simp );
-              · exact b.in_strip _ ( by simp );
               · convert b.walk.1.adj_getVert_succ hi using 1;
             cases h_step <;> linarith [ h_mono i ( i + 1 ) ( Nat.lt_succ_self i ) ( by linarith ) ]
           intro i hi; induction' i with i ih <;> norm_num at *;
@@ -241,13 +225,11 @@ lemma paper_bridge_1_right_endpoint (b : PaperBridge 1)
       have h_monotone : ∀ i j, i < j → j ≤ b.walk.1.length → strip1_pos (b.walk.1.getVert i) < strip1_pos (b.walk.1.getVert j) := by
         have := strip1_saw_monotone b.walk.1 b.walk.2 (fun u hu => b.in_strip u hu);
         cases this <;> simp_all +decide [ strip1_pos ];
-        rename_i h; specialize h 0 ( b.walk.1.length ) ; simp_all +decide [ SimpleGraph.Walk.getVert ] ;
+        rename_i h; specialize h 0 ( b.walk.1.length ) ; simp_all +decide ;
         split_ifs at * <;> norm_num [ paperStart ] at * <;> omega;
-      intro i hi; induction' i with i ih <;> simp_all +decide [ Nat.succ_eq_add_one ] ;
+      intro i hi; induction' i with i ih <;> simp_all +decide ;
       have h_adj_pos : strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = 1 ∨ strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = -1 := by
         apply strip1_adj_pos_diff;
-        · exact b.in_strip _ ( by simp );
-        · exact b.in_strip _ ( by simp );
         · -- By definition of `hexGraph.Adj`, the vertices at positions `i` and `i + 1` in the walk are adjacent.
           apply SimpleGraph.Walk.adj_getVert_succ; exact hi;
       cases h_adj_pos <;> linarith [ ih ( Nat.le_of_lt hi ), h_monotone i ( i + 1 ) ( Nat.lt_succ_self i ) ( by linarith ) ];
@@ -283,8 +265,6 @@ lemma paper_bridge_1_left_endpoint (b : PaperBridge 1)
     have h_diff : strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = -1 := by
       have h_diff : strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = 1 ∨ strip1_pos (b.walk.1.getVert (i + 1)) - strip1_pos (b.walk.1.getVert i) = -1 := by
         apply strip1_adj_pos_diff;
-        · exact b.in_strip _ ( by simp );
-        · exact b.in_strip _ ( by simp );
         · have := b.walk.1.adj_getVert_succ hi; aesop;
       exact h_diff.resolve_left ( by linarith [ h_decreasing i ( i + 1 ) ( Nat.lt_succ_self i ) ( by linarith ) ] );
     grind +splitImp;
@@ -391,7 +371,7 @@ lemma paper_bridge_1_unique_by_endpoint (b₁ b₂ : PaperBridge 1)
     exact hl₂.2;
   -- Since the walks are monotone in the same direction, their vertices must match.
   have h_vertices_match : ∀ i, i ≤ hl₁.1.length → strip1_pos (hl₁.1.getVert i) = strip1_pos (hl₂.1.getVert i) := by
-    cases h_mono₁ <;> cases h_mono₂ <;> simp_all +decide [ SimpleGraph.Walk.length ];
+    cases h_mono₁ <;> cases h_mono₂ <;> simp_all +decide;
     · have h_length_eq : hl₁.1.length = hl₂.1.length := by
         have h_length_eq : (hl₁.1.length : ℤ) = |strip1_pos l₁| ∧ (hl₂.1.length : ℤ) = |strip1_pos l₂| := by
           apply And.intro;
@@ -415,8 +395,8 @@ lemma paper_bridge_1_unique_by_endpoint (b₁ b₂ : PaperBridge 1)
         rw [h_pos_eq, h_pos_eq'];
       exact h_positions_eq;
     · rename_i h₁ h₂;
-      have := h₁ 0 ( hl₁.1.length ) ; have := h₂ 0 ( hl₂.1.length ) ; simp_all +decide [ SimpleGraph.Walk.length ] ;
-      unfold strip1_pos at * ; simp_all +decide [ SimpleGraph.Walk.length ];
+      have := h₁ 0 ( hl₁.1.length ) ; have := h₂ 0 ( hl₂.1.length ) ; simp_all +decide ;
+      unfold strip1_pos at * ; simp_all +decide;
       grind +suggestions;
     · have := ‹∀ i j : ℕ, i < j → j ≤ ( hl₁ : hexGraph.Walk paperStart l₁ ).length → strip1_pos ( ( hl₁ : hexGraph.Walk paperStart l₁ ).getVert j ) < strip1_pos ( ( hl₁ : hexGraph.Walk paperStart l₁ ).getVert i ) › 0 ( hl₁.1.length ) ; simp_all +decide ;
       have := ‹∀ i j : ℕ, i < j → j ≤ ( hl₂ : hexGraph.Walk paperStart l₂ ).length → strip1_pos ( ( hl₂ : hexGraph.Walk paperStart l₂ ).getVert i ) < strip1_pos ( ( hl₂ : hexGraph.Walk paperStart l₂ ).getVert j ) › 0 ( hl₂.1.length ) ; simp_all +decide ;
@@ -426,24 +406,20 @@ lemma paper_bridge_1_unique_by_endpoint (b₁ b₂ : PaperBridge 1)
     · have h_pos_eq : ∀ i : ℕ, i ≤ hl₁.1.length → strip1_pos (hl₁.1.getVert i) = strip1_pos paperStart - i := by
         intro i hi;
         induction' i with i ih;
-        · simp +decide [ SimpleGraph.Walk.getVert ];
+        · simp +decide;
         · have h_pos_eq : strip1_pos (hl₁.1.getVert (i + 1)) - strip1_pos (hl₁.1.getVert i) = -1 := by
             have h_pos_eq : strip1_pos (hl₁.1.getVert (i + 1)) - strip1_pos (hl₁.1.getVert i) = 1 ∨ strip1_pos (hl₁.1.getVert (i + 1)) - strip1_pos (hl₁.1.getVert i) = -1 := by
               apply strip1_adj_pos_diff;
-              · exact ‹∀ v ∈ ( hl₁ : hexGraph.Walk paperStart l₁ ).support, PaperInfStrip 1 v› _ ( by simp );
-              · exact ‹∀ v ∈ ( hl₁ : hexGraph.Walk paperStart l₁ ).support, PaperInfStrip 1 v› _ ( by simp );
               · grind +suggestions;
             exact h_pos_eq.resolve_left ( by linarith [ ‹∀ i j : ℕ, i < j → j ≤ ( hl₁ : hexGraph.Walk paperStart l₁ ).length → strip1_pos ( ( hl₁ : hexGraph.Walk paperStart l₁ ).getVert j ) < strip1_pos ( ( hl₁ : hexGraph.Walk paperStart l₁ ).getVert i ) › i ( i + 1 ) ( Nat.lt_succ_self i ) hi ] );
           grind;
       have h_pos_eq₂ : ∀ i : ℕ, i ≤ hl₂.1.length → strip1_pos (hl₂.1.getVert i) = strip1_pos paperStart - i := by
         intro i hi;
         induction' i with i ih;
-        · simp +decide [ SimpleGraph.Walk.getVert ];
+        · simp +decide;
         · have h_pos_eq₂ : strip1_pos (hl₂.1.getVert (i + 1)) - strip1_pos (hl₂.1.getVert i) = -1 := by
             have h_pos_eq₂ : strip1_pos (hl₂.1.getVert (i + 1)) - strip1_pos (hl₂.1.getVert i) = 1 ∨ strip1_pos (hl₂.1.getVert (i + 1)) - strip1_pos (hl₂.1.getVert i) = -1 := by
               apply strip1_adj_pos_diff;
-              · exact ‹∀ v ∈ ( hl₂ : hexGraph.Walk paperStart l₂ ).support, PaperInfStrip 1 v› _ ( by simp );
-              · exact ‹∀ v ∈ ( hl₂ : hexGraph.Walk paperStart l₂ ).support, PaperInfStrip 1 v› _ ( by simp );
               · grind +suggestions;
             exact h_pos_eq₂.resolve_left ( by linarith [ ‹∀ i j : ℕ, i < j → j ≤ ( hl₂ : hexGraph.Walk paperStart l₂ ).length → strip1_pos ( ( hl₂ : hexGraph.Walk paperStart l₂ ).getVert j ) < strip1_pos ( ( hl₂ : hexGraph.Walk paperStart l₂ ).getVert i ) › i ( i + 1 ) ( Nat.lt_succ_self i ) hi ] );
           grind;
@@ -476,7 +452,7 @@ lemma paper_bridge_partition_1_le :
     paper_bridge_partition 1 xc ≤ 2 * xc / (1 - xc ^ 2) := by
   -- By definition of $paper_bridge_partition$, we know that
   have h_def : paper_bridge_partition 1 xc = ∑' (b : PaperBridge 1), xc ^ b.walk.1.length := by
-    exact?;
+    exact ext_cauchy rfl;
   -- By definition of $paper_bridge_partition$, we know that it is bounded above by the sum of $xc^{2m+1}$ over all $m$.
   have h_bound : paper_bridge_partition 1 xc ≤ ∑' (b : (ℕ ⊕ ℕ)), xc ^ (2 * (b.elim id id) + 1) := by
     rw [h_def];
@@ -492,7 +468,7 @@ lemma paper_bridge_partition_1_le :
         grind;
       have h_eq : x.val.end_v = y.val.end_v := by
         apply strip1_pos_injective;
-        · exact x.1.end_right.1 |> fun h => by have := x.1.in_strip _ ( x.1.walk.1.support.getLast_mem <| by simp +decide [ SimpleGraph.Walk.support ] ) ; aesop;
+        · exact x.1.end_right.1 |> fun h => by have := x.1.in_strip _ ( x.1.walk.1.support.getLast_mem <| by simp +decide ) ; aesop;
         · exact y.1.end_right.2 |> fun h => by have := y.1.in_strip _ ( y.1.walk.1.end_mem_support ) ; aesop;
         · exact h_eq;
       exact Subtype.ext <| paper_bridge_1_unique_by_endpoint _ _ h_eq;
@@ -502,7 +478,7 @@ lemma paper_bridge_partition_1_le :
         use b; simp [hb];
       · obtain ⟨ b, hb₁, hb₂ ⟩ := exists_left_bridge x;
         grind;
-    · intro x; split_ifs <;> simp_all +decide [ paper_bridge_1_length_eq_pos ] ;
+    · intro x; split_ifs <;> simp_all +decide ;
       · obtain ⟨ m, hm ⟩ := paper_bridge_1_right_endpoint x.val ‹_›;
         simp_all +decide [ strip1_pos ];
       · have := paper_bridge_1_length_eq_pos x.val; simp_all +decide [ abs_of_nonpos ] ;
@@ -558,7 +534,7 @@ lemma paper_bridge_partition_1_ge :
             exact paper_bridge_1_unique_by_endpoint _ _ ( by simpa [ hm ] using ( exists_left_bridge m |> Exists.choose_spec |> And.left ) );
           · have := b.end_right; simp_all +decide [ strip1_pos ] ;
             omega;
-      · rintro ⟨ p, hp ⟩ ; rcases p with ( m | m ) <;> simp +decide [ hp ] ;
+      · rintro ⟨ p, hp ⟩ ; rcases p with ( m | m ) <;> simp +decide ;
         · exact congr_arg _ ( mod_cast ( exists_right_bridge m |> Exists.choose_spec |> And.right ) );
         · exact congr_arg _ ( mod_cast ( exists_left_bridge m |> Exists.choose_spec |> And.right ) );
     exact le_trans ‹_› h_sum;

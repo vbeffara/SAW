@@ -568,7 +568,7 @@ lemma c_alpha_mul_xc : c_alpha * xc = (Real.sqrt 2 - 1) / 2 := by
   have h_sub : c_alpha = Real.sqrt (2 - Real.sqrt 2) / 2 := by
     unfold c_alpha;
     rw [ show 3 * Real.pi / 8 = Real.pi / 2 - Real.pi / 8 by ring, Real.cos_pi_div_two_sub ] ; norm_num;
-  rw [ h_sub, div_mul_cancel₀ _ two_ne_zero, ← sq_eq_sq₀ ] <;> ring <;> norm_num;
+  rw [ h_sub, div_mul_cancel₀ _ two_ne_zero, ← sq_eq_sq₀ ] <;> ring_nf <;> norm_num;
   · rw [ Real.sq_sqrt, Real.sq_sqrt ] <;> nlinarith [ Real.sq_sqrt ( show 0 ≤ 2 by norm_num ) ];
   · exact le_mul_of_one_le_left ( Real.sqrt_nonneg _ ) ( Real.le_sqrt_of_sq_le ( by norm_num ) )
 

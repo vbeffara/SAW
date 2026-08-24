@@ -47,7 +47,7 @@ lemma walk_getVert_dc_le {v w : HexVertex} (p : hexGraph.Walk v w)
   -- Apply the lemma hexGraph_walk_sum_bound_pos to the sub-walk p.take i.
   have h_sub_walk : ((p.take i).getVert i).1 + ((p.take i).getVert i).2.1 - (v.1 + v.2.1) ≤ (p.take i).length := by
     convert hexGraph_walk_sum_bound_pos ( p.take i ) using 1;
-    simp +decide [ SimpleGraph.Walk.getVert ];
+    simp +decide;
   convert sub_le_iff_le_add.mp h_sub_walk using 1 ; aesop;
   rw [ add_comm, SimpleGraph.Walk.take_length ] ; aesop;
 
@@ -67,8 +67,8 @@ lemma walk_getVert_dc_diff {v w : HexVertex} (p : hexGraph.Walk v w)
     (i j : ℕ) (hij : i ≤ j) (hj : j ≤ p.length) :
     (p.getVert j).1 + (p.getVert j).2.1 - ((p.getVert i).1 + (p.getVert i).2.1) ≤ ↑(j - i) := by
   convert hexGraph_walk_sum_bound_pos ( SimpleGraph.Walk.take ( SimpleGraph.Walk.drop p i ) ( j - i ) ) using 1;
-  · simp +decide [ SimpleGraph.Walk.getVert, hij ];
-  · simp +decide [ hij, hj ];
+  · simp +decide [ hij ];
+  · simp +decide [ hij ];
     rw [ Nat.cast_sub ] <;> linarith
 
 /-
@@ -78,8 +78,8 @@ lemma walk_getVert_dc_diff' {v w : HexVertex} (p : hexGraph.Walk v w)
     (i j : ℕ) (hij : i ≤ j) (hj : j ≤ p.length) :
     (p.getVert i).1 + (p.getVert i).2.1 - ((p.getVert j).1 + (p.getVert j).2.1) ≤ ↑(j - i) := by
   convert hexGraph_walk_sum_bound_neg ( p.drop i |> SimpleGraph.Walk.take <| j - i ) using 1;
-  · simp +decide [ SimpleGraph.Walk.getVert, hij ];
-  · simp +decide [ hij, hj ];
+  · simp +decide [ hij ];
+  · simp +decide [ hij ];
     rw [ Nat.cast_sub ] <;> linarith
 
 /-! ## PaperInfStrip compatibility -/
@@ -99,9 +99,9 @@ lemma path_interior_has_neighbors {v w : HexVertex}
       intro hu
       have h_support : u ∈ p.support → ∃ i : ℕ, i ≤ p.length ∧ p.getVert i = u := by
         rw [ SimpleGraph.Walk.mem_support_iff_exists_getVert ] at hu ; aesop;
-      obtain ⟨ i, hi₁, hi₂ ⟩ := h_support hu; use i; cases lt_or_eq_of_le hi₁ <;> simp_all +decide [ SimpleGraph.Walk.getVert ] ;
+      obtain ⟨ i, hi₁, hi₂ ⟩ := h_support hu; use i; cases lt_or_eq_of_le hi₁ <;> simp_all +decide ;
     exact h_support hu;
-  refine' ⟨ p.getVert ( i - 1 ), p.getVert ( i + 1 ), _, _, _, _, _ ⟩ <;> rcases i with ( _ | i ) <;> simp_all +decide [ SimpleGraph.Walk.getVert ];
+  refine' ⟨ p.getVert ( i - 1 ), p.getVert ( i + 1 ), _, _, _, _, _ ⟩ <;> rcases i with ( _ | i ) <;> simp_all +decide;
   · grind +suggestions;
   · convert p.adj_getVert_succ _ using 1;
     · exact hi.2.symm;
@@ -115,7 +115,7 @@ In a SAW staying in dc ∈ [-T, 0] (T ≥ 1) starting from dc > -T,
 -/
 lemma no_true_at_min_dc_in_strip {v w : HexVertex}
     (p : hexGraph.Walk v w) (hp : p.IsPath)
-    (T : ℕ) (hT : 1 ≤ T)
+    (T : ℕ)
     (hv_dc : v.1 + v.2.1 > -(T : ℤ))
     (hstrip : ∀ u ∈ p.support, -(T : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0)
     (u : HexVertex) (hu : u ∈ p.support) (hu_true : u.2.2 = true)
@@ -146,8 +146,8 @@ In a SAW from TRUE at dc 0 staying in dc ∈ [-T, 0] (T ≥ 1),
 -/
 lemma no_false_at_zero_dc {v w : HexVertex}
     (p : hexGraph.Walk v w) (hp : p.IsPath)
-    (T : ℕ) (hT : 1 ≤ T)
-    (hv_true : v.2.2 = true) (hv_dc : v.1 + v.2.1 = 0)
+    (T : ℕ)
+    (hv_true : v.2.2 = true)
     (hstrip : ∀ u ∈ p.support, -(T : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0)
     (u : HexVertex) (hu : u ∈ p.support) (hu_false : u.2.2 = false)
     (hu_not_last : u ≠ w) :
@@ -207,15 +207,15 @@ theorem bridge_satisfies_paper_inf_strip
     refine ⟨hlo, ?_⟩
     by_cases heq : u = w
     · subst heq; omega
-    · have h := no_false_at_zero_dc p.1 p.2 T hT
-        (by decide) (by simp [paperStart]) hstrip u hu hu_b heq
+    · have h := no_false_at_zero_dc p.1 p.2 T
+        (by decide) hstrip u hu hu_b heq
       omega
   · -- TRUE case: need -(T-1) ≤ dc ≤ 0
     simp
     refine ⟨?_, hhi⟩
     by_cases heq : u = w
     · subst heq; simp_all
-    · have h := no_true_at_min_dc_in_strip p.1 p.2 T hT
+    · have h := no_true_at_min_dc_in_strip p.1 p.2 T
         (by simp [paperStart]; omega) hstrip u hu hu_b heq
       omega
 

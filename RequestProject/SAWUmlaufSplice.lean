@@ -25,8 +25,8 @@ endpoints. No order hypothesis is needed to define the operation; applications
 to detours use `s ≤ t`. -/
 def splicePath {x y : ℂ} (γ : Path x y) (s t : unitInterval)
     (δ : Path (γ s) (γ t)) : Path x y :=
-  ((γ.subpath 0 s).cast (by simpa using γ.source.symm) rfl).trans
-    (δ.trans ((γ.subpath t 1).cast rfl (by simpa using γ.target)))
+  ((γ.subpath 0 s).cast (by simp) rfl).trans
+    (δ.trans ((γ.subpath t 1).cast rfl (by simp)))
 
 /-
 A single splice preserves membership in any set which contains both the old

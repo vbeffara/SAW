@@ -239,7 +239,7 @@ theorem ptWind_jump_edge (A B : ℂ) (rest : List ℂ) (m : ℂ) (hAB : A ≠ B)
   have hdiff : (Complex.arg ((B - y) / (A - y)) + ptTurn y (B :: (rest ++ [A])))
       - (Complex.arg ((B - z) / (A - z)) + ptTurn z (B :: (rest ++ [A])))
       = 2 * Real.pi * (n - k) := by
-    rw [hn, hk]; push_cast; ring
+    rw [hn, hk]; ring
   rw [hdiff]
   have hlow : Real.pi / 2 < 2 * Real.pi * ((n : ℝ) - k) := by
     rw [← hdiff]; linarith [htail.1, htail.2, htail'.1, htail'.2]

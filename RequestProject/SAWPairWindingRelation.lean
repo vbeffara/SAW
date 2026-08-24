@@ -46,7 +46,7 @@ theorem pair_contrib_from_winding {T L : ℕ} (v : HexVertex) {k : Fin 3}
     (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     midEdgeDir v k * γ.1.weight +
-    midEdgeDir v (pairExitIdx hv_ne γ) * (pairInvol hv hv_ne γ).1.weight = 0 :=
+    midEdgeDir v (pairExitIdx hv_ne γ) * (pairInvol hv_ne γ).1.weight = 0 :=
   pair_contrib_cancels v hv hv_ne γ
 
 end

@@ -781,7 +781,7 @@ theorem keystone_below (N : ℕ) (hN : DichBelow N) (a b c : ℂ) (rest : List �
     exact (List.nodup_cons.mp hnd).1 (by simp [← h])
   have hCs : PolygonSimple (a :: c :: rest) :=
     PolygonSimple_clip a b c rest hsimple
-      (diag_disjoint_of_empty_corner a b c rest hsimple hD hca hempty hdiag)
+      (diag_disjoint_of_empty_corner a b c rest hsimple hD hempty hdiag)
   have hdich : PolyDichotomy (a :: c :: rest) :=
     hN (a :: c :: rest) (by simp; omega) (by simp; omega) hCs
   exact keystone_of_dichotomy_clip a b c rest h4 hsimple hD hempty hdiag hor hdich x hin

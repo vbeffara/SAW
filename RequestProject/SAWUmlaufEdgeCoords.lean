@@ -46,7 +46,7 @@ lemma edgeNormal_eq_detourSide (a u z : ℂ) :
   simp only [edgeParam, edgePt, add_sub_cancel_left]
   have : ((((s : ℂ) + (t : ℂ) * Complex.I) * u) * star u).re
       = s * Complex.normSq u := by
-    simp [Complex.ext_iff, Complex.normSq_apply, Complex.star_def,
+    simp [Complex.normSq_apply, 
       Complex.mul_re, Complex.mul_im]
     ring
   rw [this]
@@ -59,7 +59,7 @@ lemma edgeNormal_eq_detourSide (a u z : ℂ) :
   simp only [edgeNormal, edgePt, add_sub_cancel_left]
   have : ((((s : ℂ) + (t : ℂ) * Complex.I) * u) * star u).im
       = t * Complex.normSq u := by
-    simp [Complex.ext_iff, Complex.normSq_apply, Complex.star_def,
+    simp [Complex.normSq_apply, 
       Complex.mul_re, Complex.mul_im]
     ring
   rw [this]
@@ -79,7 +79,7 @@ lemma edgePt_coords (a u z : ℂ) (hu : u ≠ 0) :
       = z - a := by
     simp only [edgeParam, edgeNormal]
     push_cast
-    rw [div_mul_eq_mul_div, div_add_div_same, Complex.re_add_im,
+    rw [div_mul_eq_mul_div, ← add_div, Complex.re_add_im,
       div_mul_eq_mul_div, hstar]
     field_simp
   rw [edgePt, key]

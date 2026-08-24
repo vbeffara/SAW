@@ -86,8 +86,8 @@ lemma ptWind_triangle_expand (a b c x : ℂ) :
     ptWind x [a, b, c]
       = Complex.arg ((b - x) / (a - x)) + Complex.arg ((c - x) / (b - x))
         + Complex.arg ((a - x) / (c - x)) := by
-  simp only [ptWind, List.take, List.append_assoc, List.cons_append, List.nil_append,
-    ptTurn_cons_cons, ptTurn_singleton, ptTurn_nil]
+  simp only [ptWind, List.take, List.cons_append, List.nil_append,
+    ptTurn_cons_cons, ptTurn_singleton]
   ring
 
 /-
@@ -108,7 +108,7 @@ lemma ptWind_triangle_expand (a b c x : ℂ) :
 lemma ptWind_triangle (a b c x : ℂ) (h : inTriangleStrict a b c x) :
     ptWind x [a, b, c]
       = 2 * Real.pi * (if 0 < shoelace2 [a, b, c] then 1 else -1) := by
-  obtain h₁ | h₁ := h <;> simp_all +decide [ inTriangleStrict ];
+  obtain h₁ | h₁ := h <;> simp_all +decide;
   · -- Since $x$ is strictly inside the triangle, the arguments of the complex numbers $(b-x)/(a-x)$, $(c-x)/(b-x)$, and $(a-x)/(c-x)$ are all positive and less than $\pi$.
     have h_arg_pos : 0 < Complex.arg ((b - x) / (a - x)) ∧ Complex.arg ((b - x) / (a - x)) < Real.pi ∧ 0 < Complex.arg ((c - x) / (b - x)) ∧ Complex.arg ((c - x) / (b - x)) < Real.pi ∧ 0 < Complex.arg ((a - x) / (c - x)) ∧ Complex.arg ((a - x) / (c - x)) < Real.pi := by
       have h_im_pos : 0 < Complex.im ((b - x) / (a - x)) ∧ 0 < Complex.im ((c - x) / (b - x)) ∧ 0 < Complex.im ((a - x) / (c - x)) := by
@@ -127,7 +127,7 @@ lemma ptWind_triangle (a b c x : ℂ) (h : inTriangleStrict a b c x) :
         have h_exp : Complex.exp (Complex.I * Complex.arg ((b - x) / (a - x))) = ((b - x) / (a - x)) / ‖(b - x) / (a - x)‖ ∧ Complex.exp (Complex.I * Complex.arg ((c - x) / (b - x))) = ((c - x) / (b - x)) / ‖(c - x) / (b - x)‖ ∧ Complex.exp (Complex.I * Complex.arg ((a - x) / (c - x))) = ((a - x) / (c - x)) / ‖(a - x) / (c - x)‖ := by
           have h_exp : ∀ z : ℂ, z ≠ 0 → Complex.exp (Complex.I * Complex.arg z) = z / ‖z‖ := by
             intro z hz; rw [ mul_comm ] ; rw [ ← Complex.norm_mul_exp_arg_mul_I z ] ; ring_nf; norm_num [ hz ] ;
-            conv_rhs => rw [ ← Complex.norm_mul_exp_arg_mul_I z ] ; ring;
+            conv_rhs => rw [ ← Complex.norm_mul_exp_arg_mul_I z ] ; ring_nf;
             norm_num [ mul_comm, Complex.norm_exp, hz ];
           exact ⟨ h_exp _ ( by aesop_cat ), h_exp _ ( by aesop_cat ), h_exp _ ( by aesop_cat ) ⟩;
         simp_all +decide [ mul_add, Complex.exp_add ];
@@ -144,7 +144,7 @@ lemma ptWind_triangle (a b c x : ℂ) (h : inTriangleStrict a b c x) :
       rintro rfl; norm_num [ cross ] at h₁
     have h_ne_c : x ≠ c := by
       rintro rfl; norm_num [ cross ] at h₁;
-    simp_all +decide [ Complex.arg ];
+    simp_all +decide;
     -- Since $x$ is in the strict interior of the triangle $abc$, we have $arg((b - x) / (a - x)) \in (-π, 0)$, $arg((c - x) / (b - x)) \in (-π, 0)$, and $arg((a - x) / (c - x)) \in (-π, 0)$.
     have h_arg_neg : Complex.arg ((b - x) / (a - x)) < 0 ∧ Complex.arg ((c - x) / (b - x)) < 0 ∧ Complex.arg ((a - x) / (c - x)) < 0 := by
       simp_all +decide [ Complex.div_im, cross ];
@@ -155,17 +155,17 @@ lemma ptWind_triangle (a b c x : ℂ) (h : inTriangleStrict a b c x) :
         have h_sum_mul : Complex.exp (Complex.I * Complex.arg ((b - x) / (a - x))) * Complex.exp (Complex.I * Complex.arg ((c - x) / (b - x))) * Complex.exp (Complex.I * Complex.arg ((a - x) / (c - x))) = 1 := by
           have h_sum_mul : Complex.exp (Complex.I * Complex.arg ((b - x) / (a - x))) = ((b - x) / (a - x)) / ‖(b - x) / (a - x)‖ ∧ Complex.exp (Complex.I * Complex.arg ((c - x) / (b - x))) = ((c - x) / (b - x)) / ‖(c - x) / (b - x)‖ ∧ Complex.exp (Complex.I * Complex.arg ((a - x) / (c - x))) = ((a - x) / (c - x)) / ‖(a - x) / (c - x)‖ := by
             have h_sum_mul : ∀ z : ℂ, z ≠ 0 → Complex.exp (Complex.I * Complex.arg z) = z / ‖z‖ := by
-              intro z hz; rw [ mul_comm ] ; rw [ Complex.ext_iff ] ; simp +decide [ Complex.exp_re, Complex.exp_im, Complex.cos, Complex.sin, hz ] ;
+              intro z hz; rw [ mul_comm ] ; rw [ Complex.ext_iff ] ; simp +decide [ Complex.exp_re, Complex.exp_im ] ;
               rw [ Complex.cos_arg, Complex.sin_arg ] <;> aesop;
             exact ⟨ h_sum_mul _ ( div_ne_zero ( sub_ne_zero_of_ne <| by tauto ) ( sub_ne_zero_of_ne <| by tauto ) ), h_sum_mul _ ( div_ne_zero ( sub_ne_zero_of_ne <| by tauto ) ( sub_ne_zero_of_ne <| by tauto ) ), h_sum_mul _ ( div_ne_zero ( sub_ne_zero_of_ne <| by tauto ) ( sub_ne_zero_of_ne <| by tauto ) ) ⟩;
           simp_all +decide [ div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm ];
-          simp +decide [ mul_assoc, mul_left_comm ( a - x ), mul_left_comm ( b - x ), mul_left_comm ( c - x ), sub_ne_zero.mpr ( Ne.symm h_ne_a ), sub_ne_zero.mpr ( Ne.symm h_ne_b ), sub_ne_zero.mpr ( Ne.symm h_ne_c ) ];
-        convert h_sum_mul using 1 ; push_cast [ ← Complex.exp_add ] ; ring;
+          simp +decide [ mul_left_comm ( b - x ), mul_left_comm ( c - x ), sub_ne_zero.mpr ( Ne.symm h_ne_a ), sub_ne_zero.mpr ( Ne.symm h_ne_b ), sub_ne_zero.mpr ( Ne.symm h_ne_c ) ];
+        convert h_sum_mul using 1 ; push_cast [ ← Complex.exp_add ] ; ring_nf;
       rw [ Complex.exp_eq_one_iff ] at h_sum_neg;
       obtain ⟨ n, hn ⟩ := h_sum_neg; norm_num [ Complex.ext_iff ] at hn; rcases n with ( ⟨ _ | _ | n ⟩ | ⟨ _ | _ | n ⟩ ) <;> norm_num at hn <;> nlinarith [ Real.pi_pos, Complex.neg_pi_lt_arg ( ( b - x ) / ( a - x ) ), Complex.arg_le_pi ( ( b - x ) / ( a - x ) ), Complex.neg_pi_lt_arg ( ( c - x ) / ( b - x ) ), Complex.arg_le_pi ( ( c - x ) / ( b - x ) ), Complex.neg_pi_lt_arg ( ( a - x ) / ( c - x ) ), Complex.arg_le_pi ( ( a - x ) / ( c - x ) ) ] ;
     rw [ if_neg ];
     · rw [ ptWind_triangle_expand ] ; linarith;
-    · unfold shoelace2; simp +decide [ *, List.foldl ] ;
+    · unfold shoelace2; simp +decide [ * ] ;
       unfold cross at *; norm_num [ Complex.ext_iff ] at *; linarith;
 
 /-- The winding number of a triangle around a strict interior point is nonzero. -/
@@ -208,10 +208,10 @@ lemma ptWind_triangle_exterior (a b c x : ℂ)
   obtain ⟨k, hk⟩ : ∃ k : ℤ, Complex.arg r1 + Complex.arg r2 + Complex.arg r3 = k * 2 * Real.pi := by
     have h_exp : Complex.exp (Complex.I * (Complex.arg r1 + Complex.arg r2 + Complex.arg r3)) = 1 := by
       have h_exp : Complex.exp (Complex.I * Complex.arg r1) * Complex.exp (Complex.I * Complex.arg r2) * Complex.exp (Complex.I * Complex.arg r3) = r1 * r2 * r3 := by
-        conv_rhs => rw [ ← Complex.norm_mul_exp_arg_mul_I r1, ← Complex.norm_mul_exp_arg_mul_I r2, ← Complex.norm_mul_exp_arg_mul_I r3 ] ; ring;
+        conv_rhs => rw [ ← Complex.norm_mul_exp_arg_mul_I r1, ← Complex.norm_mul_exp_arg_mul_I r2, ← Complex.norm_mul_exp_arg_mul_I r3 ] ; ring_nf;
         simp +zetaDelta at *;
         simp +decide [ div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm, h_nonzero ];
-      simp_all +decide [ mul_div_mul_comm, Complex.exp_add, mul_add ];
+      simp_all +decide [ Complex.exp_add, mul_add ];
       grind;
     rw [ Complex.exp_eq_one_iff ] at h_exp; obtain ⟨ k, hk ⟩ := h_exp; exact ⟨ k, by norm_num [ Complex.ext_iff ] at hk; linarith ⟩ ;
   -- Since $A, B, C$ are not all positive and not all negative, at least one of the arguments $\arg r1, \arg r2, \arg r3$ is positive and at least one is negative.
@@ -221,7 +221,7 @@ lemma ptWind_triangle_exterior (a b c x : ℂ)
         simp +zetaDelta at *;
         simp +decide [ Complex.div_im, cross ];
         exact ⟨ by ring, by ring, by ring ⟩;
-      simp_all +decide [ div_neg_iff, neg_div, cross_pos_vec ];
+      simp_all +decide [ div_neg_iff, cross_pos_vec ];
       grind +suggestions;
     have h_arg_signs : ∀ z : ℂ, z ≠ 0 → (0 < Complex.im z → 0 < Complex.arg z) ∧ (Complex.im z < 0 → Complex.arg z < 0) := by
       intros z hz_nonzero
@@ -278,7 +278,7 @@ lemma ptWind_ear_clip (a b c x : ℂ) (rest : List ℂ)
       -- Since $(c - x) / (a - x)$ is a negative real number, we have $c - x = r • (a - x)$ for some $r < 0$.
       obtain ⟨r, hr⟩ : ∃ r : ℝ, r < 0 ∧ c - x = r • (a - x) := by
         have h_neg_real : ∃ r : ℝ, r < 0 ∧ (c - x) / (a - x) = r := by
-          exact ⟨ ( ( c - x ) / ( a - x ) |> Complex.re ), by tauto, by simpa [ Complex.ext_iff, ‹_› ] ⟩;
+          exact ⟨ ( ( c - x ) / ( a - x ) |> Complex.re ), by tauto, by simp [Complex.ext_iff, ‹_›] ⟩;
         by_cases ha : a = x <;> simp_all +decide [ div_eq_iff, sub_eq_iff_eq_add ];
       refine' ⟨ -r / ( 1 - r ), _, _, _ ⟩ <;> try nlinarith [ mul_div_cancel₀ ( -r ) ( by linarith : ( 1 - r ) ≠ 0 ) ];
       simp_all +decide [ sub_eq_iff_eq_add, Complex.ext_iff ];

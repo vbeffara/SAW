@@ -375,7 +375,7 @@ lemma alpha_lastDir_arg {v : HexVertex} (hv : v.2.2 = true) :
   obtain ⟨x, y, b⟩ := v
   simp only at hv
   subst hv
-  simp [correctHexEmbed, Complex.ext_iff, Complex.arg]
+  simp [correctHexEmbed, Complex.arg]
 
 /-- The direction of a `β` mid-edge is `+1`, of angle `0`. -/
 lemma beta_lastDir_arg {v : HexVertex} (hv : v.2.2 = false) :
@@ -384,7 +384,7 @@ lemma beta_lastDir_arg {v : HexVertex} (hv : v.2.2 = false) :
   obtain ⟨x, y, b⟩ := v
   simp only at hv
   subst hv
-  simp [correctHexEmbed, Complex.ext_iff, Complex.arg]
+  simp [correctHexEmbed, Complex.arg]
 
 /-- **The topological input for the left boundary.**  A configuration ending on
 the left boundary of the strip makes no extra full turn.  This is where the
@@ -393,6 +393,7 @@ winding modulo `2π` is already pinned by `freshTrail_winding_angle`. -/
 lemma alphaTrail_winding_bound (T L : ℕ) (p : alphaSigma T L) :
     |p.2.winding| ≤ Real.pi :=
   freshTrail_boundary_winding_bound p.2 (alphaPair_out T L _ _ (alphaVerts_diag p.1.2))
+    (alphaVerts_ne_paperStart p.1.2)
 
 /-- **The winding of a left-boundary walk is `±π`.**
 
@@ -530,7 +531,8 @@ winding modulo `2π` is already pinned by `freshTrail_winding_angle`. -/
 lemma betaTrail_winding_bound (T L : ℕ) (p : betaSigma T L) :
     |p.2.winding| < 2 * Real.pi :=
   lt_of_le_of_lt
-    (freshTrail_boundary_winding_bound p.2 (betaPair_out T L _ _ (betaVerts_diag p.1.2)))
+    (freshTrail_boundary_winding_bound p.2 (betaPair_out T L _ _ (betaVerts_diag p.1.2))
+      (betaVerts_ne_paperStart p.1.2))
     (by linarith [Real.pi_pos])
 
 /-- **The winding of a right-boundary walk vanishes.**
@@ -596,7 +598,8 @@ lemma bdry_E_re_nonneg (T L : ℕ) :
   refine Finset.sum_nonneg fun p hp => ?_
   have hout : ¬ PaperFinStrip T L p.2 :=
     (mem_bdryPairs.1 (Finset.mem_filter.1 hp).1).2.2
-  exact freshObs_dir_re_nonneg T L p.1 p.2 hout
+  have hv : p.1 ≠ paperStart := (Finset.mem_filter.1 hp).2.1
+  exact freshObs_dir_re_nonneg T L p.1 p.2 hout hv
 
 /-! ### The starting mid-edge
 

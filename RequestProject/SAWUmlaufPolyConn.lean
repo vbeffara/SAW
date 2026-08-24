@@ -111,7 +111,7 @@ lemma exists_polyline_segments_subset_of_joinedIn (U : Set ℂ) (hU : IsOpen U)
   refine' ⟨ List.map ( fun i : ℕ => γ_ext ( ( i + 1 : ℝ ) / N ) ) ( List.range N ), _, _ ⟩ <;> simp_all +decide [ List.isChain_iff_getElem ];
   · intro i hi; rcases i with ( _ | i ) <;> simp_all +decide [ List.getElem_cons ] ;
     · simpa [ hγ_ext_zero ] using hδ 0 ( ( N : ℝ ) ⁻¹ ) ( by norm_num ) ( by norm_num ) ( by positivity ) ( inv_le_one_of_one_le₀ <| mod_cast hi ) <| by simpa [ abs_of_nonneg ] using hN;
-    · convert hδ _ _ _ _ _ _ _ using 1 <;> ring <;> norm_num [ hN.1.ne' ];
+    · convert hδ _ _ _ _ _ _ _ using 1 <;> ring_nf <;> norm_num [ hN.1.ne' ];
       · positivity;
       · nlinarith [ show ( i : ℝ ) + 1 + 1 ≤ N by norm_cast, mul_inv_cancel₀ ( by norm_cast; linarith : ( N : ℝ ) ≠ 0 ) ];
       · positivity;

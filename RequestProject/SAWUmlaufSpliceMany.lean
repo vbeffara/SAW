@@ -49,14 +49,14 @@ namespace DetourPlan
 of the original path. -/
 def realize {x y : ℂ} {γ : Path x y} {start : unitInterval} :
     DetourPlan γ start → Path (γ start) y
-  | .done _ => (γ.subpath start 1).cast rfl (by simpa using γ.target)
+  | .done _ => (γ.subpath start 1).cast rfl (by simp)
   | .step _ left _ replacement rest =>
       (γ.subpath start left).trans (replacement.trans rest.realize)
 
 /-- Package a plan beginning at parameter `0` as a path with exactly the same
 endpoints as the original path. -/
 def realizeFromSource {x y : ℂ} {γ : Path x y} (P : DetourPlan γ 0) : Path x y :=
-  P.realize.cast (by simpa using γ.source) rfl
+  P.realize.cast (by simp) rfl
 
 /-- Every retained old subpath and every inserted replacement in the plan maps
 into `U`.  This is the precise finite-splicing invariant used by the detour

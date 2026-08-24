@@ -54,12 +54,12 @@ lemma cos_triple_pi_eight :
 -/
 theorem strip_algebraic_identity :
     2 * c_alpha * xc ^ 3 + 3 * xc ^ 2 = 1 := by
-  unfold c_alpha xc; ring;
+  unfold c_alpha xc; ring_nf;
   field_simp;
-  rw [ show Real.pi * 3 / 8 = Real.pi / 2 - Real.pi / 8 by ring, Real.cos_sub ] ; norm_num ; ring;
+  rw [ show Real.pi * 3 / 8 = Real.pi / 2 - Real.pi / 8 by ring, Real.cos_sub ] ; norm_num ; ring_nf;
   rw [ show ( Real.sqrt ( 2 + Real.sqrt 2 ) ) ^ 3 = ( Real.sqrt ( 2 + Real.sqrt 2 ) ^ 2 ) * Real.sqrt ( 2 + Real.sqrt 2 ) by ring, Real.sq_sqrt <| by positivity ] ; ring_nf;
-  rw [ ← sq_eq_sq₀ ] <;> ring <;> norm_num;
-  · rw [ ← Real.sqrt_mul <| by nlinarith [ Real.sq_sqrt <| show 0 ≤ 2 by norm_num ] ] ; ring ; norm_num;
+  rw [ ← sq_eq_sq₀ ] <;> ring_nf <;> norm_num;
+  · rw [ ← Real.sqrt_mul <| by nlinarith [ Real.sq_sqrt <| show 0 ≤ 2 by norm_num ] ] ; ring_nf ; norm_num;
     rw [ Real.sq_sqrt, Real.sq_sqrt ] <;> nlinarith [ Real.sq_sqrt ( show 0 ≤ 2 by norm_num ) ];
   · positivity;
   · positivity
@@ -78,7 +78,7 @@ xc² + c_α·xc < 1
 -/
 lemma xc_sq_plus_ca_xc_lt_one : xc ^ 2 + c_alpha * xc < 1 := by
   rw [ ← strip_algebraic_identity ];
-  rw [ show c_alpha = Real.cos ( 3 * Real.pi / 8 ) by exact? ];
+  rw [ c_alpha_eq_cos ];
   rw [ show 3 * Real.pi / 8 = Real.pi / 2 - Real.pi / 8 by ring, Real.cos_pi_div_two_sub ] ; norm_num [ xc ] ; ring_nf ; norm_num;
   field_simp;
   rw [ ← Real.sqrt_mul <| by positivity ] ; ring_nf ; norm_num;

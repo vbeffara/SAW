@@ -74,7 +74,7 @@ lemma hexReScaled_adj_ne {v w : HexVertex} (h : hexGraph.Adj v w) :
 lemma hexReScaled_mod3 (v : HexVertex) :
     hexReScaled v % 3 = if v.2.2 then 2 else 0 := by
   simp [hexReScaled]
-  cases v.2.2 <;> simp <;> omega
+  cases v.2.2 <;> simp; omega
 
 /-- Bridge endpoint has hexReScaled = 3T. -/
 lemma hexReScaled_bridge_endpoint {v : HexVertex}

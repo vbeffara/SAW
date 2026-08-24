@@ -107,7 +107,7 @@ lemma isCompact_firstSegmentAway (a b : ℂ) (δ : ℝ) :
     IsCompact (firstSegmentAway a b δ) := by
   refine' IsCompact.inter_right _ _;
   · convert ( isCompact_Icc.image ( show Continuous fun x : ℝ => a + x • ( b - a ) from by continuity ) ) using 1 ; ext ; simp +decide [ segment_eq_image ];
-    convert Iff.rfl using 4 ; ring;
+    convert Iff.rfl using 4 ; ring_nf;
   · exact isClosed_le continuous_const ( continuous_id.dist continuous_const )
 
 lemma firstSegmentAway_subset (a b : ℂ) (δ : ℝ) :

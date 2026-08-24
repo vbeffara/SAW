@@ -34,7 +34,7 @@ lemma extra_at_k_le_prod_lt (W n k : ℕ) (hk : k ≤ n) (hk_lt : k < n) :
     intro s hs
     rw [Finset.mem_biUnion]
     have hm := (Finset.mem_filter.mp hs).2
-    set b := extraPrefix W n k s hk
+    set b := extraPrefix n k s hk
     have hb := extraPrefix_in_bridge W n k s hm.1 hm.2.1 hm.2.2 hk
     refine ⟨b, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hb.1, hb.2⟩, ?_⟩
     exact Finset.mem_filter.mpr ⟨hs, rfl⟩

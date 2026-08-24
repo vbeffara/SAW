@@ -68,7 +68,7 @@ lemma neg_minDCVal_le_length {w : HexVertex} (p : hexGraph.Walk paperStart w) :
     -minDCVal p ≤ p.length := by
   have h_bound : minDCVal p ≥ (p.getVert (firstMinDCIdx p)).1 + (p.getVert (firstMinDCIdx p)).2.1 := by
     exact firstMinDCIdx_dc p ▸ le_rfl;
-  have := hexGraph_walk_sum_bound_neg ( p.take ( firstMinDCIdx p ) ) ; simp_all +decide [ SimpleGraph.Walk.take ] ;
+  have := hexGraph_walk_sum_bound_neg ( p.take ( firstMinDCIdx p ) ) ; simp_all +decide ;
   norm_num [ paperStart ] at this; linarith;
 
 /-
@@ -80,7 +80,7 @@ In a walk from paperStart with minDCVal < 0,
     But this FALSE vertex appears before the TRUE one, contradicting "first".
 -/
 lemma firstMinDC_is_false {w : HexVertex}
-    (p : hexGraph.Walk paperStart w) (hp : p.IsPath)
+    (p : hexGraph.Walk paperStart w)
     (h_neg : minDCVal p < 0) :
     (p.getVert (firstMinDCIdx p)).2.2 = false := by
   by_contra h_contra;
@@ -88,7 +88,7 @@ lemma firstMinDC_is_false {w : HexVertex}
   obtain ⟨k, hk⟩ : ∃ k, k < firstMinDCIdx p ∧ (p.getVert k).1 + (p.getVert k).2.1 = minDCVal p := by
     have h_prev_false : (p.getVert (firstMinDCIdx p - 1)).2.2 = false := by
       have h_prev_false : hexGraph.Adj (p.getVert (firstMinDCIdx p - 1)) (p.getVert (firstMinDCIdx p)) := by
-        rcases k : firstMinDCIdx p with ( _ | k ) <;> simp_all +decide [ SimpleGraph.Walk.getVert ];
+        rcases k : firstMinDCIdx p with ( _ | k ) <;> simp_all +decide;
         · have := firstMinDCIdx_dc p; simp_all +decide [ paperStart ] ;
         · convert p.adj_getVert_succ _;
           linarith [ firstMinDCIdx_le_length p ];

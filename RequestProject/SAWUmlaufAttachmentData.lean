@@ -44,16 +44,15 @@ structure CrossingAttachment {x y : ℂ} (γ : Path x y) (a b : ℂ)
 needed by an ordered detour schedule. -/
 lemma CrossingAttachment.exists_replacement
     {x y : ℂ} {γ : Path x y} {a b : ℂ} {oldTail : Set ℂ} {ε : ℝ}
-    (A : CrossingAttachment γ a b oldTail ε)
-    (hab : a ≠ b) (hε : 0 < ε) :
+    (A : CrossingAttachment γ a b oldTail ε) :
     ∃ δ : Path (γ A.left) (γ A.right),
       (∀ q, δ q ∉ segment ℝ a b) ∧
       (∀ q, δ q ∉ oldTail) := by
   rcases A.sameSide with ⟨hl, hr⟩ | ⟨hl, hr⟩
   · -- Both in positive side
-    exact exists_local_replacement_of_same_positive_side γ a b oldTail A.center A.left A.right hab hε A.left_le_center A.center_le_right A.center_on_edge A.left_in_ball A.right_in_ball hl hr A.clearance
+    exact exists_local_replacement_of_same_positive_side γ a b oldTail A.center A.left A.right A.center_on_edge A.left_in_ball A.right_in_ball hl hr A.clearance
   · -- Both have negative detourSide
-    exact exists_local_replacement_of_same_negative_side γ a b oldTail A.center A.left A.right hab hε A.left_le_center A.center_le_right A.center_on_edge A.left_in_ball A.right_in_ball hl hr A.clearance
+    exact exists_local_replacement_of_same_negative_side γ a b oldTail A.center A.left A.right A.center_on_edge A.left_in_ball A.right_in_ball hl hr A.clearance
 
 /-- Parameter intervals of successive attachment blocks are ordered and
 disjoint.  This is the finite combinatorial invariant required to erase the

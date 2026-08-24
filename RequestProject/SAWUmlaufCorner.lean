@@ -59,7 +59,7 @@ lemma exists_real_smul_of_cross_zero (z w : ℂ) (hz : z ≠ 0) (h : cross z w =
   unfold cross at h;
   norm_num [ Complex.ext_iff ] at *;
   by_cases hz_re : z.re = 0;
-  · exact ⟨ w.im / z.im, by simp_all +decide [ div_mul_cancel₀ ], by simp +decide [ *, mul_div_cancel₀ ] ⟩;
+  · exact ⟨ w.im / z.im, by simp_all +decide, by simp +decide [ * ] ⟩;
   · exact ⟨ w.re / z.re, by rw [ div_mul_cancel₀ _ hz_re ], by rw [ div_mul_eq_mul_div, eq_div_iff hz_re ] ; linarith ⟩
 
 /-! ## Carrier-line membership upgrades to closed-segment membership
@@ -88,7 +88,7 @@ lemma mem_segment_ab_of_cross (a b c y : ℂ)
   simp_all +decide [ cross ];
   rw [ segment_eq_image ];
   use l;
-  exact ⟨ ⟨ by nlinarith [ mul_self_pos.2 hO ], by nlinarith [ mul_self_pos.2 hO ] ⟩, by simp +decide [ sub_smul, smul_sub ] ; ring ⟩
+  exact ⟨ ⟨ by nlinarith [ mul_self_pos.2 hO ], by nlinarith [ mul_self_pos.2 hO ] ⟩, by simp +decide [ sub_smul ] ; ring ⟩
 
 /-
 A point `y` on the carrier line of edge `b–c` (`cross (c-b) (y-b) = 0`)

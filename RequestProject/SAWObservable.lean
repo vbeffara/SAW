@@ -114,7 +114,7 @@ lemma false_dir2_eq_j (x y : ℤ) :
     j * (correctHexEmbed (x, y, true) - correctHexEmbed (x, y, false)) := by
   rw [false_dir1, j_eq_complex]
   unfold correctHexEmbed
-  apply Complex.ext <;> simp <;> (try push_cast) <;> ring
+  apply Complex.ext <;> simp <;> ring
 
 /-- Direction from FALSE(x,y) to TRUE(x,y+1) is conj(j). -/
 lemma false_dir3_eq_conjj (x y : ℤ) :
@@ -122,7 +122,7 @@ lemma false_dir3_eq_conjj (x y : ℤ) :
     conj j * (correctHexEmbed (x, y, true) - correctHexEmbed (x, y, false)) := by
   rw [false_dir1, conj_j_eq_complex]
   unfold correctHexEmbed
-  apply Complex.ext <;> simp <;> (try push_cast) <;> ring
+  apply Complex.ext <;> simp <;> ring
 
 /-- Direction from TRUE(x,y) to FALSE(x,y) is -1. -/
 lemma true_dir1 (x y : ℤ) :
@@ -135,7 +135,7 @@ lemma true_dir2_eq_j (x y : ℤ) :
     j * (correctHexEmbed (x, y, false) - correctHexEmbed (x, y, true)) := by
   rw [true_dir1, j_eq_complex]
   unfold correctHexEmbed
-  apply Complex.ext <;> simp <;> (try push_cast) <;> ring
+  apply Complex.ext <;> simp <;> ring
 
 /-- Direction from TRUE(x,y) to FALSE(x,y-1) is conj(j) * (-1). -/
 lemma true_dir3_eq_conjj (x y : ℤ) :
@@ -143,7 +143,7 @@ lemma true_dir3_eq_conjj (x y : ℤ) :
     conj j * (correctHexEmbed (x, y, false) - correctHexEmbed (x, y, true)) := by
   rw [true_dir1, conj_j_eq_complex]
   unfold correctHexEmbed
-  apply Complex.ext <;> simp <;> (try push_cast) <;> ring
+  apply Complex.ext <;> simp <;> ring
 
 /-- At a FALSE vertex, the three direction vectors satisfy the j-relation. -/
 theorem false_vertex_j_relation (x y : ℤ) :
@@ -219,8 +219,8 @@ theorem triplet_contribution_zero (d : ℂ) (W : ℝ) (ℓ : ℕ) :
   have h_factor : d * walkWeight W ℓ xc sigma + d * j * walkWeight (W - Real.pi / 3) (ℓ + 1) xc sigma + d * starRingEnd ℂ j * walkWeight (W + Real.pi / 3) (ℓ + 1) xc sigma =
     d * Complex.exp (-Complex.I * sigma * W) * (xc : ℂ) ^ ℓ * (1 + (xc : ℂ) * j * conj lam + (xc : ℂ) * conj j * lam) := by
       unfold walkWeight;
-      rw [ ← phase_plus_eq_conj_lam, ← phase_minus_eq_lam ] ; ring;
-      norm_num [ Complex.exp_add, Complex.exp_neg, Complex.exp_mul_I ] ; ring;
+      rw [ ← phase_plus_eq_conj_lam, ← phase_minus_eq_lam ] ; ring_nf;
+      norm_num [ Complex.exp_add, Complex.exp_neg, Complex.exp_mul_I ] ; ring_nf;
       norm_num [ Complex.exp_add, Complex.exp_neg ] ; ring;
   rw [ h_factor, triplet_bracket, MulZeroClass.mul_zero ]
 
@@ -246,8 +246,8 @@ theorem pair_contribution_zero (d : ℂ) (W : ℝ) (ℓ : ℕ) :
   -- Factor out $d * \exp(-i\sigma W) * xc^\ell$ from the sum.
   suffices h_factor : j * Complex.exp (-Complex.I * sigma * (W - 4 * Real.pi / 3)) + starRingEnd ℂ j * Complex.exp (-Complex.I * sigma * (W + 4 * Real.pi / 3)) = 0 by
     convert congr_arg ( fun x : ℂ => d * xc ^ ℓ * x ) h_factor using 1 <;> push_cast [ walkWeight ] <;> ring!;
-  unfold sigma j; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, mul_div ] ; ring; norm_num;
-  norm_num [ ( by ring : Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 ), ( by ring : Real.pi * ( 5 / 6 ) = Real.pi - Real.pi / 6 ), Real.sin_add, Real.cos_add ] ; ring ; norm_num
+  unfold sigma j; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im, mul_div ] ; ring_nf; norm_num;
+  norm_num [ ( by ring : Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 ), ( by ring : Real.pi * ( 5 / 6 ) = Real.pi - Real.pi / 6 ), Real.sin_add, Real.cos_add ] ; ring_nf ; norm_num
 
 /-! ## The Cancellation Identity (Lemma 1)
 

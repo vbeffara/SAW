@@ -166,7 +166,12 @@ lemma boundary_vertex_edge_bound (T : ℕ) {s t : HexVertex}
     (trail.edges.filter (fun e => v ∈ e)).length ≤ 2 := by
   -- Each edge incident to v in the trail is of the form s(v, w) where w is adjacent to v and w ≠ w_ext.
   have h_edges_form : ∀ e ∈ trail.edges, v ∈ e → ∃ w, hexGraph.Adj v w ∧ e = s(v, w) ∧ w ≠ w_ext := by
-    grind +suggestions;
+    intro e he hv
+    obtain ⟨w, rfl⟩ := Sym2.mem_iff_exists.1 hv
+    have hadj : hexGraph.Adj v w := trail.edges_subset_edgeSet he
+    refine ⟨w, hadj, rfl, ?_⟩
+    rintro rfl
+    exact h_ext (h_stay w (trail.snd_mem_support_of_mem_edges he))
   -- Since w is adjacent to v and w ≠ w_ext, w must be one of the remaining two neighbors of v.
   have h_edges_bound : ∀ e ∈ trail.edges, v ∈ e → e ∈ Finset.image (fun w => s(v, w)) (Finset.filter (fun w => hexGraph.Adj v w ∧ w ≠ w_ext) (Finset.image (fun k => hexNeighbors3 v k) (Finset.univ : Finset (Fin 3)))) := by
     intros e he hv; obtain ⟨ w, hw₁, rfl, hw₂ ⟩ := h_edges_form e he hv; simp_all +decide [ Finset.mem_image ] ;
@@ -261,7 +266,7 @@ theorem right_boundary_trail_is_path (T : ℕ) (hT : 1 ≤ T)
   · assumption;
   · assumption;
   · grind;
-  · constructor <;> intro h <;> contrapose! h <;> simp_all +decide [ SimpleGraph.Walk.cons ];
+  · constructor <;> intro h <;> contrapose! h <;> simp_all +decide;
     · refine' ⟨ 0, 0, Or.inl ⟨ _, _, _ ⟩ ⟩ <;> norm_num [ hexGraph ];
       · exact left_boundary_exterior_neighbor T hT 0 0 ( by norm_num );
       · exact ⟨ x, y, Or.inl ⟨ rfl, rfl ⟩, right_boundary_exterior_neighbor T hT x y h_diag ⟩;

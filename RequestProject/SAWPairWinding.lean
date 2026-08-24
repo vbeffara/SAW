@@ -67,7 +67,7 @@ lemma hex_turn_value (v₀ v₁ v₂ : HexVertex)
         exact Or.inl ( by rw [ show Real.sqrt 3 * ( 1 / 2 ) = Real.sin ( Real.pi / 3 ) by rw [ Real.sin_pi_div_three ] ; ring, Real.arcsin_sin ] <;> linarith [ Real.pi_pos ] )
 
 /-- For turns of ±π/3, Complex.arg satisfies the negation property. -/
-lemma arg_inv_of_ne_pi (z : ℂ) (hz : z ≠ 0)
+lemma arg_inv_of_ne_pi (z : ℂ)
     (h : Complex.arg z = Real.pi / 3 ∨ Complex.arg z = -(Real.pi / 3)) :
     Complex.arg z⁻¹ = -Complex.arg z := by
   convert Complex.arg_inv_coe_angle z using 1;
@@ -103,7 +103,6 @@ lemma hex_turn_neg' (v₀ v₁ v₂ : HexVertex)
                   (correctHexEmbed v₁ - correctHexEmbed v₀)) := by
   rw [ ← arg_inv_of_ne_pi ];
   · grind +qlia;
-  · exact div_ne_zero ( sub_ne_zero_of_ne <| by intro h; have := hex_embed_sub_ne_zero' v₁ v₂ h₂; aesop ) ( sub_ne_zero_of_ne <| by intro h; have := hex_embed_sub_ne_zero' v₀ v₁ h₁; aesop );
   · exact hex_turn_value v₀ v₁ v₂ h₁ h₂ h_ne
 
 /-- Trail condition on lists. -/

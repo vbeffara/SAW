@@ -40,7 +40,7 @@ lemma bridge_count_any_gf_le (T : ℕ) (hT : 1 ≤ T) (N : ℕ) (x : ℝ)
   -- The sum of bridge_count T (k - 1) * x^k can be rewritten as x times the sum of bridge_count T j * x^j for j from 0 to N-1.
   have h_sum_shift : ∑ k ∈ Finset.range (N + 1), (bridge_count T (k - 1) : ℝ) * x ^ k = x * ∑ j ∈ Finset.range N, (bridge_count T j : ℝ) * x ^ j := by
     norm_num [ Finset.sum_range_succ', pow_succ', mul_assoc, mul_comm, mul_left_comm, Finset.mul_sum _ _ _ ];
-    unfold bridge_count; simp +decide [ hT ] ;
+    unfold bridge_count; simp +decide ;
     rintro ⟨ w, p, hp ⟩ hw₁ hw₂; rcases p with ⟨ _ | ⟨ a, b ⟩ ⟩ <;> norm_num at *;
     · cases hw₂;
     · cases hp;
@@ -125,7 +125,7 @@ theorem hp_sum_le_prod' {x : ℝ} (hx : 0 < x) (hxc : x < xc) (W N : ℕ) :
   | zero =>
     simp
     have hx1 : x < 1 := lt_trans hxc xc_lt_one
-    linarith [hp_sum_zero_le N x hx.le hx1.le]
+    linarith [hp_sum_zero_le N x hx.le]
   | succ W ih =>
     rw [Finset.prod_range_succ]
     have hB_nn : 0 ≤ paper_bridge_partition (W + 1) x :=

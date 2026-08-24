@@ -140,7 +140,7 @@ closed edges: the endpoint arguments of the closed chain cancel. -/
 lemma ptWind_eq_wrapSum (x e : ℂ) (V : List ℂ) :
     ptWind x V = wrapSum x e (V ++ V.take 1) := by
   cases V with
-  | nil => simp [ptWind, wrapSum]
+  | nil => simp [ptWind]
   | cons a V =>
       unfold ptWind
       have hform : (a :: V) ++ (a :: V).take 1 = a :: (V ++ [a]) := by simp [List.take]

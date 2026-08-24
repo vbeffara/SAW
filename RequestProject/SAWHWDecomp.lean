@@ -51,7 +51,7 @@ private lemma walk_copy_isPath' {G : SimpleGraph V} {u v u' v' : V}
     reverses the prefix, translates to put v_i at origin, and flips.
     Result: walk from paperStart. -/
 def prefixTransform {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (i : ℕ) (hi : i ≤ p.length)
+    (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
     hexGraph.Walk paperStart
       (hexFlip (hexTranslate (-(p.getVert i).1) (-(p.getVert i).2.1) paperStart)) :=
@@ -64,7 +64,7 @@ def prefixTransform {w : HexVertex} (p : hexGraph.Walk paperStart w)
 /-- The suffix transform: translate the suffix to put v_i at origin, then flip.
     Result: walk from paperStart. -/
 def suffixTransform {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (i : ℕ) (hi : i ≤ p.length)
+    (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
     hexGraph.Walk paperStart
       (hexFlip (hexTranslate (-(p.getVert i).1) (-(p.getVert i).2.1) w)) :=
@@ -78,33 +78,33 @@ def suffixTransform {w : HexVertex} (p : hexGraph.Walk paperStart w)
 lemma prefixTransform_length {w : HexVertex} (p : hexGraph.Walk paperStart w)
     (i : ℕ) (hi : i ≤ p.length)
     (hfalse : (p.getVert i).2.2 = false) :
-    (prefixTransform p i hi hfalse).length = i := by
+    (prefixTransform p i hfalse).length = i := by
   simp [prefixTransform, SimpleGraph.Walk.length_reverse,
         hexTranslate_walk_length, hexFlip_walk_length,
         SimpleGraph.Walk.take_length, min_eq_left hi]
 
 lemma suffixTransform_length {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (i : ℕ) (hi : i ≤ p.length)
+    (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
-    (suffixTransform p i hi hfalse).length = p.length - i := by
+    (suffixTransform p i hfalse).length = p.length - i := by
   simp [suffixTransform, hexTranslate_walk_length, hexFlip_walk_length,
         SimpleGraph.Walk.drop_length]
 
 /-! ## IsPath preservation -/
 
 lemma prefixTransform_isPath {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (hp : p.IsPath) (i : ℕ) (hi : i ≤ p.length)
+    (hp : p.IsPath) (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
-    (prefixTransform p i hi hfalse).IsPath := by
+    (prefixTransform p i hfalse).IsPath := by
   unfold prefixTransform
   apply walk_copy_isPath'
   exact hexFlip_walk_isPath _ (hexTranslate_walk_isPath _ _ _
     ((walk_take_isPath p hp i).reverse))
 
 lemma suffixTransform_isPath {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (hp : p.IsPath) (i : ℕ) (hi : i ≤ p.length)
+    (hp : p.IsPath) (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
-    (suffixTransform p i hi hfalse).IsPath := by
+    (suffixTransform p i hfalse).IsPath := by
   unfold suffixTransform
   apply walk_copy_isPath'
   exact hexFlip_walk_isPath _ (hexTranslate_walk_isPath _ _ _
@@ -114,12 +114,12 @@ lemma suffixTransform_isPath {w : HexVertex} (p : hexGraph.Walk paperStart w)
 
 /-- Prefix transform stays in strip [-N, 0]. -/
 lemma prefixTransform_strip {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (hp : p.IsPath) (i : ℕ) (hi : i ≤ p.length)
+ (i : ℕ) (hi : i ≤ p.length)
     (hfalse : (p.getVert i).2.2 = false)
     (hmin : ∀ j, j ≤ p.length →
       (p.getVert i).1 + (p.getVert i).2.1 ≤ (p.getVert j).1 + (p.getVert j).2.1)
     (N : ℕ) (hN : i ≤ N) :
-    ∀ v ∈ (prefixTransform p i hi hfalse).support,
+    ∀ v ∈ (prefixTransform p i hfalse).support,
       -(N : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0 := by
   intro v hv
   have h_support : v ∈ (hexFlip_walk (hexTranslate_walk (-(p.getVert i).1) (-(p.getVert i).2.1) (p.take i).reverse)).support := by
@@ -134,13 +134,13 @@ lemma prefixTransform_strip {w : HexVertex} (p : hexGraph.Walk paperStart w)
         · rcases hp with ( rfl | hp ) <;> [ exact ⟨ 0, by norm_num ⟩ ; exact Exists.elim ( ‹ ( a, b, false ) ∈ _ → ∃ j ≤ _, _› hp ) fun j hj => ⟨ j + 1, by linarith, by aesop ⟩ ];
       obtain ⟨ j, hj₁, hj₂ ⟩ := h_support h.1;
       use j;
-      simp_all +decide [ SimpleGraph.Walk.take ];
+      simp_all +decide;
     obtain ⟨ j, hj₁, hj₂ ⟩ := h_support;
-    have := walk_getVert_dc_diff' p j i hj₁ ( by linarith ) ; simp_all +decide [ add_comm, add_left_comm, add_assoc ] ;
+    have := walk_getVert_dc_diff' p j i hj₁ ( by linarith ) ; simp_all +decide [ add_comm ] ;
     constructor <;> push_cast [ ← h.2 ] <;> linarith [ hmin j ( by linarith ), hmin i ( by linarith ) ];
   · have h_support : ∃ j ≤ i, (p.getVert j).1 + (p.getVert j).2.1 = a + b := by
       have h_support : ∀ {u : HexVertex} {w : HexVertex} {p : hexGraph.Walk u w}, ∀ v ∈ p.support, ∃ j ≤ p.length, (p.getVert j) = v := by
-        intros u w p v hv; induction p <;> simp_all +decide [ SimpleGraph.Walk.cons ] ;
+        intros u w p v hv; induction p <;> simp_all +decide ;
         rcases hv with ( rfl | hv ) <;> [ exact ⟨ 0, by norm_num ⟩ ; exact Exists.elim ( ‹v ∈ _ → ∃ j ≤ _, _› hv ) fun j hj => ⟨ j + 1, by linarith, by aesop ⟩ ];
       obtain ⟨ j, hj₁, hj₂ ⟩ := h_support _ h.1; use j; aesop;
     obtain ⟨ j, hj₁, hj₂ ⟩ := h_support;
@@ -149,12 +149,12 @@ lemma prefixTransform_strip {w : HexVertex} (p : hexGraph.Walk paperStart w)
 
 /-- Suffix transform stays in strip [-N, 0]. -/
 lemma suffixTransform_strip {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (hp : p.IsPath) (i : ℕ) (hi : i ≤ p.length)
+ (i : ℕ) (hi : i ≤ p.length)
     (hfalse : (p.getVert i).2.2 = false)
     (hmin : ∀ j, j ≤ p.length →
       (p.getVert i).1 + (p.getVert i).2.1 ≤ (p.getVert j).1 + (p.getVert j).2.1)
     (N : ℕ) (hN : p.length - i ≤ N) :
-    ∀ v ∈ (suffixTransform p i hi hfalse).support,
+    ∀ v ∈ (suffixTransform p i hfalse).support,
       -(N : ℤ) ≤ v.1 + v.2.1 ∧ v.1 + v.2.1 ≤ 0 := by
   intro v hv
   have h_v_infstrip_bounds : ∀ u ∈ (p.drop i).support, -N ≤ ( -(u.1 - (p.getVert i).1) ) + ( -(u.2.1 - (p.getVert i).2.1) ) ∧ ( -(u.1 - (p.getVert i).1) ) + ( -(u.2.1 - (p.getVert i).2.1) ) ≤ 0 := by
@@ -162,12 +162,12 @@ lemma suffixTransform_strip {w : HexVertex} (p : hexGraph.Walk paperStart w)
     obtain ⟨j, hj⟩ : ∃ j, i ≤ j ∧ j ≤ p.length ∧ u = p.getVert j := by
       simp_all +decide [ SimpleGraph.Walk.mem_support_iff_exists_getVert ];
       grind;
-    have := walk_getVert_dc_diff p i j hj.1 hj.2.1; simp_all +decide [ add_comm, add_left_comm, add_assoc ] ;
+    have := walk_getVert_dc_diff p i j hj.1 hj.2.1; simp_all +decide [ add_comm ] ;
     constructor <;> linarith [ hmin j hj.2.1 ];
   obtain ⟨u, hu⟩ : ∃ u ∈ (p.drop i).support, v = hexFlip (hexTranslate (-(p.getVert i).1) (-(p.getVert i).2.1) u) := by
     unfold suffixTransform at hv; simp_all +decide [ hexTranslate_walk_support, hexFlip_walk_support ] ;
     grind +splitImp;
-  convert h_v_infstrip_bounds u hu.1 using 1 <;> simp +decide [ hu.2, hexFlip, hexTranslate ] ; ring;
+  convert h_v_infstrip_bounds u hu.1 using 1 <;> simp +decide [ hu.2, hexFlip, hexTranslate ] ; ring_nf;
   grind
 
 /-! ## Support-level injectivity -/
@@ -175,9 +175,9 @@ lemma suffixTransform_strip {w : HexVertex} (p : hexGraph.Walk paperStart w)
 /-- Support of prefix transform is the reverse of the support of take i,
     mapped by hexFlip ∘ hexTranslate. -/
 lemma prefixTransform_support {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (i : ℕ) (hi : i ≤ p.length)
+    (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
-    (prefixTransform p i hi hfalse).support =
+    (prefixTransform p i hfalse).support =
     ((p.take i).support.reverse.map
       (fun v => hexFlip (hexTranslate (-(p.getVert i).1) (-(p.getVert i).2.1) v))) := by
   simp [prefixTransform, hexFlip_walk_support, hexTranslate_walk_support,
@@ -186,9 +186,9 @@ lemma prefixTransform_support {w : HexVertex} (p : hexGraph.Walk paperStart w)
 /-- Support of suffix transform is the support of drop i,
     mapped by hexFlip ∘ hexTranslate. -/
 lemma suffixTransform_support {w : HexVertex} (p : hexGraph.Walk paperStart w)
-    (i : ℕ) (hi : i ≤ p.length)
+    (i : ℕ)
     (hfalse : (p.getVert i).2.2 = false) :
-    (suffixTransform p i hi hfalse).support =
+    (suffixTransform p i hfalse).support =
     ((p.drop i).support.map
       (fun v => hexFlip (hexTranslate (-(p.getVert i).1) (-(p.getVert i).2.1) v))) := by
   simp [suffixTransform, hexFlip_walk_support, hexTranslate_walk_support]
@@ -206,17 +206,15 @@ If the prefix and suffix transforms have the same supports, and the
 -/
 lemma decomp_support_injective {w₁ w₂ : HexVertex}
     (p₁ : hexGraph.Walk paperStart w₁) (p₂ : hexGraph.Walk paperStart w₂)
-    (hp₁ : p₁.IsPath) (hp₂ : p₂.IsPath)
-    (hl : p₁.length = p₂.length)
-    (i : ℕ) (hi₁ : i ≤ p₁.length) (hi₂ : i ≤ p₂.length)
+    (i : ℕ)
     (hf₁ : (p₁.getVert i).2.2 = false) (hf₂ : (p₂.getVert i).2.2 = false)
     (hvi : p₁.getVert i = p₂.getVert i)
     (h_prefix_support :
-      (prefixTransform p₁ i hi₁ hf₁).support =
-      (prefixTransform p₂ i hi₂ hf₂).support)
+      (prefixTransform p₁ i hf₁).support =
+      (prefixTransform p₂ i hf₂).support)
     (h_suffix_support :
-      (suffixTransform p₁ i hi₁ hf₁).support =
-      (suffixTransform p₂ i hi₂ hf₂).support) :
+      (suffixTransform p₁ i hf₁).support =
+      (suffixTransform p₂ i hf₂).support) :
     p₁.support = p₂.support := by
   -- Using the fact that the support of a walk is the union of the supports of its prefix and suffix, we can conclude that the supports of p₁ and p₂ are equal.
   have h_support_union : (p₁.take i).support ++ (p₁.drop i).support.tail = p₁.support ∧ (p₂.take i).support ++ (p₂.drop i).support.tail = p₂.support := by

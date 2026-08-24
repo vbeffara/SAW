@@ -42,21 +42,13 @@ set_option maxHeartbeats 4000000
     `boundary_lift_caseA_nonspike` / `boundary_lift_caseB_nonspike` (whose
     non-spike hypotheses were dropped for the same reason). -/
 lemma empty_branch_boundary_lift (V : List ℂ) (hlen : 5 ≤ V.length)
-    (hsimple : PolygonSimple V) (hnd : polyCycNondeg V) (z1 z2 : ℂ)
+    (hsimple : PolygonSimple V) (z1 z2 : ℂ)
     (hadj : z1 = z2 ∨ IsCycEdge V z1 z2)
-    (IH2 : ∀ V' : List ℂ, V'.length < V.length → 4 ≤ V'.length →
-        PolygonSimple V' → polyCycNondeg V' →
-        ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge V' w1 w2) → EmptyCornerData2 V' w1 w2)
-    (r : ℕ) (a b c : ℂ) (rest : List ℂ) (p q : ℂ)
-    (hrot : V.rotate r = a :: b :: c :: rest) (hbmem : b ∈ V)
+    (r : ℕ) (a b c : ℂ) (rest : List ℂ)
+    (hrot : V.rotate r = a :: b :: c :: rest)
     (hbconv : ∀ x y w : ℂ, x ∈ V → y ∈ V → w ∈ V →
         ¬ HexArea.inTriangleStrict x y w b)
     (hbseg : ∀ u w : ℂ, u ∈ V → w ∈ V → b ≠ u → b ≠ w → b ∉ segment ℝ u w)
-    (hp : rest.getLast? = some p) (hq : rest.head? = some q)
-    (hpl : HexArea.cross (c - a) (p - a) ≠ 0)
-    (hql : HexArea.cross (c - a) (q - a) ≠ 0)
-    (hempty : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
-    (hdiag : ∀ x ∈ rest, x ∉ segment ℝ a c)
     (horient : ((0:ℝ) < HexArea.shoelace2 [a, b, c]
         ↔ (0:ℝ) < HexArea.shoelace2 (a :: c :: rest)))
     (hbf : b = z1 ∨ b = z2)
@@ -164,7 +156,7 @@ lemma empty_branch_good_lift (V : List ℂ) (hlen : 5 ≤ V.length)
         PolygonSimple V' → polyCycNondeg V' →
         ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge V' w1 w2) → EmptyCornerData2 V' w1 w2)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ) (p q : ℂ)
-    (hrot : V.rotate r = a :: b :: c :: rest) (hbmem : b ∈ V)
+    (hrot : V.rotate r = a :: b :: c :: rest)
     (hbconv : ∀ x y w : ℂ, x ∈ V → y ∈ V → w ∈ V →
         ¬ HexArea.inTriangleStrict x y w b)
     (hbseg : ∀ u w : ℂ, u ∈ V → w ∈ V → b ≠ u → b ≠ w → b ∉ segment ℝ u w)
@@ -186,11 +178,11 @@ lemma empty_branch_good_lift (V : List ℂ) (hlen : 5 ≤ V.length)
   have hlenrot := congrArg List.length hrot
   simp at hlenrot
   have hMs : PolygonSimple (a :: c :: rest) := by
-    apply (clip_simple_nondeg_of_empty a b c p q rest hp hq (hrot ▸ (PolygonSimple_rotate V r).2 hsimple) (hrot ▸ (polyCycNondeg_rotate V r (by omega)).mpr hnd) hABCne (sub_ne_zero_of_ne hac.symm) hempty hdiag (HexArea.clip_turn_at_a_ne_zero a c p hpl) (HexArea.clip_turn_at_c_ne_zero a c q hql)).left
+    apply (clip_simple_nondeg_of_empty a b c p q rest hp hq (hrot ▸ (PolygonSimple_rotate V r).2 hsimple) (hrot ▸ (polyCycNondeg_rotate V r (by omega)).mpr hnd) hABCne hempty hdiag (HexArea.clip_turn_at_a_ne_zero a c p hpl) (HexArea.clip_turn_at_c_ne_zero a c q hql)).left
   have hMn : polyCycNondeg (a :: c :: rest) := by
     apply (clip_simple_nondeg_of_empty a b c p q rest hp hq (by
     exact hrot ▸ ( PolygonSimple_rotate V r ).2 hsimple) (by
-    convert hrot ▸ ( polyCycNondeg_rotate V r ( by linarith ) ) |>.mpr hnd using 1) hABCne (sub_ne_zero_of_ne hac.symm) hempty hdiag (HexArea.clip_turn_at_a_ne_zero a c p hpl) (HexArea.clip_turn_at_c_ne_zero a c q hql)).right
+    convert hrot ▸ ( polyCycNondeg_rotate V r ( by linarith ) ) |>.mpr hnd using 1) hABCne hempty hdiag (HexArea.clip_turn_at_a_ne_zero a c p hpl) (HexArea.clip_turn_at_c_ne_zero a c q hql)).right
   have hMlen : 4 ≤ (a :: c :: rest).length := by
     grind
   have hadjM : IsCycEdge (a :: c :: rest) a c := by
@@ -198,7 +190,7 @@ lemma empty_branch_good_lift (V : List ℂ) (hlen : 5 ≤ V.length)
   obtain ⟨r', a', b', c', p'M, q'M, rest', hrot', hb'a, hb'c, hp'M, hq'M, hempty', hdiag', horient'⟩ := IH2 (a :: c :: rest) (by simp; omega) hMlen hMs hMn a c (Or.inr hadjM);
   obtain ⟨ha'M, hb'M, hc'M, hrest'M⟩ := rotate_cons3_mem (a :: c :: rest) a' b' c' rest' r' hrot';
   obtain ⟨hb'rest, ha'V, hb'V, hc'V⟩ : b' ∈ rest ∧ a' ∈ V ∧ b' ∈ V ∧ c' ∈ V := by
-    replace hrot := congr_arg List.toFinset hrot; rw [ Finset.ext_iff ] at hrot; have := hrot a; have := hrot b; have := hrot c; have := hrot b'; have := hrot c'; simp_all +decide [ Finset.mem_insert, Finset.mem_singleton ] ;
+    replace hrot := congr_arg List.toFinset hrot; rw [ Finset.ext_iff ] at hrot; have := hrot a; have := hrot b; have := hrot c; have := hrot b'; have := hrot c'; simp_all +decide [ Finset.mem_insert ] ;
     grind +qlia;
   have ha'b : b ≠ a' := by
     grind +ring
@@ -213,8 +205,8 @@ lemma empty_branch_good_lift (V : List ℂ) (hlen : 5 ≤ V.length)
   generalize_proofs at *; (
   by_cases hnotint : ∃ s t, rest' = s ++ a :: c :: t;
   · obtain ⟨ s, t, rfl ⟩ := hnotint;
-    apply empty_branch_interior_lift V z1 z2 a b c rest r hrot hac hanr hbconv hbseg horient hABCne hzrest a' b' c' p'M q'M s t r' hrot' hb'rest ha'V hb'V hc'V ha'b hc'b hA'ne hp'M hq'M hempty' hdiag' horient';
-  · exact empty_branch_boundary_lift V ( by omega ) hsimple hnd z1 z2 hadj IH2 r a b c rest p q hrot hbmem hbconv hbseg hp hq hpl hql hempty hdiag horient hbf a' b' c' p'M q'M rest' r' hrot' hb'a hb'c hp'M hq'M hempty' hdiag' horient' hnotint)
+    apply empty_branch_interior_lift V z1 z2 a b c rest r hrot hac hanr hbconv hbseg horient hzrest a' b' c' p'M q'M s t r' hrot' hb'rest ha'V hb'V hc'V ha'b hc'b hp'M hq'M hempty' hdiag' horient';
+  · exact empty_branch_boundary_lift V ( by omega ) hsimple z1 z2 hadj r a b c rest hrot hbconv hbseg horient hbf a' b' c' p'M q'M rest' r' hrot' hb'a hb'c hp'M hq'M hempty' hdiag' horient' hnotint)
 
 /-- **Edge-forbidden selection (pure finite logic).**  If `x ≠ y` and the
     *ordered* pair `(x, y)` and its reverse `(y, x)` are both absent from the
@@ -259,10 +251,7 @@ lemma forbidden_avoids_one (V : List ℂ) (x y z1 z2 : ℂ) (hxy : x ≠ y)
     `b ≠ z` branch of `meisters_reduction_quad`.
 -/
 lemma quad_ear_at_b (a b c d z1 z2 : ℂ)
-    (hab : HexArea.cross (b - a) (c - b) ≠ 0)
-    (hbc : HexArea.cross (c - b) (d - c) ≠ 0)
     (hcd : HexArea.cross (d - c) (a - d) ≠ 0)
-    (hda : HexArea.cross (a - d) (b - a) ≠ 0)
     (H : HexArea.cross (c - a) (b - a) * HexArea.cross (c - a) (d - a) < 0)
     (hbz1 : b ≠ z1) (hbz2 : b ≠ z2) :
     EmptyCornerData2Strong [a, b, c, d] z1 z2 := by
@@ -289,7 +278,6 @@ lemma quad_ear_at_b (a b c d z1 z2 : ℂ)
 lemma quad_ear_at_d (a b c d z1 z2 : ℂ)
     (hab : HexArea.cross (b - a) (c - b) ≠ 0)
     (hbc : HexArea.cross (c - b) (d - c) ≠ 0)
-    (hcd : HexArea.cross (d - c) (a - d) ≠ 0)
     (hda : HexArea.cross (a - d) (b - a) ≠ 0)
     (H : HexArea.cross (c - a) (b - a) * HexArea.cross (c - a) (d - a) < 0)
     (hdz1 : d ≠ z1) (hdz2 : d ≠ z2) :
@@ -317,13 +305,12 @@ lemma quad_ear_at_d (a b c d z1 z2 : ℂ)
 -/
 lemma quad_ear_at_c (a b c d z1 z2 : ℂ)
     (hab : HexArea.cross (b - a) (c - b) ≠ 0)
-    (hbc : HexArea.cross (c - b) (d - c) ≠ 0)
     (hcd : HexArea.cross (d - c) (a - d) ≠ 0)
     (hda : HexArea.cross (a - d) (b - a) ≠ 0)
     (H : HexArea.cross (d - b) (a - b) * HexArea.cross (d - b) (c - b) < 0)
     (hcz1 : c ≠ z1) (hcz2 : c ≠ z2) :
     EmptyCornerData2Strong [a, b, c, d] z1 z2 := by
-  refine' ⟨ 1, b, c, d, a, a, [ a ], _, _, _, _, _ ⟩ <;> simp_all +decide [ EmptyCornerData2Strong ];
+  refine' ⟨ 1, b, c, d, a, a, [ a ], _, _, _, _, _ ⟩ <;> simp_all +decide;
   refine' ⟨ _, _, _, _, _ ⟩;
   · unfold HexArea.cross at *; simp_all +decide [ Complex.ext_iff ] ;
     grind +qlia;
@@ -347,7 +334,6 @@ lemma quad_ear_at_a (a b c d z1 z2 : ℂ)
     (hab : HexArea.cross (b - a) (c - b) ≠ 0)
     (hbc : HexArea.cross (c - b) (d - c) ≠ 0)
     (hcd : HexArea.cross (d - c) (a - d) ≠ 0)
-    (hda : HexArea.cross (a - d) (b - a) ≠ 0)
     (H : HexArea.cross (d - b) (a - b) * HexArea.cross (d - b) (c - b) < 0)
     (haz1 : a ≠ z1) (haz2 : a ≠ z2) :
     EmptyCornerData2Strong [a, b, c, d] z1 z2 := by
@@ -417,13 +403,13 @@ lemma meisters_reduction_quad2 (V : List ℂ) (h4 : V.length = 4)
   · -- `a–c` interior: ears at `b` and `d`.
     rcases forbidden_avoids_one [a, b, c, d] b d z1 z2 hbd hbd1 hbd2 hadj with
       ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_b a b c d z1 z2 hab hbc hcd hda H h1 h2)
-    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_d a b c d z1 z2 hab hbc hcd hda H h1 h2)
+    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_b a b c d z1 z2 hcd H h1 h2)
+    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_d a b c d z1 z2 hab hbc hda H h1 h2)
   · -- `b–d` interior: ears at `a` and `c`.
     rcases forbidden_avoids_one [a, b, c, d] a c z1 z2 hac hac1 hac2 hadj with
       ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_a a b c d z1 z2 hab hbc hcd hda H h1 h2)
-    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_c a b c d z1 z2 hab hbc hcd hda H h1 h2)
+    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_a a b c d z1 z2 hab hbc hcd H h1 h2)
+    · exact EmptyCornerData2_of_strong _ _ _ (quad_ear_at_c a b c d z1 z2 hab hcd hda H h1 h2)
 
 /-
 **Interior-split simplicity brick.**  Under the interior-branch hypotheses
@@ -439,7 +425,6 @@ lemma meisters_reduction_quad2 (V : List ℂ) (h4 : V.length = 4)
 -/
 lemma interior_split_simple (a b c w : ℂ) (rest : List ℂ)
     (hsimple : PolygonSimple (a :: b :: c :: rest))
-    (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (hwrest : w ∈ rest)
     (hclear : ∀ e ∈ closedEdges (b :: c :: rest ++ [a]), b ≠ e.1 → b ≠ e.2 →
         w ≠ e.1 → w ≠ e.2 → Disjoint (segment ℝ b w) (segment ℝ e.1 e.2)) :
@@ -459,7 +444,6 @@ lemma interior_split_simple (a b c w : ℂ) (rest : List ℂ)
   · refine' ⟨ _, _ ⟩;
     · apply HexArea.chordLeft_PolygonSimple;
       any_goals tauto;
-      · exact Nat.le_add_right _ _;
       · grind;
       · convert PolygonSimple_rotate ( a :: b :: c :: rest ) 1 |>.2 hsimple using 1;
       · simp +arith +decide [ hk_def, hrest ];
@@ -471,8 +455,8 @@ lemma interior_split_simple (a b c w : ℂ) (rest : List ℂ)
       · simp +arith +decide [ hk_def, hrest ];
       · convert PolygonSimple_rotate _ 1 |>.2 hsimple using 1;
       · grind;
-      · intro e he hb1 hb2 hw1 hw2; specialize hclear e; simp_all +decide [ HexArea.pathEdges_chordRight_mem_closedEdges ] ;
-        exact hclear ( HexArea.pathEdges_chordRight_mem_closedEdges _ _ ( by simp +arith +decide [ HexArea.chordRight ] ) _ he )
+      · intro e he hb1 hb2 hw1 hw2; specialize hclear e; simp_all +decide ;
+        exact hclear ( HexArea.pathEdges_chordRight_mem_closedEdges _ _ ( by simp +arith +decide ) _ he )
 
 /-
 **Interior-split non-degeneracy brick.**  Companion to `interior_split_simple`:
@@ -517,9 +501,9 @@ lemma interior_split_nondeg (a b c w prev succ : ℂ) (rest : List ℂ) (k : ℕ
         grind +suggestions;
       · simp +arith +decide;
     · simp +decide;
-    · simp +decide [ List.getElem?_append ];
+    · simp +decide;
     · convert hwac using 1;
-      unfold HexArea.cross; ring;
+      unfold HexArea.cross; ring_nf;
       norm_num [ Complex.ext_iff ] ; ring
 
 /-- **Interior-split non-degeneracy, LEFT piece only (single-seam form).**
@@ -532,7 +516,6 @@ lemma interior_split_nondeg (a b c w prev succ : ℂ) (rest : List ℂ) (k : ℕ
     interior branch.  Preparation for `meisters_reduction_interior2`. -/
 lemma interior_split_nondeg_left (a b c w prev : ℂ) (rest : List ℂ) (k : ℕ)
     (hnd : polyCycNondeg (a :: b :: c :: rest))
-    (hwac : HexArea.cross (b - a) (w - a) ≠ 0)
     (hwbc : HexArea.cross (c - b) (w - b) ≠ 0)
     (hk2 : 2 ≤ k) (hk : k + 2 ≤ (b :: c :: rest ++ [a]).length)
     (hwk : (b :: c :: rest ++ [a])[k]? = some w)
@@ -556,7 +539,6 @@ lemma interior_split_nondeg_left (a b c w prev : ℂ) (rest : List ℂ) (k : ℕ
 lemma interior_split_nondeg_right (a b c w succ : ℂ) (rest : List ℂ) (k : ℕ)
     (hnd : polyCycNondeg (a :: b :: c :: rest))
     (hwac : HexArea.cross (b - a) (w - a) ≠ 0)
-    (hwbc : HexArea.cross (c - b) (w - b) ≠ 0)
     (hk2 : 2 ≤ k) (hk : k + 2 ≤ (b :: c :: rest ++ [a]).length)
     (hwk : (b :: c :: rest ++ [a])[k]? = some w)
     (hsucc : (b :: c :: rest ++ [a])[k+1]? = some succ)
@@ -569,9 +551,9 @@ lemma interior_split_nondeg_right (a b c w succ : ℂ) (rest : List ℂ) (k : �
       grind +suggestions
     · simp +arith +decide
   · simp +decide
-  · simp +decide [ List.getElem?_append ]
+  · simp +decide
   · convert hwac using 1
-    unfold HexArea.cross; ring
+    unfold HexArea.cross; ring_nf
     norm_num [ Complex.ext_iff ] ; ring
 
 /-- **The cut diagonal `{v0, vk}` is a cyclic edge of the LEFT chord piece.**
@@ -709,13 +691,13 @@ lemma interior_split_one_nondeg (a b c w prev succ : ℂ) (rest : List ℂ) (k :
     polyCycNondeg (HexArea.chordRight (b :: c :: rest ++ [a]) k) := by
   by_cases hcase : HexArea.cross (w - prev) (b - w) ≠ 0;
   · refine Or.inl ?_;
-    apply interior_split_nondeg_left a b c w prev rest k hnd hwac hwbc hk2 hk hwk hprev hcase;
+    apply interior_split_nondeg_left a b c w prev rest k hnd hwbc hk2 hk hwk hprev hcase;
   · have hcase2 : HexArea.cross (w - b) (succ - w) ≠ 0 := by
       contrapose! hcase; have := polyCycNondeg_interior_corner ( b :: c :: rest ++ [ a ] ) k prev w succ ?_ ?_ ?_ hprev hwk hsucc <;> simp_all +decide ;
       · exact fun h => this <| by simpa [ hcase ] using seam_flat_chain prev w b succ hbw h hcase;
       · convert polyCycNondeg_rotate1 ( a :: b :: c :: rest ) ( by simp +arith +decide ) |>.2 hnd using 1;
       · linarith;
-    exact Or.inr ( interior_split_nondeg_right a b c w succ rest k hnd hwac hwbc hk2 hk hwk hsucc hcase2 )
+    exact Or.inr ( interior_split_nondeg_right a b c w succ rest k hnd hwac hk2 hk hwk hsucc hcase2 )
 
 
 /-
@@ -737,7 +719,6 @@ lemma interior_split_select (V : List ℂ) (hsimple : PolygonSimple V)
     (hnd : polyCycNondeg V)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ)
     (hrot : V.rotate r = a :: b :: c :: rest)
-    (hndtri : HexArea.cross (b - a) (c - b) ≠ 0)
     (w : ℂ) (hwrest : w ∈ rest)
     (hclear : ∀ e ∈ closedEdges (b :: c :: rest ++ [a]), b ≠ e.1 → b ≠ e.2 →
         w ≠ e.1 → w ≠ e.2 → Disjoint (segment ℝ b w) (segment ℝ e.1 e.2))
@@ -753,7 +734,7 @@ lemma interior_split_select (V : List ℂ) (hsimple : PolygonSimple V)
        polyCycNondeg (HexArea.chordRight (b :: c :: rest ++ [a]) k)) := by
   have hW_length : (a :: b :: c :: rest).length = V.length := by
     rw [ ← hrot, List.length_rotate ];
-  have := interior_split_simple a b c w rest ?_ hndtri hwrest hclear;
+  have := interior_split_simple a b c w rest ?_ hwrest hclear;
   · obtain ⟨ k, hk₁, hk₂, hk₃, hk₄, hk₅, hk₆ ⟩ := this; use k; simp_all +decide [ List.length_append ] ;
     refine' ⟨ _, _, _ ⟩;
     · grind +suggestions;

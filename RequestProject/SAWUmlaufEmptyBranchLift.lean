@@ -245,7 +245,7 @@ both forbidden vertices (`forbidden_subset_corner`).
 
 Consumed by `empty_branch_flat_clip_lift` (`RequestProject.SAWUmlaufPolyMeisters`). -/
 lemma empty_branch_lift_of_clip_data (V : List ℂ) (hlen : 5 ≤ V.length)
-    (hsimple : PolygonSimple V) (hnd : polyCycNondeg V) (z1 z2 : ℂ)
+    (hsimple : PolygonSimple V) (z1 z2 : ℂ)
     (hadj : z1 = z2 ∨ IsCycEdge V z1 z2)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ)
     (hrot : V.rotate r = a :: b :: c :: rest)
@@ -297,21 +297,15 @@ lemma empty_branch_lift_of_clip_data (V : List ℂ) (hlen : 5 ≤ V.length)
     have := forbidden_subset_corner V r a b c rest hsimple hrot z1 z2 hadj hbf
     simp_all +decide
     grind +ring
-  have hABCne : HexArea.cross (b - a) (c - b) ≠ 0 :=
-    polyCycNondeg_rotate_head V a b c rest r (by omega) hnd hrot
   by_cases hint : ∃ s t, rest' = s ++ a :: c :: t
   · obtain ⟨s, t, rfl⟩ := hint
     by_cases hA'flat : HexArea.shoelace2 [a', b', c'] = 0
     · exact empty_branch_interior_lift_flat V z1 z2 a b c rest r hrot hac hanr hbseg
         horient hzrest a' b' c' s t r' hrot' hb'rest ha'V hc'V ha'b hc'b hA'flat hdiag'
         horient'
-    · have hcross : HexArea.cross (b' - a') (c' - b') ≠ 0 := by
-        have hc : HexArea.cross (b' - a') (c' - b') = HexArea.shoelace2 [a', b', c'] := by
-          simp [HexArea.shoelace2_triple, HexArea.cross]; ring
-        rw [hc]; exact hA'flat
-      exact empty_branch_interior_lift V z1 z2 a b c rest r hrot hac hanr hbconv hbseg
-        horient hABCne hzrest a' b' c' p'M q'M s t r' hrot' hb'rest ha'V hb'V hc'V
-        ha'b hc'b hcross hp'M hq'M hempty' hdiag' horient'
+    · exact empty_branch_interior_lift V z1 z2 a b c rest r hrot hac hanr hbconv hbseg
+        horient hzrest a' b' c' p'M q'M s t r' hrot' hb'rest ha'V hb'V hc'V
+        ha'b hc'b hp'M hq'M hempty' hdiag' horient'
   · exact empty_branch_boundary_lift_weak V hlen hsimple z1 z2 hadj r a b c rest hrot
       hbconv hbseg horient hbf a' b' c' p'M q'M rest' r' hrot' hb'a hb'c hp'M hq'M
       hempty' hdiag' horient' hint

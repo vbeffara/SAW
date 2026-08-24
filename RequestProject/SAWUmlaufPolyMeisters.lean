@@ -70,7 +70,7 @@ lemma rotate_drop3_neighbours {α : Type*} (W : List α) (j : ℕ)
     ((W.rotate j).drop 3).getLast? = W[(j + W.length - 1) % W.length]? := by
   rcases n : W.length with ( _ | _ | _ | _ | n ) <;> simp_all +arith +decide;
   rw [ List.getLast?_eq_getElem? ];
-  simp +arith +decide [ List.getElem?_rotate, n ];
+  simp +arith +decide [ n ];
   grind +suggestions
 
 /-- **Chord ear-lift brick (now PROVED, modulo the two isolated geometric inputs
@@ -490,14 +490,11 @@ lemma meisters_reduction_interior2 (N : ℕ) (hN : DichBelow N)
     (IH2 : ∀ V' : List ℂ, V'.length < V.length → 4 ≤ V'.length →
         PolygonSimple V' → polyCycNondeg V' →
         ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge V' w1 w2) → EmptyCornerData2 V' w1 w2)
-    (h4 : ¬ V.length = 4)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ)
-    (hrot : V.rotate r = a :: b :: c :: rest) (hbmem : b ∈ V)
+    (hrot : V.rotate r = a :: b :: c :: rest)
     (hbconv : ∀ x y w : ℂ, x ∈ V → y ∈ V → w ∈ V →
         ¬ HexArea.inTriangleStrict x y w b)
-    (hbseg : ∀ u w : ℂ, u ∈ V → w ∈ V → b ≠ u → b ≠ w → b ∉ segment ℝ u w)
     (hbdir : ∃ d : ℂ, ∀ y ∈ V, y ≠ b → 0 < HexArea.cdot d (y - b))
-    (hcase : ∃ x ∈ rest, HexArea.inTriangleStrict a b c x)
     (w : ℂ) (hwrest : w ∈ rest) (hwin : HexArea.inTriangleStrict a b c w)
     (hwmax : ∀ y ∈ rest, HexArea.inTriangleStrict a b c y →
         HexArea.cross (c - a) (y - a) * HexArea.cross (c - a) (b - a)
@@ -532,7 +529,7 @@ lemma meisters_reduction_interior2 (N : ℕ) (hN : DichBelow N)
     exact (mem_closedEdges_rotate (a :: b :: c :: rest) 1 e).mp he
   -- Banked recursion-ready interior split (consumes `interior_split_select`).
   obtain ⟨k, hk2, hklen, hwk, hLsimple, hRsimple, hLlt, hRlt, _hnondeg⟩ :=
-    interior_split_select V hsimple hnd r a b c rest hrot hndtri w hwrest hclear hwac hwbc
+    interior_split_select V hsimple hnd r a b c rest hrot w hwrest hclear hwac hwbc
   -- Set up the `b`-rooted cut cycle `W = V.rotate (r+1)` and the valid diagonal `b–w`.
   have hW : V.rotate (r + 1) = b :: c :: rest ++ [a] :=
     HexArea.rotate_corner_succ V r a b c rest hrot
@@ -674,7 +671,7 @@ lemma empty_branch_flat_clip_lift (V : List ℂ) (hlen : 5 ≤ V.length)
         PolygonSimple V' → polyCycNondeg V' →
         ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge V' w1 w2) → EmptyCornerData2 V' w1 w2)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ) (p q : ℂ)
-    (hrot : V.rotate r = a :: b :: c :: rest) (hbmem : b ∈ V)
+    (hrot : V.rotate r = a :: b :: c :: rest)
     (hbconv : ∀ x y w : ℂ, x ∈ V → y ∈ V → w ∈ V →
         ¬ HexArea.inTriangleStrict x y w b)
     (hbseg : ∀ u w : ℂ, u ∈ V → w ∈ V → b ≠ u → b ≠ w → b ∉ segment ℝ u w)
@@ -683,8 +680,7 @@ lemma empty_branch_flat_clip_lift (V : List ℂ) (hlen : 5 ≤ V.length)
     (hbase : ∀ x ∈ rest, x ∉ segment ℝ a c)
     (horient : ((0:ℝ) < HexArea.shoelace2 [a, b, c]
         ↔ (0:ℝ) < HexArea.shoelace2 (a :: c :: rest)))
-    (hbf : b = z1 ∨ b = z2)
-    (hflat : HexArea.cross (c - a) (p - a) = 0 ∨ HexArea.cross (c - a) (q - a) = 0) :
+    (hbf : b = z1 ∨ b = z2) :
     EmptyCornerData2 V z1 z2 := by
   have hlenrot := congrArg List.length hrot
   simp only [List.length_rotate, List.length_cons] at hlenrot
@@ -700,13 +696,13 @@ lemma empty_branch_flat_clip_lift (V : List ℂ) (hlen : 5 ≤ V.length)
     exact (List.nodup_cons.mp hRs.1).1 (by simp [← h])
   have hMs : PolygonSimple (a :: c :: rest) :=
     PolygonSimple_clip a b c rest hRs
-      (diag_disjoint_of_empty_corner a b c rest hRs hD hac hcase hbase)
+      (diag_disjoint_of_empty_corner a b c rest hRs hD hcase hbase)
   have IH : ∀ M : List ℂ, M.length < rest.length + 3 → 4 ≤ M.length → PolygonSimple M →
       polyCycNondeg M → ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge M w1 w2) →
       EmptyCornerData2 M w1 w2 := by
     intro M hM
     exact IH2 M (by omega)
-  exact empty_branch_lift_of_clip_data V hlen hsimple hnd z1 z2 hadj r a b c rest hrot
+  exact empty_branch_lift_of_clip_data V hlen hsimple z1 z2 hadj r a b c rest hrot
     hbconv hbseg horient hbf
     (clip_flat_ear a b c p q rest hrest2 hp hq hMs hRnd IH)
 
@@ -746,10 +742,9 @@ lemma empty_branch_base_blocked_lift (N : ℕ) (hN : DichBelow N)
         PolygonSimple V' → polyCycNondeg V' →
         ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge V' w1 w2) → EmptyCornerData2 V' w1 w2)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ)
-    (hrot : V.rotate r = a :: b :: c :: rest) (hbmem : b ∈ V)
+    (hrot : V.rotate r = a :: b :: c :: rest)
     (hbconv : ∀ x y w : ℂ, x ∈ V → y ∈ V → w ∈ V →
         ¬ HexArea.inTriangleStrict x y w b)
-    (hbseg : ∀ u w : ℂ, u ∈ V → w ∈ V → b ≠ u → b ≠ w → b ∉ segment ℝ u w)
     (hbdir : ∃ d : ℂ, ∀ y ∈ V, y ≠ b → 0 < HexArea.cdot d (y - b))
     (hcase : ∀ x ∈ rest, ¬ HexArea.inTriangleStrict a b c x)
     (hblocked : ∃ x ∈ rest, x ∈ segment ℝ a c) :
@@ -803,7 +798,7 @@ lemma empty_branch_base_blocked_lift (N : ℕ) (hN : DichBelow N)
     exact (mem_closedEdges_rotate (a :: b :: c :: rest) 1 e).mp he
   -- Recursion-ready split along the chord `b–w`.
   obtain ⟨k, hk2, hklen, hwk, hLsimple, hRsimple, hLlt, hRlt, _hnondeg⟩ :=
-    interior_split_select V hsimple hnd r a b c rest hrot hndtri w hwrest hdiag hwac hwbc
+    interior_split_select V hsimple hnd r a b c rest hrot w hwrest hdiag hwac hwbc
   have hW : V.rotate (r + 1) = b :: c :: rest ++ [a] :=
     HexArea.rotate_corner_succ V r a b c rest hrot
   have hk1 : 1 ≤ k := by omega
@@ -910,7 +905,7 @@ lemma meisters_reduction_empty2 (N : ℕ) (hN : DichBelow N)
         ∀ w1 w2 : ℂ, (w1 = w2 ∨ IsCycEdge V' w1 w2) → EmptyCornerData2 V' w1 w2)
     (h4 : ¬ V.length = 4)
     (r : ℕ) (a b c : ℂ) (rest : List ℂ)
-    (hrot : V.rotate r = a :: b :: c :: rest) (hbmem : b ∈ V)
+    (hrot : V.rotate r = a :: b :: c :: rest)
     (hbconv : ∀ x y w : ℂ, x ∈ V → y ∈ V → w ∈ V →
         ¬ HexArea.inTriangleStrict x y w b)
     (hbseg : ∀ u w : ℂ, u ∈ V → w ∈ V → b ≠ u → b ≠ w → b ∉ segment ℝ u w)
@@ -957,14 +952,14 @@ lemma meisters_reduction_empty2 (N : ℕ) (hN : DichBelow N)
         · exact Or.inr (by by_contra h2; exact hbz ⟨h1, h2⟩)
       by_cases hflat : HexArea.cross (c - a) (p - a) = 0 ∨ HexArea.cross (c - a) (q - a) = 0
       · exact empty_branch_flat_clip_lift V (by omega) hsimple hnd z1 z2 hadj IH2 r a b c
-          rest p q hrot hbmem hbconv hbseg hp hq hcase hbase horient hbf hflat
+          rest p q hrot hbconv hbseg hp hq hcase hbase horient hbf
       · push_neg at hflat
         exact empty_branch_good_lift V (by omega) hsimple hnd z1 z2 hadj IH2 r a b c rest
-          p q hrot hbmem hbconv hbseg hp hq hflat.1 hflat.2 hcase hbase horient hbf
+          p q hrot hbconv hbseg hp hq hflat.1 hflat.2 hcase hbase horient hbf
   · -- **Base blocked.**
     push_neg at hbase
     exact empty_branch_base_blocked_lift N hN V (by omega) hVN hsimple hnd z1 z2 hadj IH2
-      r a b c rest hrot hbmem hbconv hbseg hbdir hcase hbase
+      r a b c rest hrot hbconv hbdir hcase hbase
 
 /-- **The geometric reduction step of the Meisters two-ears search (two-forbidden
     form), now carrying the strong-induction hypothesis.**  Dispatches the
@@ -986,12 +981,12 @@ lemma meisters_reduction2 (N : ℕ) (hN : DichBelow N)
   by_cases hcase : ∃ x ∈ rest, HexArea.inTriangleStrict a b c x
   · -- **Interior branch (Meisters' diagonal split).**
     obtain ⟨w, hwrest, hwin, hwmax⟩ := exists_farthest_interior_oriented a b c rest hcase
-    exact meisters_reduction_interior2 N hN V hlen hVN hsimple hnd z1 z2 hadj IH2 h4 r a b c
-      rest hrot hbmem hbconv hbseg hbdir hcase w hwrest hwin hwmax
+    exact meisters_reduction_interior2 N hN V hlen hVN hsimple hnd z1 z2 hadj IH2 r a b c
+      rest hrot hbconv hbdir w hwrest hwin hwmax
   · -- **Empty/diagonal branch.**
     push_neg at hcase
     exact meisters_reduction_empty2 N hN V hlen hVN hsimple hnd z1 z2 hadj IH2 h4 r a b c
-      rest hrot hbmem hbconv hbseg hbdir hcase
+      rest hrot hbconv hbseg hbdir hcase
 
 /-! ⚠ **FALSE AS STATED — see `RequestProject.SAWUmlaufFlatClipCounterexample`.**
 The declaration below demands that clipping the ear leave a *cyclically

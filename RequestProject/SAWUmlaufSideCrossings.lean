@@ -152,8 +152,6 @@ This theorem directly combines the parameter-selection layer with
 lemma exists_local_replacement_of_same_positive_side
     {x y : ℂ} (γ : Path x y) (a b : ℂ) (oldTail : Set ℂ)
     (t l r : unitInterval) {ε : ℝ}
-    (hab : a ≠ b) (hε : 0 < ε)
-    (hlt : l ≤ t) (htr : t ≤ r)
     (htEdge : γ t ∈ segment ℝ a b)
     (hlBall : γ l ∈ Metric.ball (γ t) ε)
     (hrBall : γ r ∈ Metric.ball (γ t) ε)
@@ -188,10 +186,10 @@ lemma exists_local_replacement_of_same_positive_side
     obtain ⟨s₂, _, hsγ⟩ := htEdge'
     refine ⟨s₁ - s₂, ?_⟩
     rw [← hsγ]
-    simp [Complex.smul_re, Complex.smul_im]
+    simp
     ring_nf
   -- Apply exists_connected_local_detour
-  exact exists_connected_local_detour (γ l) (γ r) (γ t) (b - a) (segment ℝ a b) oldTail hε (sub_ne_zero.mpr hab.symm) hlBall hrBall hlSide' hrSide' hnew hclear
+  exact exists_connected_local_detour (γ l) (γ r) (γ t) (b - a) (segment ℝ a b) oldTail hlBall hrBall hlSide' hrSide' hnew hclear
 
 /-- Negative-side companion, obtained by reversing the edge direction.  It is
 stated separately so the finite selector need not carry sign-normalization
@@ -199,8 +197,6 @@ bookkeeping. -/
 lemma exists_local_replacement_of_same_negative_side
     {x y : ℂ} (γ : Path x y) (a b : ℂ) (oldTail : Set ℂ)
     (t l r : unitInterval) {ε : ℝ}
-    (hab : a ≠ b) (hε : 0 < ε)
-    (hlt : l ≤ t) (htr : t ≤ r)
     (htEdge : γ t ∈ segment ℝ a b)
     (hlBall : γ l ∈ Metric.ball (γ t) ε)
     (hrBall : γ r ∈ Metric.ball (γ t) ε)
@@ -261,8 +257,8 @@ lemma exists_local_replacement_of_same_negative_side
     obtain ⟨s₂, _, hsγ⟩ := htEdge'
     refine ⟨s₂ - s₁, ?_⟩
     rw [← hsγ]
-    simp [Complex.smul_re, Complex.smul_im]
+    simp
     ring_nf
-  exact exists_connected_local_detour (γ l) (γ r) (γ t) (-(b - a)) (segment ℝ a b) oldTail hε (neg_ne_zero.mpr (sub_ne_zero.mpr hab.symm)) hlBall hrBall hlSide' hrSide' hnew hclear
+  exact exists_connected_local_detour (γ l) (γ r) (γ t) (-(b - a)) (segment ℝ a b) oldTail hlBall hrBall hlSide' hrSide' hnew hclear
 
 end HexArea

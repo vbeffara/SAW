@@ -25,15 +25,15 @@ lemma neg_midEdgeDir_ratio_k (v : HexVertex) (ji : Fin 3) :
   · rw [ div_eq_iff ] <;> norm_num [ midEdgeDir_zero_ne_zero, j_ne_zero, conj_j_ne_zero, midEdgeDir_j_relation ];
     exact midEdgeDir_j_relation v |>.1;
   · unfold fin3_other;
-    simp +decide [ midEdgeDir_j_relation, div_eq_iff, midEdgeDir_zero_ne_zero ];
-    rw [ div_eq_iff ] <;> ring!;
+    simp +decide [ midEdgeDir_j_relation ];
+    rw [ div_eq_iff ] <;> ring_nf!;
     · rw [ show j ^ 2 = conj j from j_sq_eq_conj' ] ; ring!;
     · exact mul_ne_zero j_ne_zero ( midEdgeDir_zero_ne_zero v );
   · unfold fin3_other;
     rw [ div_eq_iff ] <;> simp +decide [ midEdgeDir_j_relation ];
     · rw [ ← mul_assoc, mul_comm j, mul_assoc ];
       rw [ ← mul_assoc, show ( starRingEnd ℂ j ) * j = 1 by
-                          unfold j; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im ] ; ring; norm_num; ] ; ring;
+                          unfold j; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im ] ; ring_nf; norm_num; ] ; ring;
     · exact ⟨ j_ne_zero, midEdgeDir_zero_ne_zero v ⟩
 
 /-
@@ -41,18 +41,18 @@ For (k, l) = fin3_other j, -midEdgeDir v l / midEdgeDir v j = -conj(j).
 -/
 lemma neg_midEdgeDir_ratio_l (v : HexVertex) (ji : Fin 3) :
     -midEdgeDir v (fin3_other ji).2 / midEdgeDir v ji = -conj j := by
-  fin_cases ji <;> simp +decide [ *, Fin.forall_fin_one ];
+  fin_cases ji <;> simp +decide [ * ];
   · rw [ div_eq_iff ] <;> norm_num [ midEdgeDir_zero_ne_zero, j_sq_eq_conj' ];
     exact midEdgeDir_j_relation v |>.2;
   · unfold fin3_other; simp +decide [ *, midEdgeDir_j_relation ] ;
-    rw [ div_eq_iff ] <;> ring <;> norm_num [ j_cube_eq_one', j_ne_zero, conj_j_ne_zero ];
+    rw [ div_eq_iff ] <;> ring_nf <;> norm_num [ j_cube_eq_one', j_ne_zero, conj_j_ne_zero ];
     · rw [ mul_assoc, show ( starRingEnd ℂ ) j * j = 1 by
                         unfold j; norm_num [ Complex.ext_iff, Complex.exp_re, Complex.exp_im ] ; ring_nf ; norm_num;, mul_one ];
     · exact midEdgeDir_zero_ne_zero v;
   · unfold fin3_other;
     rw [ div_eq_iff ] <;> norm_num [ midEdgeDir_zero_ne_zero, j_ne_zero, conj_j_ne_zero, midEdgeDir_j_relation ];
-    unfold j; norm_num [ Complex.ext_iff ] ; ring;
-    norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring ; norm_num;
+    unfold j; norm_num [ Complex.ext_iff ] ; ring_nf;
+    norm_num [ Complex.exp_re, Complex.exp_im, show Real.pi * ( 2 / 3 ) = Real.pi - Real.pi / 3 by ring ] ; ring_nf ; norm_num;
     constructor <;> ring
 
 /-- The turning angle for the first extension is -π/3. -/

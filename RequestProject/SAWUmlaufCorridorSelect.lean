@@ -244,7 +244,7 @@ lemma exists_gt_mem_preimage {x y : ℂ} (γ : Path x y) (U : Set ℂ) (hU : IsO
 initial piece of the new edge.  This uses convexity of the tail intersection. -/
 lemma edgeCore_avoids_tail (a b : ℂ) (L : List ℂ)
     (hsimple : PlaneArcSimple (a :: b :: L)) (hab : a ≠ b) {s₀ : ℝ}
-    (hs₀0 : 0 ≤ s₀) (hs₀1 : s₀ ≤ 1)
+ (hs₀1 : s₀ ≤ 1)
     (hdeep : edgePt a (b - a) s₀ 0 ∉ chainCarrier (b :: L)) :
     ∀ w ∈ edgeCore a (b - a) s₀, w ∉ chainCarrier (b :: L) := by
   have hu : b - a ≠ 0 := sub_ne_zero.mpr (Ne.symm hab)
@@ -293,7 +293,7 @@ lemma exists_corridorAttachment_covering
     exists_max_crossing_param γ a b hab hhit
   have hdeep : edgePt a (b - a) s₀ 0 ∉ chainCarrier (b :: L) := by
     rw [← hγtm]; exact hγtail tm
-  have hfree := edgeCore_avoids_tail a b L hsimple hab hs₀0 hs₀1 hdeep
+  have hfree := edgeCore_avoids_tail a b L hsimple hab hs₀1 hdeep
   obtain ⟨η, hη, hclear⟩ :=
     exists_corridor_clearance a (b - a) hu hs₀0 (chainCarrier (b :: L))
       (isClosed_chainCarrier _) hfree

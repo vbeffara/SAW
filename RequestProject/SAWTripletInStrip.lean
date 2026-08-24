@@ -76,7 +76,7 @@ lemma extension_adds_one_v_edge {s v : HexVertex} (j : Fin 3)
     (h_no_v : vEdgeCount v trail = 0) :
     vEdgeCount v (trail.append (.cons (hexNeighbors3_adj v j).symm .nil)) = 1 := by
   rw [vEdgeCount_append_edge]
-  simp [h_no_v, neighbor_edge_is_v_edge]
+  simp [h_no_v]
 
 /-! ## 0-v-edge implies edge {n_j, v} is fresh
 

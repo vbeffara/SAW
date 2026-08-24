@@ -63,7 +63,7 @@ lemma prefix_penultimate_is_neighbor {T L : ℕ} {v : HexVertex} {k : Fin 3}
       · contradiction;
       · cases ‹hexGraph.Walk p ih› <;> simp_all +decide [ List.dropLast ];
     exact hj ▸ h_last_edge h_support_length;
-  refine' ⟨ j, hj, _, _ ⟩ <;> intro hj' <;> simp_all +decide [ FreshIncomingPair ];
+  refine' ⟨ j, hj, _, _ ⟩ <;> intro hj' <;> simp_all +decide;
   · have := γ.1.fresh;
     contrapose! this;
     rw [ pairDecomp ];
@@ -82,7 +82,7 @@ lemma pair_indices_are_fin3_other {T L : ℕ} {v : HexVertex} {k : Fin 3}
     ∃ j : Fin 3,
       k = (fin3_other j).1 ∧ pairExitIdx hv_ne γ = (fin3_other j).2 ∨
       k = (fin3_other j).2 ∧ pairExitIdx hv_ne γ = (fin3_other j).1 := by
-  fin_cases k <;> simp +decide [ Fin.forall_fin_succ ];
+  fin_cases k <;> simp +decide;
   · rcases h : pairExitIdx hv_ne γ with ( _ | _ | _ | _ ) <;> simp_all +decide;
     · exact absurd h ( by have := pairExitIdx_ne hv_ne γ; aesop );
     · grind +extAll;
@@ -117,8 +117,8 @@ lemma original_fullSupport_eq {T L : ℕ} {v : HexVertex} {k : Fin 3}
     [hexNeighbors3 v (pairExitIdx hv_ne γ)] ++
     (pairInner hv_ne γ).support.tail ++ [v] := by
   convert pairDecomp hv_ne γ using 1;
-  constructor <;> intro h <;> simp_all +decide [ HexTrailList ];
-  · exact?;
+  constructor <;> intro h <;> simp_all +decide;
+  · exact pairDecomp hv_ne γ;
   · convert congr_arg ( fun x : SimpleGraph.Walk hexGraph _ _ => x.support ++ [ v ] ) h using 1;
     cases h : ( pairInner hv_ne γ ).support <;> simp_all +decide [ SimpleGraph.Walk.support_append ];
     grind +suggestions
@@ -127,9 +127,9 @@ lemma original_fullSupport_eq {T L : ℕ} {v : HexVertex} {k : Fin 3}
 The paired full support structure.
 -/
 lemma paired_fullSupport_eq {T L : ℕ} {v : HexVertex} {k : Fin 3}
-    (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+    (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
-    (pairInvol hv hv_ne γ).1.fullSupport =
+    (pairInvol hv_ne γ).1.fullSupport =
     (pairPrefix hv_ne γ).support ++
     [hexNeighbors3 v k] ++
     (pairInner hv_ne γ).reverse.support.tail ++ [v] := by

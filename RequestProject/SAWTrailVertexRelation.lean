@@ -98,16 +98,14 @@ lemma outgoing_sum_split (T L : ℕ) (v : HexVertex) (k : Fin 3)
   congr! 1;
   · -- Since the complement of 1 is 3, the two sets are equal.
     have h_compl : {γ : StripTrail T L v (hexNeighbors3 v k) | vEdgeCount v γ.walk = 1}ᶜ = {γ : StripTrail T L v (hexNeighbors3 v k) | vEdgeCount v γ.walk = 3} := by
-      ext γ; simp [hv_ne_start];
-      have := outgoing_trail_vEdge_classify v k γ hv_ne_start (by
-      contrapose! hv_ne_start; induction γ; simp_all +decide [ StripTrail ] ;
-      cases ‹hexGraph.Walk paperStart v› <;> aesop);
+      ext γ; simp;
+      have := outgoing_trail_vEdge_classify v k γ hv_ne_start;
       grind;
     congr! 2;
     · convert congr_arg _ h_compl using 1;
     · congr! 1;
       congr! 1;
-  · exact?
+  · exact Summable.of_finite
 
 /-! ## The extension map: IncomingRoot → OutgoingExt -/
 
@@ -169,8 +167,7 @@ The extension map is injective on IncomingRoot.
 lemma extensionMap_injective {T L : ℕ} {v : HexVertex} {ji : Fin 3} (k : Fin 3)
     (hv : PaperFinStrip T L v) :
     Function.Injective (extensionMap k hv : IncomingRoot T L v ji → OutgoingExt T L v k) := by
-  intro x y;
-  intro hxy
+  intro x y hxy
   have h_walk : x.1.walk = y.1.walk := by
     injection hxy;
     injection ‹_›;
@@ -224,7 +221,7 @@ lemma sigma_extensionMap_injective {T L : ℕ} {v : HexVertex} (k : Fin 3)
       have h_last : γ.1.walk.support.getLast? = some (γ.1.walk.support.getLast!) := by
         cases h : γ.val.walk.support <;> aesop;
       rw [ h_last, List.getLast!_eq_getElem! ];
-      simp +decide [ StripTrail.walk ];
+      simp +decide;
     grind;
   have h_last_eq : hexNeighbors3 v p₁.1 = hexNeighbors3 v p₂.1 := by
     grind +qlia;
@@ -262,7 +259,18 @@ lemma outgoing_ext_by_root_index {T L : ℕ} {v : HexVertex} (k : Fin 3)
   rw [Summable.tsum_sigma' (fun ji => Summable.of_finite) Summable.of_finite]
   simp only [tsum_fintype]
 
-/-- The triplet part of the vertex sum vanishes. -/
+/- **Dead branch, commented out.**  The three statements below are the
+triplet/pair splitting of the vertex relation for `trailVertexSum`, i.e. for
+`StripTrail`s without the edge-freshness condition.  For those the two parts are
+not separately zero (the outgoing sum at `k` also collects self-extensions of
+roots at `k`), so no proof is attempted.  The corresponding proved statements,
+for `FreshTrail`s, are `freshVertexSum_triplet_part_zero`
+(`SAWVertexRelationProof.lean`) and `freshVertexSum_pair_part_zero_proved`
+(`SAWPairInvolutionProof.lean`), which combine into `fresh_vertex_relation`,
+the version used by the main theorem.  Everything else in this file, including
+the decomposition `vertex_sum_decompose` just above, is proved and live.
+
+/- The triplet part of the vertex sum vanishes. -/
 theorem triplet_part_zero (T L : ℕ) (v : HexVertex)
     (hv : PaperFinStrip T L v)
     (hv_ne_start : v ≠ paperStart) :
@@ -273,7 +281,7 @@ theorem triplet_part_zero (T L : ℕ) (v : HexVertex)
      The correct decomposition uses FreshTrails (see SAWVertexRelationProof.lean). -/
   sorry
 
-/-- The pair part of the vertex sum vanishes. -/
+/- The pair part of the vertex sum vanishes. -/
 theorem pair_part_zero (T L : ℕ) (v : HexVertex)
     (hv : PaperFinStrip T L v)
     (hv_ne_start : v ≠ paperStart) :
@@ -292,19 +300,19 @@ theorem vertex_sum_decompose (T L : ℕ) (v : HexVertex)
     (∑ ji : Fin 3, midEdgeDir v ji * ∑' (γ : IncomingPair T L v ji), γ.1.weight +
      ∑ k : Fin 3, midEdgeDir v k * ∑' (γ : OutgoingPairMem T L v k), γ.1.weight) := by
   unfold trailVertexSum trailObs; simp +decide [ Finset.sum_add_distrib, mul_add ] ;
-  simp +decide only [outgoing_sum_split T L v _ hv_ne_start, mul_add, Finset.sum_add_distrib] ; ring;
+  simp +decide only [outgoing_sum_split T L v _ hv_ne_start, mul_add, Finset.sum_add_distrib] ; ring_nf;
   simp +decide only [incoming_sum_split T L v _ hv_ne_start, mul_add, Finset.sum_add_distrib];
   ring
 
-/-- **Lemma 1**: The trail vertex relation. -/
+/- **Lemma 1**: The trail vertex relation. -/
 theorem trail_vertex_relation' (T L : ℕ) (v : HexVertex)
     (hv_strip : PaperFinStrip T L v)
-    (hv_ne_start : v ≠ paperStart)
-    (h_nbrs_strip : ∀ i : Fin 3, PaperFinStrip T L (hexNeighbors3 v i)) :
+    (hv_ne_start : v ≠ paperStart) :
     trailVertexSum T L v = 0 := by
   rw [vertex_sum_decompose T L v hv_ne_start]
   have h1 := triplet_part_zero T L v hv_strip hv_ne_start
   have h2 := pair_part_zero T L v hv_strip hv_ne_start
   linear_combination h1 + h2
+-/
 
 end

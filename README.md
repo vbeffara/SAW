@@ -15,95 +15,67 @@ Lean 4 formalization of the theorem from:
 > "The connective constant of the honeycomb lattice equals √(2+√2)",
 > *Annals of Mathematics*, 175(3), 1653–1665, 2012.
 
-## Project Structure
+The source being formalized is `SAW.tex`.
 
-### Core Files
+## Status: the main theorem is proved
 
-| File | Contents | Status |
-|------|----------|--------|
-| `SAW.lean` | Core definitions (hex lattice, SAW, constants, algebraic identities, Fekete's lemma) | ✅ Complete |
-| `SAWSubmult.lean` | Graph automorphisms, walk splitting, submultiplicativity c_{n+m} ≤ c_n·c_m | ✅ Complete |
-| `SAWMain.lean` | Connective constant is a limit, positivity, conjectures | ✅ Complete |
-| `SAWStrip.lean` | Strip domains, hex embedding, winding, vertex relation | ✅ Complete |
+`RequestProject/SAWFinal.lean` contains
 
-### Observable and Vertex Relation (Section 2)
+| Theorem | Statement |
+|---------|-----------|
+| `connective_constant_eq` | `connective_constant = √(2 + √2)` |
+| `saw_count_root_tendsto` | `c_n^(1/n) → √(2 + √2)` |
+| `connective_constant_eq_inv_xc` | `connective_constant = xc⁻¹` |
+| `connective_constant_le_two'` | `connective_constant ≤ 2` |
+| `partition_function_diverges_above_xc'` | `Z(x) = ∞` for `x > xc` |
+| `partition_function_converges_below_xc'` | `Z(x) < ∞` for `0 < x < xc` |
 
-| File | Contents | Status |
-|------|----------|--------|
-| `SAWObservable.lean` | Parafermionic observable, walk pairs/triplets, cancellation | ✅ Complete |
-| `SAWVertex.lean` | Vertex relation (Lemma 1) details | ✅ Complete |
-| `SAWPairTriplet.lean` | Geometric interpretation of pair/triplet cancellation | ✅ Complete |
-| `SAWSymmetry.lean` | Conjugation symmetry F(z̄) = F̄(z) | ✅ Complete |
+Here `saw_count n` is `Fintype.card (SAW hexOrigin n)`, the number of
+self-avoiding walks of length `n` on the honeycomb lattice `hexGraph` starting
+at the origin, and `connective_constant` is `sInf {c_n^(1/n) : n ≥ 1}`, which
+`connective_constant_is_limit'` (Fekete's lemma applied to the proved
+submultiplicativity `c_{n+m} ≤ c_n·c_m`) identifies with `lim c_n^(1/n)`.
 
-### Strip Identity and Proof Structure (Section 3)
+None of these depends on a `sorry`: `#print axioms` reports only
+`[propext, Classical.choice, Quot.sound]` for each of them.
 
-| File | Contents | Status |
-|------|----------|--------|
-| `SAWStripIdentity.lean` | Strip identity (Lemma 2) from boundary evaluation | ✅ Complete |
-| `SAWWinding.lean` | Winding angle computations | ✅ Complete |
-| `SAWCutting.lean` | Cutting argument for bridge decomposition | ✅ Complete |
-| `SAWDecomp.lean` | Bridge decomposition, convergence/divergence analysis | ✅ Complete |
-| `SAWProof.lean` | Lower/upper bound proof structure | ✅ Complete |
-| `SAWLowerBound.lean` | Complete lower bound assembly | ✅ Complete |
+## Structure of the proof
 
-### Bridge Infrastructure
+* **Section 1 — the lattice and the connective constant.**  `SAW.lean`
+  (definitions, the constant `xc = 1/√(2+√2)`, algebraic identities, Fekete),
+  `SAWSubmult.lean` (submultiplicativity), `SAWMain.lean` (the constant as a
+  limit).
+* **Section 2 — the parafermionic observable and the vertex relation
+  (Lemma 1).**  `SAWObservable*.lean`, `SAWParafermionic.lean`,
+  `SAWPathVertexRelation.lean`, `SAWPairCancellation.lean` and the pair-loop
+  orientation chain `SAWPairLoop*.lean`.
+* **Section 3 — the strip identity (Lemma 2).**  The discrete Stokes summation
+  `SAWStokesSum.lean`, the boundary split `SAWStripBoundarySum.lean`, the
+  starting-vertex defect `SAWStartVertex*.lean`, and the boundary winding bound
+  `SAWBoundaryWindingBound.lean` (whose four exit families are settled in
+  `SAWArcPolygon.lean` and `SAWArcClosure.lean` / `SAWExitWinding.lean` /
+  `SAWExitFamilies.lean`).
+* **The discrete Umlaufsatz.**  A self-contained planar development
+  (`SAWUmlauf*.lean`, `SAWCornerOrient.lean`, `SAWSignedArea.lean`): a simple
+  closed polygon has total turning `2π·sign(signed area)`.
+* **Section 4 — from the strip identity to the theorem.**  The
+  Hammersley–Welsh decomposition (`SAWHW*.lean`), the bridge bounds
+  (`SAWBridge*.lean`, `SAWDiag*.lean`, `SAWStripIdentityFromVR.lean`), the
+  divergence at `xc` (`SAWChainB.lean`, `SAWEscapeCount.lean`,
+  `SAWStripEscapeLimit.lean`) and the assembly (`SAWPaperChain.lean`,
+  `SAWFinal.lean`).
 
-| File | Contents | Status |
-|------|----------|--------|
-| `SAWBridge.lean` | Bridge definition, partition function, main theorem chain | 🔶 1 sorry (HW bound) |
-| `SAWBridgeFix.lean` | Corrected bridge partition (origin bridges) | 🔶 4 sorry's |
-| `SAWHalfPlane.lean` | Half-plane walks, bridge sequence bounds | ✅ Complete |
-| `SAWHammersleyWelsh.lean` | Hammersley-Welsh decomposition structure | ✅ Complete |
+`SAWFinal.lean` imports every file that takes part in the proof; its module
+docstring is the authoritative map, and `PROOF_STATUS.md` records the history
+of the development round by round.
 
-### Concrete Infrastructure
+## Remaining `sorry`s
 
-| File | Contents | Status |
-|------|----------|--------|
-| `SAWFiniteStrip.lean` | Finite strip domain S_{T,L}, partition functions A,B,E | 🔶 2 sorry's |
-| `SAWFiniteness.lean` | Finiteness of SAWs in finite strips | ✅ Complete |
-| `SAWStripWalks.lean` | Walks restricted to strip domains | ✅ Complete |
-| `SAWCompute.lean` | Concrete computations, bridge existence | ✅ Complete |
-| `SAWElementary.lean` | Elementary bounds on constants | ✅ Complete |
-| `SAWLowerCount.lean` | Lower bound c_n ≥ √2^n | 🔶 2 sorry's |
-| `SAWEquivalence.lean` | Equivalence between theorem formulations | ✅ Complete |
-
-### Assembly
-
-| File | Contents | Status |
-|------|----------|--------|
-| `SAWFinal.lean` | Final assembly: μ = √(2+√2) | 🔶 (depends on sorry'd lemmas) |
-| `SAWConjectures.lean` | SLE convergence, critical exponents, Nienhuis/Flory conjectures | ✅ Complete |
-
-## Remaining Gaps
-
-The formalization is complete at the **abstract level**: all key identities,
-the vertex relation (Lemma 1), the strip identity (Lemma 2), the bridge bounds
-(B_T ≤ 1 and B_T ≥ c/T), and the case analysis (Cases 1 and 2) are fully proved.
-
-The remaining sorry's are in connecting the abstract proof to concrete SAW counts:
-
-1. **Hammersley-Welsh injection** (`hammersley_welsh_bound` in `SAWBridge.lean`):
-   The combinatorial decomposition of every SAW into bridges.
-   This is the deepest combinatorial result in the proof.
-
-2. **Concrete strip identity** (`strip_identity_concrete` in `SAWFiniteStrip.lean`):
-   Showing the abstract strip identity holds for the concrete partition functions.
-
-3. **Elementary lower bound** (`connective_constant_ge_sqrt_two` in `SAWLowerCount.lean`):
-   The bound μ ≥ √2 from the paper's introduction.
-
-## Blueprint
-
-The mathematical blueprint is in `blueprint/src/content.tex`, using standard
-[leanblueprint](https://github.com/PatrickMassot/leanblueprint) infrastructure.
-Each theorem and definition is annotated with `\lean{LeanName}` to link to
-the corresponding Lean declaration, and `\leanok` to mark fully proved items.
-
-To build the blueprint:
-```bash
-pip install leanblueprint
-cd blueprint/src && leanblueprint web
-```
+Eleven `sorry`s remain in the repository, all on branches that were superseded
+by the route the proof actually takes; none of them is reachable from the
+theorems above.  They are listed at the top of `PROOF_STATUS.md` and marked in
+the "Dead branches" section of the `SAWFinal.lean` docstring.  They are kept
+rather than deleted because they document alternative routes.
 
 ## Building
 

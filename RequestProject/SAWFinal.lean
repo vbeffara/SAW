@@ -24,6 +24,8 @@ SAW.lean               — Core definitions, constants, algebraic identities
 ## Results proved here
 
 1. `connective_constant_eq`: μ = √(2+√2) — the main theorem
+1'. `saw_count_root_tendsto`: c_n^{1/n} → √(2+√2) — the main theorem in limit
+   form
 2. `connective_constant_eq_inv_xc`: μ = xc⁻¹
 3. `connective_constant_le_two'`: μ ≤ 2
 4. `partition_function_diverges_above_xc'`: Z(x) = ∞ for x > xc
@@ -31,34 +33,49 @@ SAW.lean               — Core definitions, constants, algebraic identities
 
 ## Remaining sorry's
 
-The main theorem depends on two independent sorry chains.
+**None on the critical path: the main theorem is complete.**  Every result
+listed above depends only on the standard axioms `propext`,
+`Classical.choice`, `Quot.sound` (checked with `#print axioms`).
 
-**Chain A** (Z(x) < ∞ for x < xc) — all of it is now discrete
-turning-number/orientation theory:
-1. **`hex_closed_trail_turning_number`** (SAWTurningNumber.lean) — ROOT CAUSE.
-   The discrete Gauss-Bonnet/Umlaufsatz: a simple closed hex trail has total
-   turning ±2π.
-2. **`pairLoop_ptWind_arrive_of_start`** and
-   **`pair_corner_turn_sign_of_outside`** (SAWPairLoopOrientation.lean) — the
-   orientation of the loop of a pair.  (`paperStart_not_mem_pairLoop`, the
-   third statement of that chain, is now proved.)  These give
-   `pair_winding_relation` and hence the vertex relation
-   `fresh_vertex_relation`.
-3. **`freshTrail_boundary_winding_bound`** (SAWBoundaryWindingBound.lean) — a
-   configuration whose final mid-edge leaves the strip turns by at most half a
-   revolution.  This single statement now carries the whole boundary
-   evaluation: `bdry_A_eval`, `bdry_B_eval` and `bdry_E_re_nonneg` are proved
-   from it in SAWStripBoundarySum.lean.
-4. **`paperStart_inner_winding_one`** / **`paperStart_inner_winding_two`**
-   (SAWStartVertex.lean) — the turning numbers `∓4π/3` of the two members of a
-   cancelling pair at the starting vertex.  Everything else in the
-   starting-vertex computation (`paperStart_vertex_defect`, hence
-   `bdry_start_eval` and `strip_identity_nonneg_rest`, i.e. Lemma 2) is proved.
+**Chain A** (Z(x) < ∞ for x < xc) is **closed**.  Its last geometric input,
+`freshTrail_boundary_winding_bound` (SAWBoundaryWindingBound.lean) — a
+configuration whose final mid-edge leaves the strip turns by at most half a
+revolution — is now proved.  The four exit families of the strip are handled
+as follows:
 
-**Chain B** (Z(xc) = ∞): One independent sorry:
-5. **`infinite_strip_identity`** (SAWRecurrenceProof.lean) — The identity
-   1 = c_α·A_inf + xc·B for the infinite strip. This is the L→∞ limit of
-   Lemma 2.
+* `α` (left boundary): `freshTrail_left_exit_winding` (SAWArcPolygon.lean),
+  where the closing chord back to `0` stays in the line `re = 0`, so the
+  embedded arc is already a simple closed polygon and the planar Umlaufsatz
+  gives the winding exactly (`±π`);
+* `β`, `ε₁`, `ε₂` (right boundary and the two slanted sides): the arc is
+  closed by the escape polyline of SAWArcClosure.lean, whose total turning is
+  computed in `ArcClosure.closure_winding`; SAWExitWinding.lean turns this
+  into the two bounds `freshTrail_exit_bound_up` / `freshTrail_exit_bound_down`
+  and SAWExitFamilies.lean supplies the separating linear functional of each
+  family (`re + ε·im` for `β`, the slant `±(im - re/√3)` for `ε₁`, `ε₂`) and
+  the direction of the exiting mid-edge.
+
+That statement carries the whole boundary evaluation: `bdry_A_eval`,
+`bdry_B_eval` and `bdry_E_re_nonneg` are proved from it in
+SAWStripBoundarySum.lean.  The discrete Umlaufsatz
+(`hex_closed_trail_turning_signed`, SAWCornerOrient.lean), the pair-loop
+orientation chain (SAWPairLoopOrientation.lean, SAWPairLoopPrefix.lean) and
+the starting-vertex turning numbers (SAWStartVertex.lean) are proved, so the
+vertex relation `fresh_vertex_relation` (Lemma 1) and
+`strip_identity_nonneg_rest` (Lemma 2) are sorry-free.
+
+**Chain B** (Z(xc) = ∞) is **closed**: `Z_xc_diverges_unconditional`
+(`SAWChainB.lean`) proves it with no sorry of its own, by the case split the
+paper actually makes.  The sorried lemma `infinite_strip_identity`
+(SAWRecurrenceProof.lean) — the identity 1 = c_α·A_inf + xc·B for the infinite
+strip — is *not* what the paper proves and is no longer used: the escape defect
+`stripEscapeInf T` of the infinite strip is non-negative
+(`SAWStripEscapeLimit.lean`), and either it is positive for some `T`, in which
+case the escape contributions alone make Z(xc) diverge
+(`Z_diverges_of_escapeInf_pos`, resting on the counting of escape mid-edges in
+`SAWEscapeCount.lean`), or it vanishes for every `T`, in which case the identity
+holds and the bridge recurrence argument applies.  `connective_constant_eq`
+below is proved through this route.
 
 **Note:** `B_paper_le_one_strip` (SAWStripIdentityCorrect.lean) is NO LONGER
 on the critical path. SAWDiagProof now uses `B_paper_le_one_from_vr` from
@@ -114,19 +131,31 @@ part of the build:
 
 ## Dead branches (explicitly marked)
 
-The following sorry's are NOT on the critical path for the main theorem:
-- `trail_vertex_relation` (SAWCancellationIdentity.lean) — uses StripTrail
-  (non-fresh trails), superseded by `fresh_vertex_relation`
-- `triplet_part_zero` / `pair_part_zero` (SAWTrailVertexRelation.lean) —
-  uses non-fresh trail decomposition, superseded by fresh versions
-- `strip_observable_summable` (SAWStripObservable.lean) — summability of
-  strip observable, not needed for the main theorem
-- `hex_simple_closed_trail_winding` (SAWWindingDiff.lean) — general turning
-  number theorem, would be sufficient for `pair_winding_relation` but the
-  specific pair winding is all that's needed
-- `B_paper_le_one_strip` (SAWStripIdentityCorrect.lean) — SUPERSEDED by
-  `B_paper_le_one_from_vr` in SAWStripIdentityFromVR.lean. The main theorem
-  now goes through the vertex relation chain.
+None of the remaining sorry's is on the critical path for the main theorem.
+Several of the dead branches have since been removed or closed:
+
+- `trail_vertex_relation` (SAWCancellationIdentity.lean),
+  `triplet_part_zero` / `pair_part_zero` / `trail_vertex_relation'`
+  (SAWTrailVertexRelation.lean) and `vertex_relation_strip`
+  (SAWStripObservable.lean) were vertex relations for the *non-fresh* trail
+  observables.  They are not expected to hold in that form (the triplet/pair
+  partition at a vertex is not exhaustive without edge freshness), so rather
+  than being left as sorry's they are now commented out in place, with a
+  pointer to the proved `fresh_vertex_relation`.  The surrounding
+  infrastructure in those files is live and stays.
+- `B_paper_le_one_strip`, `strip_identity_genuine`, `strip_identity_paper`,
+  `B_paper_le_one_direct`, `B_paper_le_one` moved from
+  SAWStripIdentityCorrect.lean to SAWStripIdentityAliases.lean, where they are
+  proved from `B_paper_le_one_from_vr`.
+
+What is still open, and off the critical path:
+- `infinite_strip_identity` (SAWRecurrenceProof.lean) — the L → ∞ form of
+  Lemma 2; the finite-strip form is what the main theorem uses.
+- the remaining topological statements of the signed-area / Jordan branch
+  (SAWUmlaufPolygon.lean, SAWUmlaufPolyEscape.lean, SAWUmlaufJordanCore.lean)
+  and the five open milestones of the general Jordan curve theorem
+  (JordanCurveTheorem.lean), which the discrete Umlaufsatz used by the main
+  theorem does not need.
 -/
 
 -- Main proof chain
@@ -137,6 +166,9 @@ import RequestProject.SAWStripIdentityFromVR
 
 -- Winding infrastructure (preparation for pair_winding_relation)
 import RequestProject.SAWWindingDiff
+-- The general discrete turning-number theorem for simple closed hex trails,
+-- proved from the Umlaufsatz (the statement is upstream of its proof).
+import RequestProject.SAWWindingDiffProved
 import RequestProject.SAWWindingLemma
 import RequestProject.SAWWindingReverse
 import RequestProject.SAWPairWindingRelation
@@ -197,9 +229,30 @@ import RequestProject.SAWUmlaufFlatClipCounterexample
 -- `polygon_umlaufsatz_final`.
 import RequestProject.SAWUmlaufJordanStep
 
+-- The escape term of the infinite strip: the case split the paper actually
+-- makes in place of the unconditional `infinite_strip_identity`, together with
+-- the counting of the escape contributions.  These CLOSE Chain B: the theorem
+-- `Z_xc_diverges_unconditional` of `SAWChainB` no longer uses
+-- `infinite_strip_identity`.
+import RequestProject.SAWEscapeCount
+import RequestProject.SAWStripEscapeLimit
+import RequestProject.SAWChainB
+
 -- Non-vacuity check for the planar Umlaufsatz: all three hypotheses of
 -- `polygon_umlaufsatz_final` are exhibited for the concrete triangle `0, 1, i`.
 import RequestProject.SAWUmlaufTriangleExample
+
+-- Small-value sanity checks for the counting sequence: c_0 = 1, c_2 = 6, c_3 = 12.
+import RequestProject.SAWCountSmall
+import RequestProject.SAWCountThree
+
+-- Structural check on the lattice: `hexGraph` has girth 6 (its shortest
+-- cycles are the hexagonal faces), so it is not a tree.
+import RequestProject.SAWHexGirth
+
+-- `B_paper ≤ 1` and the strip identity in the shapes stated early in the
+-- chain, all discharged from `B_paper_le_one_from_vr`.
+import RequestProject.SAWStripIdentityAliases
 
 open Real Complex ComplexConjugate Filter Topology
 
@@ -209,7 +262,15 @@ noncomputable section
     The connective constant of the hexagonal lattice equals √(2+√2). -/
 theorem connective_constant_eq :
     connective_constant = Real.sqrt (2 + Real.sqrt 2) :=
-  connective_constant_eq_corrected
+  connective_constant_eq_unconditional
+
+/-- **Main Theorem, limit form**: `c_n^{1/n} → √(2+√2)`, where `c_n` is the
+    number of self-avoiding walks of length `n` on the honeycomb lattice. -/
+theorem saw_count_root_tendsto :
+    Filter.Tendsto (fun n => (saw_count n : ℝ) ^ (1 / (n : ℝ))) Filter.atTop
+      (nhds (Real.sqrt (2 + Real.sqrt 2))) := by
+  rw [← connective_constant_eq]
+  exact connective_constant_is_limit'
 
 /-- Equivalent formulation: the connective constant equals 1/x_c. -/
 theorem connective_constant_eq_inv_xc :

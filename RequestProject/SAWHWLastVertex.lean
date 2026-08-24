@@ -69,8 +69,8 @@ In a SAW from paperStart staying in dc ∈ [-(W+1), 0],
 -/
 lemma lastDCIndex_is_false
     {w : HexVertex}
-    (p : hexGraph.Walk paperStart w) (hp : p.IsPath)
-    (W : ℕ) (hW : 0 < W)
+    (p : hexGraph.Walk paperStart w)
+    (W : ℕ)
     (hstrip : ∀ u ∈ p.support, -(↑(W + 1) : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0)
     (h : ∃ k, k ≤ p.length ∧ (p.getVert k).1 + (p.getVert k).2.1 = -(↑(W + 1) : ℤ))
     (h_not_last : lastDCIndex p (-(↑(W + 1) : ℤ)) h < p.length) :
@@ -79,13 +79,13 @@ lemma lastDCIndex_is_false
   by_contra h_contra
   have h_false : (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)).2.2 = false := by
     have h_false : hexGraph.Adj (p.getVert (lastDCIndex p (-↑(W + 1)) h)) (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)) := by
-      exact?
+      exact SimpleGraph.Walk.adj_getVert_succ p h_not_last
     generalize_proofs at *; (
     have := hex_adj_flip_bool h_false; aesop;)
   have h_false_dc : (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)).1 + (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)).2.1 = -(W + 1) := by
     have h_false_dc : (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)).1 + (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)).2.1 ≤ -(W + 1) := by
       have h_false_dc : hexGraph.Adj (p.getVert (lastDCIndex p (-↑(W + 1)) h)) (p.getVert (lastDCIndex p (-↑(W + 1)) h + 1)) := by
-        exact?;
+        exact SimpleGraph.Walk.adj_getVert_succ p h_not_last;
       convert dc_step_from_true h_false_dc _ using 1;
       · convert lastDCIndex_dc p ( -↑ ( W + 1 ) ) h |> Eq.symm using 1;
       · grind;
@@ -102,8 +102,8 @@ After the last vertex at dc=-(W+1), all subsequent vertices
     in the walk have dc ∈ [-W, 0].
 -/
 lemma suffix_after_last_narrow {w : HexVertex}
-    (p : hexGraph.Walk paperStart w) (hp : p.IsPath)
-    (W : ℕ) (hW : 0 < W)
+    (p : hexGraph.Walk paperStart w)
+    (W : ℕ)
     (hstrip : ∀ u ∈ p.support, -(↑(W + 1) : ℤ) ≤ u.1 + u.2.1 ∧ u.1 + u.2.1 ≤ 0)
     (h : ∃ k, k ≤ p.length ∧ (p.getVert k).1 + (p.getVert k).2.1 = -(↑(W + 1) : ℤ))
     (j : ℕ) (hj : j ≤ p.length) (hj_gt : lastDCIndex p (-(↑(W + 1) : ℤ)) h < j) :

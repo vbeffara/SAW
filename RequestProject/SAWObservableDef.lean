@@ -70,7 +70,7 @@ lemma false_midEdgeDir_j (x y : ℤ) :
     midEdgeDir (x, y, false) 1 = j * midEdgeDir (x, y, false) 0 ∧
     midEdgeDir (x, y, false) 2 = conj j * midEdgeDir (x, y, false) 0 := by
   unfold midEdgeDir hexNeighbors3 falseNeighbors
-  simp only [ite_false]
+  simp only
   exact ⟨false_dir2_eq_j x y, false_dir3_eq_conjj x y⟩
 
 /-- At a TRUE vertex, d₁ = j · d₀ and d₂ = conj(j) · d₀. -/
@@ -238,7 +238,7 @@ lemma triplet_winding_ext1 {s v : HexVertex}
       (hexNeighbors3_adj v 1) hf).winding =
     γ.winding - Real.pi / 3 := by
   unfold MidEdgeTrail.winding tripletExtendFromN;
-  unfold MidEdgeTrail.fullSupport; simp +decide [ hexWalkWinding ] ;
+  unfold MidEdgeTrail.fullSupport; simp +decide ;
   have h_append : ∀ (L : List HexVertex), hexWalkWinding (L ++ [v, hexNeighbors3 v 1]) = hexWalkWinding (L ++ [v]) + Complex.arg ((correctHexEmbed (hexNeighbors3 v 1) - correctHexEmbed v) / (correctHexEmbed v - correctHexEmbed (L.getLastD v))) := by
     intro L; induction' L using List.reverseRecOn with L ih <;> simp_all +decide [ hexWalkWinding ] ;
     induction' L with L ih <;> simp_all +decide [ hexWalkWinding ];

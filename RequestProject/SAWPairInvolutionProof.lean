@@ -35,15 +35,15 @@ def pairSigmaContrib {T L : ℕ} (v : HexVertex) (p : AllFreshPairs T L v) : ℂ
 
 /-- The pairing map on the sigma type. -/
 noncomputable def pairSigmaInvol {T L : ℕ} {v : HexVertex}
-    (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+    (hv_ne : v ≠ paperStart)
     (p : AllFreshPairs T L v) : AllFreshPairs T L v :=
-  ⟨pairExitIdx hv_ne p.2, pairInvol hv hv_ne p.2⟩
+  ⟨pairExitIdx hv_ne p.2, pairInvol hv_ne p.2⟩
 
 /-- Each pair contribution cancels. -/
 lemma pairSigmaContrib_cancel {T L : ℕ} {v : HexVertex}
     (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (p : AllFreshPairs T L v) :
-    pairSigmaContrib v p + pairSigmaContrib v (pairSigmaInvol hv hv_ne p) = 0 := by
+    pairSigmaContrib v p + pairSigmaContrib v (pairSigmaInvol hv_ne p) = 0 := by
   unfold pairSigmaContrib pairSigmaInvol
   exact pair_contrib_cancels v hv hv_ne p.2
 
@@ -52,7 +52,7 @@ lemma pairSigmaContrib_neg {T L : ℕ} {v : HexVertex}
     (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
     (p : AllFreshPairs T L v) :
     pairSigmaContrib v p =
-    -pairSigmaContrib v (pairSigmaInvol hv hv_ne p) := by
+    -pairSigmaContrib v (pairSigmaInvol hv_ne p) := by
   have h := pairSigmaContrib_cancel hv hv_ne p
   linear_combination h
 
@@ -99,9 +99,8 @@ lemma paired_walk_determines_k {T L : ℕ} {v : HexVertex} {k₁ k₂ : Fin 3}
 Equal paired walk supports (at same k) imply equal originals.
 -/
 lemma paired_walk_determines_original {T L : ℕ} {v : HexVertex} {k : Fin 3}
-    (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+ (hv_ne : v ≠ paperStart)
     (γ₁ γ₂ : FreshIncomingPair T L v k)
-    (h_exit : pairExitIdx hv_ne γ₁ = pairExitIdx hv_ne γ₂)
     (h_support : (pairInvolWalk hv_ne γ₁).support = (pairInvolWalk hv_ne γ₂).support) :
     γ₁ = γ₂ := by
   -- Apply the lemma that states if the supports are equal, then the prefixes and suffixes are equal.
@@ -111,7 +110,7 @@ lemma paired_walk_determines_original {T L : ℕ} {v : HexVertex} {k : Fin 3}
     any_goals exact v_not_in_inner_rev_support hv_ne _;
     · rw [ ← pairInvolWalk_support_structure hv_ne γ₁, ← pairInvolWalk_support_structure hv_ne γ₂, h_support ];
     · exact prefix_support_getLast hv_ne γ₁;
-    · exact?;
+    · exact prefix_support_getLast hv_ne γ₂;
     · convert v_count_one_in_pairInvolWalk hv_ne γ₁ using 1;
       rw [ pairInvolWalk_support_structure ];
       convert rfl;
@@ -132,7 +131,7 @@ The pairing map is injective.
 -/
 lemma pairSigmaInvol_injective {T L : ℕ} {v : HexVertex}
     (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart) :
-    Function.Injective (pairSigmaInvol hv hv_ne) := by
+    Function.Injective (pairSigmaInvol (T := T) (L := L) hv_ne) := by
   intro p q hpq;
   -- Extract the exit indices from the equality of the pairedb walks.
   have h_exit : p.1 = q.1 := by
@@ -141,7 +140,7 @@ lemma pairSigmaInvol_injective {T L : ℕ} {v : HexVertex}
   cases p ; cases q ; simp_all +decide [ pairSigmaInvol ];
   rename_i k₁ γ₁ k₂ γ₂;
   subst h_exit;
-  have := paired_walk_determines_original hv hv_ne γ₁ γ₂ ( by injection hpq ) ( by
+  have := paired_walk_determines_original hv_ne γ₁ γ₂ ( by
     have := congr_arg ( fun x : AllFreshPairs T L v => x.2.1.walk.support ) hpq; aesop; ) ; aesop;
 
 /-! ## The pair part of the vertex sum vanishes -/
@@ -171,18 +170,18 @@ theorem freshVertexSum_pair_part_zero_proved (T L : ℕ) (v : HexVertex)
   haveI : Fintype (AllFreshPairs T L v) := Fintype.ofFinite _
   rw [tsum_fintype]
   -- Show S = -S using the pairing map
-  have h_bij : Function.Bijective (pairSigmaInvol hv hv_ne_start) :=
+  have h_bij : Function.Bijective (pairSigmaInvol hv_ne_start) :=
     Finite.injective_iff_bijective.mp (pairSigmaInvol_injective hv hv_ne_start)
   have h_neg : ∀ a, pairSigmaContrib v a =
-      -pairSigmaContrib v (pairSigmaInvol hv hv_ne_start a) :=
+      -pairSigmaContrib v (pairSigmaInvol hv_ne_start a) :=
     pairSigmaContrib_neg hv hv_ne_start
   -- S = ∑ f(a) = ∑ -f(g(a)) = -∑ f(g(a)) = -∑ f(a) = -S
   have h_eq_neg : ∑ a : AllFreshPairs T L v, pairSigmaContrib v a =
       -(∑ a : AllFreshPairs T L v, pairSigmaContrib v a) := by
     calc ∑ a, pairSigmaContrib v a
-        = ∑ a, -pairSigmaContrib v (pairSigmaInvol hv hv_ne_start a) :=
+        = ∑ a, -pairSigmaContrib v (pairSigmaInvol hv_ne_start a) :=
           Finset.sum_congr rfl (fun a _ => h_neg a)
-      _ = -(∑ a, pairSigmaContrib v (pairSigmaInvol hv hv_ne_start a)) := by
+      _ = -(∑ a, pairSigmaContrib v (pairSigmaInvol hv_ne_start a)) := by
           rw [← Finset.sum_neg_distrib]
       _ = -(∑ a, pairSigmaContrib v a) := by
           congr 1

@@ -48,11 +48,13 @@ lemma log_saw_count_submult (n m : ℕ) :
 
 /-! ## The connective constant bounds -/
 
-/-- The connective constant is at least 1 (since c_n ≥ 1 for all n). -/
+/-- The connective constant is at least 1 (since c_n ≥ 1 for all n).
+    This is the general `PeriodicLattice.one_le_connectiveConstant` for
+    `hexLattice`. -/
 lemma connective_constant_ge_one' : 1 ≤ connective_constant := by
-  refine le_csInf ⟨_, Set.mem_image_of_mem _ (Set.mem_Ici.mpr le_rfl)⟩ ?_
-  rintro x ⟨n, hn, rfl⟩
-  exact Real.one_le_rpow (mod_cast saw_count_ge_one n) (by positivity)
+  have h := PeriodicLattice.one_le_connectiveConstant
+    hexLattice_isHomogeneous hexLattice_hasLongPaths
+  rwa [hexLattice_connectiveConstant] at h
 
 /-! ## Properties of c_α and c_ε from the strip identity
 

@@ -126,7 +126,7 @@ path components in the remaining Jordan step.
 -/
 lemma isOpen_compl_iUnion_segments (S : List (ℂ × ℂ)) :
     IsOpen ((⋃ s ∈ S, segment ℝ s.1 s.2)ᶜ) := by
-  induction S <;> simp_all +decide [ not_or, not_and, IsClosed, Set.compl_def ];
+  induction S <;> simp_all +decide [ not_or, not_and, Set.compl_def ];
   rename_i h₁ h₂ h₃;
   convert h₃.inter ( isOpen_compl_iff.mpr ( isClosed_complex_segment h₁.1 h₁.2 ) ) using 1 ; aesop
 

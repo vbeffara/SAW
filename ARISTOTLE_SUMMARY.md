@@ -1,3 +1,84 @@
+# Summary of changes for run 3f42afbc-35b2-420a-95e0-fad8a61e4f70
+I searched for lattices other than the honeycomb on which the parafermionic observable cancels, and found one — plus a complete local classification explaining exactly which lattices can work. All statements below are proved in Lean with no `sorry` and no extra axioms (checked with `#print axioms`); the two files build cleanly.
+
+**New files**
+- `RequestProject/ObservableCancellation.lean` — an abstract, geometry-only formulation of Duminil-Copin–Smirnov's Lemma 1 at a trivalent vertex, plus the search results.
+- `RequestProject/ObservableCancellationLattice.lean` — the new geometry packaged as an actual periodic lattice.
+- `OBSERVABLE_CANCELLATION.md` — a short user-facing note on the search, the answer, and the caveats.
+
+**Set-up.** `Parafermion.Cancels s x α β γ` packages the six local identities (three "pair" relations and three "triplet" relations) at a trivalent vertex whose counterclockwise edge gaps are α, β, γ, for spin `s` and fugacity `x`. `honeycomb_cancels` recovers the classical case (all gaps 2π/3, σ = 5/8, x = 1/√(2+√2)), and `honeycomb_cancels_paper` restates it with the project's own constants `sigma`, `xc`, checking the framework is faithful.
+
+**The answer — another lattice.** `flatHex_cancels`: cancellation holds at a trivalent vertex with angles (2π/19, 18π/19, 18π/19), spin σ = −11/8, and the *same* fugacity 1/√(2+√2). The geometry is realizable: `flatHex_vertex_closes` shows the three edge vectors (directions 0, 2π/19, 20π/19, lengths 1, 1, 2cos(π/19)) sum to zero, so the faces are convex centrally symmetric hexagons that tile the plane by translations. `flatHexLattice` builds this as a `PeriodicLattice` in the project's abstract framework, `flatHexEmbed_edge_directions` verifies its edge directions, and `flatHexLattice_connectiveConstant` records that its connective constant is again √(2+√2) — consistent with the fugacity coming out equal to the honeycomb one. Combinatorially it is the honeycomb graph drawn differently (a linear image of the standard drawing), which changes every winding and hence the observable.
+
+**Why nothing else works at σ = 5/8.** `cancels_iff` gives the complete local classification: cancellation holds iff all three gaps share the phase φ = 3sπ − π mod 2π, `2x cos φ = −1`, and `cos(φ + sπ) = 0`. Consequences: `pair_forces_spin_quantized` (the spin must satisfy 8σ ∈ 5 + 2ℤ); `fugacity_dichotomy` (on *any* trivalent lattice the fugacity must be 1/√(2+√2) or 1/√(2−√2)); `honeycomb_unique_at_five_eighths` (at the physical spin 5/8 the honeycomb angles are forced); `gap_values_at_flat_spin` (at σ = −11/8 the only possible angles are 2π/19, 18π/19, 34π/19). The three other Archimedean trivalent lattices are ruled out for every spin and fugacity: `not_cancels_squareOctagon` (4.8.8), `not_cancels_triangleDodecagon` (3.12.12), `not_cancels_squareHexDodecagon` (4.6.12). A second solution on the honeycomb itself is also recorded: `honeycomb_dense_cancels`, at spin −1/8 with the other fugacity 1/√(2−√2).
+
+The broader numerical enumeration over spins that guided the search is described in the note and explicitly flagged there as exploratory, not machine-checked; only the Lean statements above should be relied on. The pre-existing `sorry`s elsewhere in the project are untouched, and nothing else in the project was modified.
+
+# Summary of changes for run dd5abdd2-5da2-4806-ad9c-a081ec3a6f40
+The refactor around an abstract periodic-lattice structure is complete, and the whole project builds cleanly (full `lake build`, 8242 jobs) with no new `sorry`s.
+
+**The abstract layer** (`RequestProject/PeriodicLattice.lean`)
+- `LatticeSAW G v n`: the graph-level type of n-step self-avoiding walks from a site, with the supporting API (extensionality, cons/tail, split/join at an intermediate time, finiteness, transport along a graph isomorphism).
+- `structure PeriodicLattice`: a locally finite simple graph on a site set, an origin, a geometric realization `pos : V → ℂ`, two ℝ-independent periods, a ℤ×ℤ translation action acting by graph automorphisms and by translation on positions, and a finite set of representatives covering all sites.
+- `sawCount` (`c_n`) and `connectiveConstant` (`inf_{n ≥ 1} c_n^{1/n}`) for an arbitrary periodic lattice.
+- Two extra hypotheses kept outside the structure, `IsHomogeneous` and `HasLongPaths`, plus later `IsBipartite` and `IsFaithful`.
+
+**General results proved for every periodic lattice**
+- Site-independence of the SAW count on a homogeneous lattice, and invariance under translations.
+- Submultiplicativity `c_{n+m} ≤ c_n·c_m`, positivity of `c_n`, and Fekete's lemma: `c_n^{1/n} → μ`, with `μ ≥ 1` and `μ > 0`.
+- Degree bounds: `c_n ≤ kⁿ` and `μ ≤ k` when every site has at most `k` neighbours.
+- Growth lower bound `μⁿ ≤ c_n`.
+- `c_1 = deg(origin)`.
+- Infinitude of the site set from periodicity alone, and — new this round — that a *connected* periodic lattice automatically has arbitrarily long self-avoiding walks (`hasLongPaths_of_connected`), via finiteness of balls in a locally finite graph.
+- Bipartite lattices have only even-length closed walks; faithfulness of the geometric realization gives injectivity of `pos`.
+
+**The honeycomb instance** (`RequestProject/PeriodicLatticeHex.lean`, `RequestProject/PeriodicLatticeHexMain.lean`)
+- `hexLattice : PeriodicLattice` with periods `(3/2, √3/2)` and `(0, √3)`, built from the existing honeycomb graph and embedding (translations and the flip supply the automorphisms).
+- Verified extra hypotheses: homogeneity, long paths, 3-regularity, bipartiteness, faithfulness.
+- `hexLattice.sawCount n = saw_count n`, so the abstract count agrees with the concrete one, and the main theorem is restated abstractly as `hexLattice_connectiveConstant_eq : hexLattice.connectiveConstant = √(2+√2)`, together with `μ ≤ 3`, `μⁿ ≤ c_n`, `c_1 = 3` and convergence of `c_n^{1/n}`.
+
+**Existing honeycomb results are now specializations**: `saw_count_submult'`, `saw_count_vertex_independent`, `connective_constant_is_limit'`, `connective_constant_pos'`, `connective_constant_ge_one'` and the degree lemma in `SAWBridge.lean` are derived from the general theorems rather than proved separately; `hexEmbed`, `hexTranslate` and `hexFlip` now live in the lattice-instance file.
+
+All axioms check out (`propext`, `Classical.choice`, `Quot.sound`) for the main theorem and the new general results. The only remaining `sorry`s are the pre-existing ones in the dead branches (`JordanCurveTheorem.lean`, `SAWUmlaufPolyEscape.lean`, `SAWRecurrenceProof.lean`), untouched by this round. All work is committed and pushed.
+
+# Summary of changes for run fbd1c39f-47b9-4885-b981-ebdfcc5d86e6
+Continued the formalization of the Duminil-Copin–Smirnov theorem. The main theorem was already complete when this round started, so I first re-verified it end to end and then spent the round on (a) checking that the statement says what it should, and (b) closing or honestly retiring the leftover gaps. The project builds cleanly.
+
+**Verification of the main result.** A full build succeeds, and `#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for `connective_constant_eq : connective_constant = √(2 + √2)`, its limit form `saw_count_root_tendsto : c_n^(1/n) → √(2+√2)`, and the partition-function corollaries — no `sorry` anywhere in their dependency chains.
+
+**New: the counting sequence is what it should be** (`RequestProject/SAWCountSmall.lean`, `RequestProject/SAWCountThree.lean`). Proved `saw_count 0 = 1`, `saw_count 2 = 6` and `saw_count 3 = 12` by explicit bijections with `Fin 1`, `Fin 6`, `Fin 12` (`saw_count 1 = 3` was already available). These are the values `3·2^(n-1)` and confirm that the definition genuinely enforces self-avoidance — a naive walk count would give 9 at n = 2.
+
+**New: the lattice is the honeycomb lattice** (`RequestProject/SAWHexGirth.lean`). Proved `hexGraph_girth_six`: every cycle has length at least 6 (bipartite parity rules out odd cycles, and an exhaustive coordinate argument rules out 4-cycles), and the hexagonal face through the origin is an explicit cycle of length 6. With the 3-regularity and bipartiteness already in the project, this pins down the graph and shows it is not a tree.
+
+**Gaps closed.**
+- `hex_simple_closed_trail_winding` — the discrete turning-number theorem for simple closed hex trails — is now proved (`RequestProject/SAWWindingDiffProved.lean`) from the discrete Umlaufsatz; the length-3 case is vacuous since a closed list `[a,b,a]` repeats an edge.
+- `B_paper_le_one_strip` and the strip-identity statements that depended on it (`strip_identity_genuine`, `strip_identity_paper`, `B_paper_le_one_direct`, `B_paper_le_one`) moved to `RequestProject/SAWStripIdentityAliases.lean`, where each is derived from the proved `B_paper_le_one_from_vr`; they could only be stated, not proved, at their old position upstream in the import chain.
+
+**Gaps retired honestly.** The vertex relations for the non-fresh trail observables (`trail_vertex_relation`, `triplet_part_zero`, `pair_part_zero`, `trail_vertex_relation'`, `vertex_relation_strip`) are not expected to hold as stated — without edge freshness the triplet/pair partition at a vertex is not exhaustive. Rather than leaving them as `sorry`s, each is kept in place inside a comment explaining why, with a pointer to the proved `fresh_vertex_relation`; all surrounding infrastructure in those files stays live.
+
+Live `sorry`s went from 13 to 7, all off the critical path and documented: the five open milestones of the general Jordan curve theorem, the `L → ∞` form `infinite_strip_identity` (known not to be provable as stated without a case split, as the project documents), and one banked escape lemma of the polygon branch. All new files are imported from `RequestProject/SAWFinal.lean`, and `PROOF_STATUS.md` records this round's changes. Everything is committed and pushed.
+
+# Summary of changes for run 2f6c66eb-9be3-494c-b094-b5f6b3852b09
+**The main theorem is now completely proved, with no `sorry` anywhere in its dependency chain.**
+
+`RequestProject/SAWFinal.lean`:
+
+- `connective_constant_eq : connective_constant = √(2 + √2)`
+- `saw_count_root_tendsto : c_n^(1/n) → √(2 + √2)` (new this round — the theorem stated directly about the walk counts, obtained by combining the main theorem with `connective_constant_is_limit'`)
+- together with `connective_constant_eq_inv_xc`, `connective_constant_le_two'`, `partition_function_diverges_above_xc'`, `partition_function_converges_below_xc'`.
+
+Here `saw_count n = Fintype.card (SAW hexOrigin n)` counts self-avoiding walks of length `n` on the honeycomb lattice `hexGraph`, and `connective_constant = sInf {c_n^(1/n) : n ≥ 1}`. `#print axioms` reports only `[propext, Classical.choice, Quot.sound]` for every one of these, and for `connective_constant_is_limit'` and `fresh_vertex_relation` (Lemma 1), `strip_identity_nonneg_rest` (Lemma 2).
+
+**What closed this round.** The single remaining critical-path gap was `freshTrail_boundary_winding_bound` (`SAWBoundaryWindingBound.lean`): a self-avoiding configuration in the strip that does not return to the starting vertex and whose final mid-edge leaves the strip turns by at most half a revolution. Its `α` (left-boundary) family was already settled; the three others were open. The new file `RequestProject/SAWExitFamilies.lean` closes them by feeding each family into the escape-polyline closure of the arc (`SAWArcClosure.lean`, `SAWExitWinding.lean`), supplying for each the separating linear functional and the direction of the exiting mid-edge:
+
+- `β` (right boundary, `x + y = -T`): the functional `re + d·im` with `d` small and positive — the exit point embeds to `re = 3T/2 + 1` while the whole strip lies in `re ≤ 3T/2`, and the previous vertex is forced to be the FALSE vertex of the same cell;
+- `ε₂` (upper slanted side, `x = L`): the slant `im − re/√3`, equal to `√3·x − b/√3` on a vertex `(x, y, b)`, which is `< √3·L` on the whole strip and exactly `√3·L` at the exit point (the degenerate overlap with the `α` family is sent to the exact left-exit value);
+- `ε₁` (lower slanted side, `x = −L`): the opposite slant `re/√3 − im`, with a downward escape; the strip membership of the previous vertex rules out the one lattice direction incompatible with escaping downwards.
+
+**Verification.** All project modules were rebuilt from source (`touch` + `lake build`, 8223 jobs, no errors) and the axiom check was re-run afterwards. Eleven `sorry`s remain in the repository, all on branches superseded by the route the proof actually takes; none is reachable from the theorems above (they are listed at the top of `PROOF_STATUS.md` and in the "Dead branches" section of the `SAWFinal.lean` docstring).
+
+**Documentation.** `PROOF_STATUS.md` has a new leading section recording the completion and the argument for the three exit families; the `SAWFinal.lean` module docstring now describes the finished chain instead of the old gaps; `README.md` was rewritten (its file table had gone stale, referring to files that no longer exist) to state the current results, the structure of the proof, and the remaining dead-branch `sorry`s. All work is committed and pushed.
+
 # Summary of changes for the current run
 
 This round worked exclusively on the main theorem, as requested.  The project

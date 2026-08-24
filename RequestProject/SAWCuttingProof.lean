@@ -59,7 +59,7 @@ lemma in_strip_sum_le {T : ℕ}
   have h_image_finite : Set.Finite (Set.range g) := by
     exact Set.toFinite _;
   convert Summable.sum_le_tsum ( h_image_finite.toFinset ) ( fun _ _ => ?_ ) ( h_summ ) using 1;
-  · refine' Finset.sum_bij ( fun s hs => g ⟨ s, hs ⟩ ) _ _ _ _ <;> simp +decide [ Finset.mem_image, Finset.mem_range ];
+  · refine' Finset.sum_bij ( fun s hs => g ⟨ s, hs ⟩ ) _ _ _ _ <;> simp +decide;
     · exact fun s₁ hs₁ s₂ hs₂ h => by simpa using embed_in_strip_injective h;
     · aesop;
   · exact pow_nonneg ( show 0 ≤ xc by exact le_of_lt ( xc_pos ) ) _
@@ -107,10 +107,10 @@ theorem cutting_argument_proved (T : ℕ) (hT : 1 ≤ T) :
       set F_out := F.filter (fun s : PaperSAW_A_inf (T + 1) =>
         ¬∀ v ∈ s.walk.1.support, PaperInfStrip T v)
       have hF_split : F = F_in ∪ F_out :=
-        (Finset.filter_union_filter_neg_eq (p := fun s : PaperSAW_A_inf (T + 1) =>
+        (Finset.filter_union_filter_not_eq (p := fun s : PaperSAW_A_inf (T + 1) =>
           ∀ v ∈ s.walk.1.support, PaperInfStrip T v) F).symm
       have hF_disj : Disjoint F_in F_out :=
-        Finset.disjoint_filter_filter_neg F _ _
+        Finset.disjoint_filter_filter_not F _ _
       rw [hF_split, Finset.sum_union hF_disj]
       exact add_le_add
         (in_strip_sum_le F_in (fun s hs => (Finset.mem_filter.mp hs).2) h_summ_T)
