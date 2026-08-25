@@ -26,7 +26,7 @@ identifies the fresh trails ending on a boundary mid-edge with the
 self-avoiding walks counted by `A_paper` and `B_paper`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWVertexRelationProof
 import RequestProject.SAWHexPathHelpers
 import RequestProject.SAWVEdgeCountAux

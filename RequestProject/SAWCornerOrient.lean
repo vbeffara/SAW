@@ -24,7 +24,7 @@ The left-most case is used at `paperStart` (see
 needed at a general vertex `v` of the pair loop.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufJordanInduction
 import RequestProject.SAWUmlaufPolygon
 import RequestProject.SAWUmlaufExtremeOrient

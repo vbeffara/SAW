@@ -30,7 +30,7 @@ and `x + y = 0`); in that degenerate case the exact left-exit value
 `freshTrail_left_exit_winding` is used instead.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWExitWinding
 
 open Real Complex

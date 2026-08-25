@@ -10,7 +10,7 @@ This is the key infrastructure for proving `pair_winding_relation`.
 * `hexWalkWinding_cons3` — winding of [a, b, c, ...] = turn at b + winding of [b, c, ...]
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairInvolDefs
 
 open Real Complex ComplexConjugate Filter Topology

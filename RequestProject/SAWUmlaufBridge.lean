@@ -31,7 +31,7 @@ the Umlaufsatz (`hex_total_signed_turn_pm_six` / `umlaufsatz_pm_one` in
 declaration.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWTurningNumber
 import RequestProject.SAWSignedArea
 

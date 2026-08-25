@@ -36,7 +36,7 @@ file is imported by `RequestProject.SAWUmlaufPolygon` (hence transitively from
 not a dead branch.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufEar
 import RequestProject.SAWUmlaufSegment
 

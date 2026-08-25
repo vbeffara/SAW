@@ -13,7 +13,7 @@ decomposition; the arithmetic that pins `paperStart_inner_winding_one/two` then
 lives in `RequestProject.SAWStartVertex`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWStartVertexOrientation
 import RequestProject.SAWFreshTrailPath
 

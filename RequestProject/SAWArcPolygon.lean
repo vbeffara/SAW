@@ -37,7 +37,7 @@ slanted sides) need a closing polyline running around the strip; they are not
 treated here.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWBoundaryArc
 import RequestProject.SAWCornerOrient
 import RequestProject.SAWUmlaufSignedArea

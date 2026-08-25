@@ -7,7 +7,7 @@ of degree three has to be pinned down: the starting vertex (`SAWStartVertex.lean
 and the loop of a pair (`SAWPairLoopOrientation.lean`).
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWVertexRelationProof
 
 open Real Complex

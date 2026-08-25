@@ -2,7 +2,7 @@
 # Structural Lemmas for the Hammersley-Welsh Bridge Decomposition
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 

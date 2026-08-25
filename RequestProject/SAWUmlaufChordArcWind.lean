@@ -25,7 +25,7 @@ The consumers are in `RequestProject.SAWUmlaufPolygon`
 (`chordPiece_other_arc_chain`, `chord_ear_other_ptWind_zero_of_witness`).
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPtWind
 import RequestProject.SAWUmlaufPtWindMove
 

@@ -16,7 +16,7 @@ avoiding `B_paper_le_one_strip` and `paper_bridge_decomp_injection`.
    avoiding the Hammersley-Welsh decomposition entirely.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWRecurrenceProof
 import RequestProject.SAWDecomp
 import RequestProject.SAWBridgeFix
@@ -143,9 +143,9 @@ lemma paper_bridge_partition_one_pos_direct : 0 < paper_bridge_partition 1 xc :=
 
 /-! ## Z(xc) = ∞ (restructured without B_paper_le_one_strip) -/
 
-theorem Z_xc_diverges_direct :
+theorem Z_xc_diverges_direct (hid : StripIdentityHyp) :
     ¬ Summable (fun n => (saw_count n : ℝ) * xc ^ n) := by
-  have h_recur := paper_bridge_recurrence_derived
+  have h_recur := paper_bridge_recurrence_derived hid
   obtain ⟨α, hα_pos, hrecur⟩ := h_recur
   have hB_nn : ∀ T, 0 ≤ paper_bridge_partition T xc :=
     fun T => tsum_nonneg fun _ => pow_nonneg xc_pos.le _
@@ -178,10 +178,10 @@ theorem hw_summable_direct {x : ℝ} (hx : 0 < x) (hxc : x < xc) :
 
 /-! ## Main theorem -/
 
-theorem connective_constant_eq_direct :
+theorem connective_constant_eq_direct (hid : StripIdentityHyp) :
     connective_constant = Real.sqrt (2 + Real.sqrt 2) :=
   connective_constant_eq_from_bounds
-    Z_xc_diverges_direct
+    (Z_xc_diverges_direct hid)
     (fun _ hx hxc => hw_summable_direct hx hxc)
 
 end

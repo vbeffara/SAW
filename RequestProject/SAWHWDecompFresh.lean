@@ -5,7 +5,7 @@ Proves saw_neg_dc_le_conv_nat using the decomposition infrastructure.
 Strategy: partition by k = firstMinDCIdx, bound each part.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWHWStructural

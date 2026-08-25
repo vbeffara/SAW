@@ -38,7 +38,7 @@ live route to the main theorem); it is the replacement, forced by the
 counterexample, for the "clip corners stay non-flat" clauses of
 `EmptyCornerData`.
 -/
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufChordCorner
 
 open Real Complex

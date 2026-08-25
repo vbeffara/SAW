@@ -40,7 +40,7 @@ This file is **preparation** for the Umlaufsatz: it is imported by
 `hexEmbeddedPolygon_edges_disjoint`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufEmbed
 
 open Real Complex ComplexConjugate

@@ -28,7 +28,7 @@ This file states the correct winding difference lemma (sorry'd pending
 the turning number theorem) and documents the mathematical proof.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairCancellation
 
 open Real Complex ComplexConjugate Filter Topology

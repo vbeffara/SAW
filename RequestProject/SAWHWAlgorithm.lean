@@ -15,7 +15,7 @@ This file establishes helper lemmas for the decomposition.
   Duminil-Copin, H. and Smirnov, S., Annals of Mathematics 175(3), 2012.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWHWInject
 
 open Real Complex ComplexConjugate Filter Topology

@@ -20,7 +20,7 @@ defect for **exactly one** width `L`, and the partial sums `∑_L E_{T,L}` are
 bounded by a constant times the partition function `Z(x_c)`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWStripBoundarySum
 import RequestProject.SAWPaperChain
 import RequestProject.SAWFreshTrailPath

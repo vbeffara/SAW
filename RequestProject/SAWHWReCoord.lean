@@ -7,7 +7,7 @@ bridge decomposition. Re values for TRUE and FALSE vertices at the
 same diagCoord are DIFFERENT, ensuring distinct bridge widths.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 
 open Real Complex ComplexConjugate Filter Topology

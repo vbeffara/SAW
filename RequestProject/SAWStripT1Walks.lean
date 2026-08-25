@@ -2,7 +2,7 @@
 # Walk characterization in the width-1 strip
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWRecurrenceProof
 
 open Real Complex ComplexConjugate Filter Topology

@@ -25,7 +25,7 @@ remaining Jordan-separation residues of the discrete Umlaufsatz
 those residues.  NOT a dead branch.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPtWindHalfPlane
 
 namespace HexArea

@@ -43,7 +43,7 @@ are exactly what is available at the sole call site (Meisters' interior branch,
 
 This file is imported by `RequestProject.SAWFinal`.
 -/
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPolygon
 
 open Real Complex

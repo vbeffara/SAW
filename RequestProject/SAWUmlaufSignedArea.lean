@@ -57,7 +57,7 @@ downstream of it — `exists_front_ear`, `exists_ear_clip`,
 (plus the allowed `propext, Classical.choice, Quot.sound`).
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufHexagon
 import RequestProject.SAWUmlaufEmbed
 import RequestProject.SAWUmlaufJordanInduction

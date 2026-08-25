@@ -18,7 +18,7 @@ The *definitions* of the involution (`pairExitIdx`, `pairInner`, `pairPrefix`,
 `pairInvol`, …) now live in `RequestProject.SAWPairInvolDefs`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairLoopOrientation
 
 open Real Complex ComplexConjugate Filter Topology

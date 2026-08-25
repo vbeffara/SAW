@@ -30,7 +30,7 @@ This file is imported from `RequestProject.SAWUmlaufSignedArea` (hence
 transitively from `RequestProject.SAWFinal`).
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufBridge
 import RequestProject.SAWSignedArea
 

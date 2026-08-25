@@ -5,7 +5,7 @@ Defines the minimum dc vertex decomposition and proves
 the counting bound for saw_sum_le_hp_sq.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWHWStructural

@@ -12,7 +12,7 @@ used in the walk partition proof of Lemma 1 (the cancellation identity).
 * `walk_partition_vertex_relation` — the vertex relation for paths
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationLemma1
 
 open Real Complex ComplexConjugate Filter Topology

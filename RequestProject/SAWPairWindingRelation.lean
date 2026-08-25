@@ -26,7 +26,7 @@ The remaining sorry (c) requires formalizing the discrete turning number
 theorem for simple closed curves on the hexagonal lattice.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairCancellation
 
 open Real Complex ComplexConjugate Filter Topology

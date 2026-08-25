@@ -6,7 +6,7 @@ The main results (hexWalkWinding_reverse_walk, hex_turn_neg', etc.) are in SAWPa
 This file re-exports and provides alternative proofs.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairWinding
 
 -- All key results are now in SAWPairWinding.lean:

@@ -1,4 +1,4 @@
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufArcBasics
 import RequestProject.SAWUmlaufArcCrossings
 import RequestProject.SAWUmlaufSemicircle
@@ -116,10 +116,10 @@ lemma exists_avoiding_orderedDetourSchedule
     (hy : y ∈ (chainCarrier (a :: b :: L))ᶜ) :
     Nonempty (OrderedDetourSchedule γ (segment ℝ a b)
       (chainCarrier (b :: L)) 0) := by
-  obtain ⟨ε, hε, hS⟩ :=
+  obtain ⟨ε, -, hS⟩ :=
     exists_mixedDetourSchedule a b L hsimple γ hγtail hx hy
   obtain ⟨S⟩ := hS
-  exact S.toOrderedDetourSchedule hsimple.head_ne_of_cons_cons hε
+  exact S.toOrderedDetourSchedule hsimple.head_ne_of_cons_cons
 
 /-- Compatibility output consumed by the existing arc-detour theorem.  This is
 now a proved conversion from the sharper ordered geometric interface above. -/

@@ -20,7 +20,7 @@ The separating functionals are
 the slanted sides of the strip — for `ε₁`, `ε₂`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWArcClosure
 
 open Real Complex

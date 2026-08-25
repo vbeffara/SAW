@@ -17,7 +17,7 @@ is a genuinely topological statement about self-avoiding walks in a simply
 connected domain.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairWinding
 
 open Real Complex ComplexConjugate Filter Topology

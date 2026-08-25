@@ -24,7 +24,7 @@ Together they transport the known value `ptWind (embed paperStart) = 0` along
 the prefix to `ptWind (embed n_m) = 0`, which is `pairLoop_ptWind_arrive_of_start`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairLoopWinding
 import RequestProject.SAWHexEdgeGeometry
 import RequestProject.SAWVEdgeCountAux

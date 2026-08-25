@@ -40,7 +40,7 @@ genuinely topological core has the full signed-area toolkit in scope:
 This file is imported from `RequestProject.SAWFinal`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufBridge
 import RequestProject.SAWUmlaufEmbed
 import RequestProject.SAWUmlaufSignedArea

@@ -34,7 +34,7 @@ The remaining gap is then isolated as the two statements
 `RequestProject.SAWBoundaryWindingBound`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWFreshWindingAngle
 import RequestProject.SAWTurningNumber
 

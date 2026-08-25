@@ -2,7 +2,7 @@
 # Hammersley-Welsh Bridge Decomposition: Final Proof
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWElementary

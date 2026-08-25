@@ -11,7 +11,7 @@ and provides the algebraic framework for pair cancellation.
 * `hexWalkWinding_reverse_walk` — winding of reversed trail = -original
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairInvolution
 
 open Real Complex ComplexConjugate Filter Topology

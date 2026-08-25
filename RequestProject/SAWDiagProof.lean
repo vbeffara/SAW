@@ -9,7 +9,7 @@ The fundamental sorry chain: `pair_winding_relation` (turning number theorem)
 → `B_paper_le_one` → bounds used here.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagConnection
 import RequestProject.SAWStripIdentityCorrect
 import RequestProject.SAWStripIdentityFromVR

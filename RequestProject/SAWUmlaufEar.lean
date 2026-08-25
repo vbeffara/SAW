@@ -41,7 +41,7 @@ not yet referenced by another declaration because the core they feed is still
 open; this is intentional, recorded partial progress, not a dead branch.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWSignedArea
 
 open Complex

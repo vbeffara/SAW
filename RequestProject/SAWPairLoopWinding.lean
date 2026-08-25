@@ -47,7 +47,7 @@ Given these, the assembly `pair_winding_relation_geom` is pure arithmetic with
 `W_common = hexWalkWinding (pairPrefix γ).support`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWWindingDecomp
 import RequestProject.SAWPairWindingProof
 import RequestProject.SAWUmlaufGaussBonnet
@@ -386,7 +386,7 @@ lemma pair_winding_split (hv_ne : v ≠ paperStart) (γ : FreshIncomingPair T L 
     hexWalkWinding_cons3 nm v nex (tl ++ [v]), ← hpre, hloop, hturn]
   ring
 
-lemma pair_winding_split_rev (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+lemma pair_winding_split_rev (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     (pairInvol hv_ne γ).1.rawWinding =
       hexWalkWinding (pairPrefix hv_ne γ).support + pairEntryTurnRev hv_ne γ +

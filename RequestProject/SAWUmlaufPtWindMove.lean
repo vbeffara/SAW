@@ -33,7 +33,7 @@ convex-hull exterior* — a local geometric fact, rather than the full Jordan
 separation theorem.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPtWind
 import RequestProject.SAWUmlaufPtWindJordan
 import RequestProject.SAWUmlaufExterior

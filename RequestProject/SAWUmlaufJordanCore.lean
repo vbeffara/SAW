@@ -47,7 +47,7 @@ non-degeneracy of the chord piece `P` is needed: the ear clearance is supplied b
 *tip* (an interior corner of the ambient polygon).
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPolyEscape
 import RequestProject.SAWUmlaufEarClearance
 import RequestProject.SAWUmlaufWindJump

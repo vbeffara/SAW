@@ -42,7 +42,7 @@ possible values of the incoming direction `q - pen` in each family, this gives
 the boundary winding bound `|W| ≤ π`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWArcPolygon
 
 open Real Complex
@@ -430,27 +430,50 @@ theorem closure_polygonSimple (h : ClosureHyp V q pen c d s) :
   obtain ⟨j, hj, rfl⟩ := (HexArea.mem_closedEdges_iff_getElem _ e₂).mp he₂
   simp only at h11 h12 h21 h22 ⊢
   rcases closure_edge_classify h i hi with
-      ⟨i', hi', e1a, e1b⟩ | ⟨e1a, e1b⟩ | ⟨e1a, e1b⟩ | ⟨e1a, e1b⟩ <;>
-    rcases closure_edge_classify h j hj with
-        ⟨j', hj', e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩ <;>
-    simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢ <;>
-    first
-      | exact absurd rfl h11
-      | exact absurd rfl h12
-      | exact absurd rfl h21
-      | exact absurd rfl h22
-      | exact h.arc_disj i' j' hi' hj' h11 h12 h21 h22
-      | exact closure_disj_arc_escape h (List.getElem_mem _) (List.getElem_mem _) h11 h21
-      | exact (closure_disj_arc_escape h (List.getElem_mem _) (List.getElem_mem _)
-          (Ne.symm h11) (Ne.symm h12)).symm
-      | exact closure_disj_arc_horiz h (List.getElem_mem _) (List.getElem_mem _)
-      | exact (closure_disj_arc_horiz h (List.getElem_mem _) (List.getElem_mem _)).symm
-      | exact (closure_disj_arc_descent h (List.getElem_mem _) (List.getElem_mem _)
-          h12 h22).symm
-      | exact closure_disj_arc_descent h (List.getElem_mem _) (List.getElem_mem _)
-          (Ne.symm h21) (Ne.symm h22)
-      | exact closure_disj_escape_descent h
-      | exact (closure_disj_escape_descent h).symm
+      ⟨i', hi', e1a, e1b⟩ | ⟨e1a, e1b⟩ | ⟨e1a, e1b⟩ | ⟨e1a, e1b⟩
+  · rcases closure_edge_classify h j hj with
+        ⟨j', hj', e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact h.arc_disj i' j' hi' hj' h11 h12 h21 h22
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact closure_disj_arc_escape h (List.getElem_mem _) (List.getElem_mem _) h11 h21
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact closure_disj_arc_horiz h (List.getElem_mem _) (List.getElem_mem _)
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact (closure_disj_arc_descent h (List.getElem_mem _) (List.getElem_mem _)
+        h12 h22).symm
+  · rcases closure_edge_classify h j hj with
+        ⟨j', hj', e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact (closure_disj_arc_escape h (List.getElem_mem _) (List.getElem_mem _)
+        (Ne.symm h11) (Ne.symm h12)).symm
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h11
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h21
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact (closure_disj_escape_descent h).symm
+  · rcases closure_edge_classify h j hj with
+        ⟨j', hj', e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact (closure_disj_arc_horiz h (List.getElem_mem _) (List.getElem_mem _)).symm
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h12
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h11
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h21
+  · rcases closure_edge_classify h j hj with
+        ⟨j', hj', e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩ | ⟨e2a, e2b⟩
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact closure_disj_arc_descent h (List.getElem_mem _) (List.getElem_mem _)
+        (Ne.symm h21) (Ne.symm h22)
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact closure_disj_escape_descent h
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h12
+    · simp only [e1a, e1b, e2a, e2b] at h11 h12 h21 h22 ⊢
+      exact absurd rfl h11
 
 /-! ## Non-degeneracy -/
 

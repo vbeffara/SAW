@@ -4,7 +4,7 @@
 Helper lemmas for the bridge decomposition proof.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWElementary

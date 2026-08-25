@@ -60,7 +60,7 @@ the shape of the affected declarations:
 
 This file is imported by `RequestProject.SAWFinal`.
 -/
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPolyBase
 
 open Real Complex

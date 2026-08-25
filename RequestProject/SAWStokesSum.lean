@@ -22,7 +22,7 @@ hex vertices and only uses
 These are combined with the vertex relation in `SAWStripBoundarySum.lean`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPathVertexRelation
 
 open Real Complex ComplexConjugate Filter Topology

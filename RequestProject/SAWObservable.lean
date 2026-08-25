@@ -27,7 +27,7 @@ The proof partitions walks ending at v's mid-edges into groups:
   → cancel by `pair_cancellation`
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWStripIdentityCorrect
 
 open Real Complex ComplexConjugate Filter Topology

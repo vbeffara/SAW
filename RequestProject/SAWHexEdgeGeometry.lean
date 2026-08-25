@@ -20,7 +20,7 @@ the four terms is at least `1`; so all the triangle inequalities are tight and
 `x` lies on `[A,C]` and on `[A,D]`, forcing `C = D`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCornerOrient
 
 open Real Complex

@@ -5,7 +5,7 @@ Proves `extra_sum_le` and `saw_sum_le_hp_sq` — the two remaining
 Hammersley-Welsh sorries.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWElementary

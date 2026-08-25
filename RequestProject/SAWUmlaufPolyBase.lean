@@ -46,7 +46,7 @@ transitively from `RequestProject.SAWFinal`); it is **preparation** for the
 Umlaufsatz core.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufHexagon
 import RequestProject.SAWUmlaufEmbed
 import RequestProject.SAWUmlaufHexEdge
@@ -208,7 +208,7 @@ lemma polyWind_hexEmbedded_cyclic (L : List HexVertex) (hL : 4 ≤ L.length)
     · induction L using List.reverseRecOn <;> simp_all +decide [ List.dropLast ];
       grind;
   · rcases L with ( _ | ⟨ a, _ | ⟨ b, L ⟩ ⟩ ) <;> norm_num at *;
-    grind +suggestions
+    grind
 
 /-! ## Non-self-intersection of a closed polygon
 

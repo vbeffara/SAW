@@ -15,7 +15,7 @@ statement about the *turn* at a corner:
   edge of a polygon are vertices of that polygon.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWHexEdgeGeometry
 
 open Real Complex

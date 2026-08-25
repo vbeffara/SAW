@@ -30,7 +30,7 @@ declaration only because the core they feed is still open.  This is intentional,
 recorded partial progress, not a dead branch.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufEar
 
 open Complex
@@ -236,7 +236,7 @@ lemma chord_pieces_inter (V : List ℂ) (k : ℕ) (hk1 : 1 ≤ k) (hk : k < V.le
     x = V[0]! ∨ x = V[k]! := by
   simp_all +decide [ chordLeft, chordRight ];
   rcases hR with ( hR | hR ) <;> rw [ List.mem_iff_getElem ] at * <;> simp_all +decide;
-  · grind +suggestions;
+  · grind [List.Nodup.getElem_inj_iff]
   · grind
 
 /-- **Split-recursion tip avoids the forbidden pair (pure combinatorics).**  For

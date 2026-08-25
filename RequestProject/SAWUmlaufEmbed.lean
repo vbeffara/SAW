@@ -38,7 +38,7 @@ the Umlaufsatz (`umlaufsatz_pm_one` in `RequestProject.SAWTurningNumber`) and is
 not yet consumed by another declaration.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWTurningNumber
 
 open Complex

@@ -22,7 +22,7 @@ it to 2 used edges, preventing revisits.
   have limited edge counts
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWWalkPartitionComplete
 
 open Real Complex ComplexConjugate Filter Topology

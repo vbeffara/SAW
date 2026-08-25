@@ -1,4 +1,4 @@
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufFlatRemoval
 import RequestProject.SAWUmlaufChordLiftAux
 import RequestProject.SAWUmlaufTriangleClosed

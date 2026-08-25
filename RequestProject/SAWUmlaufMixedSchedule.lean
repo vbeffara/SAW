@@ -1,4 +1,4 @@
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufAttachmentSchedule
 import RequestProject.SAWUmlaufEndpointEscape
 import RequestProject.SAWUmlaufEndpointCorridor
@@ -64,7 +64,7 @@ required by an ordered schedule. -/
 lemma exists_replacement {x y : ℂ} {γ : Path x y} {a b : ℂ}
     {oldTail : Set ℂ} {ε : ℝ}
     (A : MixedDetourAttachment γ a b oldTail ε)
-    (hab : a ≠ b) (hε : 0 < ε) :
+    (hab : a ≠ b) :
     ∃ δ : Path (γ A.left) (γ A.right),
       (∀ q, δ q ∉ segment ℝ a b) ∧ (∀ q, δ q ∉ oldTail) := by
   cases A with
@@ -96,14 +96,14 @@ realization interface.  This is the promised explicit link showing that the
 endpoint-escape branch is not dead preparation. -/
 lemma toOrderedDetourSchedule {x y : ℂ} {γ : Path x y} {a b : ℂ}
     {oldTail : Set ℂ} {ε : ℝ} {start : unitInterval}
-    (hab : a ≠ b) (hε : 0 < ε)
+    (hab : a ≠ b)
     (S : MixedDetourSchedule γ a b oldTail ε start) :
     Nonempty (OrderedDetourSchedule γ (segment ℝ a b) oldTail start) := by
   induction S with
   | done start suffixNew =>
       exact OrderedDetourSchedule.done_of_suffix_avoids start suffixNew
   | step start A hstart keptNew rest ih =>
-      obtain ⟨δ, hδNew, hδTail⟩ := A.exists_replacement hab hε
+      obtain ⟨δ, hδNew, hδTail⟩ := A.exists_replacement hab
       exact ⟨OrderedDetourSchedule.step start A.left A.right hstart
         A.left_le_right δ keptNew hδNew hδTail ih.some⟩
 

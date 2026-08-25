@@ -15,7 +15,7 @@ can be uniquely decomposed into a sequence of bridges with monotone widths.
   Madras, N. and Slade, G., "Self-avoiding walks", Section 3.1, 1993.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWBridgeFix
 
 open Real Complex ComplexConjugate Filter Topology

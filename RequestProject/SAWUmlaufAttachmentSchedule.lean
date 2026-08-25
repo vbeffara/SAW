@@ -1,4 +1,4 @@
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufAttachmentData
 import RequestProject.SAWUmlaufOrderedDetours
 import RequestProject.SAWUmlaufCrossingIntervals
@@ -233,7 +233,6 @@ schedule.  This is the exact bridge from selected same-side crossing blocks to
 the existing finite path-realization machinery. -/
 lemma toOrderedDetourSchedule {x y : ℂ} {γ : Path x y} {a b : ℂ}
     {oldTail : Set ℂ} {ε : ℝ} {start : unitInterval}
-    (hab : a ≠ b) (hε : 0 < ε)
     (S : AttachmentDetourSchedule γ a b oldTail ε start) :
     Nonempty (OrderedDetourSchedule γ (segment ℝ a b) oldTail start) := by
   induction S with

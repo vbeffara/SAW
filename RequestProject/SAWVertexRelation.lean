@@ -18,7 +18,7 @@ Formalization of the vertex relation from Section 2 of:
 * `winding_telescopes` — the winding of a walk is a telescoping sum
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWObservable
 
 open Real Complex ComplexConjugate Filter Topology

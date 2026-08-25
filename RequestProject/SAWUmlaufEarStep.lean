@@ -43,7 +43,7 @@ transitively from `RequestProject.SAWFinal`); it is **preparation** for the
 Umlaufsatz and is not yet consumed by another declaration.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufBridge
 
 open Real Complex ComplexConjugate

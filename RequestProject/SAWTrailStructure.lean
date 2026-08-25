@@ -13,7 +13,7 @@ hexagonal lattice, used in the proof of the cancellation identity.
 * `right_boundary_trail_is_path` — trail to right boundary in strip is a path
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationProof
 import RequestProject.SAWWalkPartition
 

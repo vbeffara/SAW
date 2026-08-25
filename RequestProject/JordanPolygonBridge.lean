@@ -21,7 +21,7 @@ These are the two places where the continuous Jordan curve development
 (`RequestProject.JordanCurveTheorem`) consumes the polygonal one.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.JordanWindSum
 import RequestProject.SAWUmlaufPtWindJordan
 import RequestProject.SAWUmlaufJordanInduction
@@ -47,7 +47,7 @@ lemma ptTurn_map_range (x : ℂ) :
         = ∑ i ∈ Finset.range n, Complex.arg ((f (i + 1) - x) / (f i - x)) := by
   intro n
   induction n with
-  | zero => intro f; simp [HexArea.ptTurn]
+  | zero => intro f; simp
   | succ n ih =>
       intro f
       have hrange : (List.range (n + 2)).map f

@@ -6,7 +6,7 @@ The inductive step and downstream theorems are in SAWHWStepHelpers.lean
 and SAWHWSawBound.lean to avoid circular imports.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWElementary

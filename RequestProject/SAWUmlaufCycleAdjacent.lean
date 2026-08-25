@@ -41,7 +41,7 @@ of the edge to be off *all other* edges of the cycle, which is precisely
 Jordan-separation keystone of the Umlaufsatz.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufTriangleClosed
 
 open Real Complex

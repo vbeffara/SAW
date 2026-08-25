@@ -4,7 +4,7 @@
 Proves `extra_walk_sum_le_proved`: the sum over extra walks is bounded by xc · B².
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCutting
 import RequestProject.SAWCuttingHelpers
 

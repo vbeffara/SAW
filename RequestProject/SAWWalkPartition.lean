@@ -4,7 +4,7 @@
 Formalizes the walk partition from the proof of Lemma 1 (cancellation identity).
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationProof
 
 open Real Complex ComplexConjugate Filter Topology Classical
@@ -76,7 +76,7 @@ lemma predecessor_is_named_neighbor {s v : HexVertex}
 
 /-- Penultimate vertex exists. -/
 lemma walk_penultimate_adj {s v : HexVertex}
-    (trail : hexGraph.Walk s v) (h_trail : trail.IsTrail)
+    (trail : hexGraph.Walk s v)
     (h : 0 < trail.length) :
     ∃ w : HexVertex, hexGraph.Adj w v ∧ w ∈ trail.support := by
   have hnn : ¬ trail.Nil := SimpleGraph.Walk.not_nil_iff_lt_length.2 h

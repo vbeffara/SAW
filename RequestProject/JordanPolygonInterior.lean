@@ -21,7 +21,7 @@ non-zero.  This is the statement consumed by the Jordan separation step of
 `RequestProject.JordanCurveTheorem`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufJordanDichotomy
 import RequestProject.SAWUmlaufWindJump
 import RequestProject.SAWUmlaufCycleAdjacent

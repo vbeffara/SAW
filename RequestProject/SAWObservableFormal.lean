@@ -22,7 +22,7 @@ and the vertex relation (Lemma 1) from:
 * `boundary_trail_is_path` — trails to boundary mid-edges are vertex-SAWs
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationProof
 
 open Real Complex ComplexConjugate Filter Topology

@@ -40,7 +40,7 @@ and the final assembly, moved here unchanged from
 `RequestProject.SAWPairLoopWinding`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairLoopWinding
 import RequestProject.SAWPairLoopPrefix
 import RequestProject.SAWUmlaufPtWindRay
@@ -865,7 +865,7 @@ lemma pair_loop_turning_eq (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
 /-! ## Assembly -/
 
 /-- The two members of a pair share their prefix, hence their first edge. -/
-lemma pair_fullSupport_take_two (hv : PaperFinStrip T L v) (hv_ne : v ≠ paperStart)
+lemma pair_fullSupport_take_two (hv_ne : v ≠ paperStart)
     (γ : FreshIncomingPair T L v k) :
     γ.1.fullSupport.take 2 = (pairInvol hv_ne γ).1.fullSupport.take 2 := by
   have h2 : 2 ≤ (pairPrefix hv_ne γ).support.length := by
@@ -888,7 +888,7 @@ theorem pair_winding_relation_geom_raw (hv : PaperFinStrip T L v) (hv_ne : v ≠
       (pairInvol hv_ne γ).1.len = γ.1.len := by
   refine ⟨hexWalkWinding (pairPrefix hv_ne γ).support, pairArriveIdx hv_ne γ, ?_, ?_⟩
   · have hsplit := pair_winding_split hv_ne γ
-    have hsplitr := pair_winding_split_rev hv hv_ne γ
+    have hsplitr := pair_winding_split_rev hv_ne γ
     have hrev := pairLoopListRev_winding hv_ne γ
     have hturn := pair_loop_turning_eq hv hv_ne γ
     rcases pair_index_cases hv_ne γ with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -923,7 +923,7 @@ theorem pair_winding_relation_geom (hv : PaperFinStrip T L v) (hv_ne : v ≠ pap
   have h2 : (pairInvol hv_ne γ).1.winding
       = c + (pairInvol hv_ne γ).1.rawWinding := by
     rw [FreshTrail.winding_eq, hc,
-      hexHeadTurn_congr hexOrigin (pair_fullSupport_take_two hv hv_ne γ)]
+      hexHeadTurn_congr hexOrigin (pair_fullSupport_take_two hv_ne γ)]
   refine ⟨W + c, jj, ?_, hlen⟩
   rcases hcases with ⟨ha, hb, hx, hy⟩ | ⟨ha, hb, hx, hy⟩
   · exact Or.inl ⟨ha, hb, by rw [h1, hx]; ring, by rw [h2, hy]; ring⟩

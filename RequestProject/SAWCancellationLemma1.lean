@@ -26,7 +26,7 @@ The proof partitions walks ending at v's mid-edges into groups:
 - Full vertex relation: this file states and decomposes it
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWWalkPartitionComplete
 import RequestProject.SAWObservableFormal
 

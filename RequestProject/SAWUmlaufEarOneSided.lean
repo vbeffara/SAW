@@ -55,7 +55,7 @@ not yet referenced by another declaration only because the core they feed is
 still open.  This is intentional, recorded partial progress, not a dead branch.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufEar
 import RequestProject.SAWUmlaufEarSide
 

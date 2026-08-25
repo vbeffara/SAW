@@ -24,7 +24,7 @@ direction `d` of the final mid-edge has `arg d ≡ W (mod 2π)`, then
 and with `σ = 5/8` and `|W| ≤ π` the cosine is `cos(3W/8) ≥ cos(3π/8) > 0`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWFreshWindingAngle
 import RequestProject.SAWStokesSum
 import RequestProject.SAWArcPolygon

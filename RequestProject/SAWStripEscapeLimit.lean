@@ -1,14 +1,16 @@
 /-
 # The escape term of the infinite strip, and the case split of the paper
 
-`RequestProject/SAWRecurrenceProof.lean` states
+`RequestProject/SAWRecurrenceProof.lean` names the statement
 
-  `infinite_strip_identity : 1 = c_alpha * A_inf T xc + xc * paper_bridge_partition T xc`
+  `StripIdentityHyp : ∀ T, 1 ≤ T →
+      1 = c_alpha * A_inf T xc + xc * paper_bridge_partition T xc`
 
-as an unconditional lemma (with a `sorry`).  **That is not what the paper
-proves.**  In Duminil-Copin–Smirnov the corresponding identity (their
-`(infinite strip)`) is derived only *after* a case split: the limit identity
-that the argument really delivers is
+(a `Prop`, carried as an explicit hypothesis by the results that need it — it is
+not asserted anywhere).  **It is not what the paper proves.**  In
+Duminil-Copin–Smirnov the corresponding identity (their `(infinite strip)`) is
+derived only *after* a case split: the limit identity that the argument really
+delivers is
 
   `1 = c_α · A_T + B_T + c_ε · E_T`,  with `E_T = lim_{L→∞} E_{T,L} ≥ 0`,
 
@@ -18,12 +20,12 @@ and the proof then splits:
   `Z(x_c) ≥ ∑_{L>0} E_{T,L} = +∞` and the divergence half of the theorem is
   finished immediately;
 * if `E_T = 0` for all `T`, the identity simplifies to
-  `1 = c_α · A_T + B_T`, which is `infinite_strip_identity`, and the bridge
-  recurrence argument applies.
+  `1 = c_α · A_T + B_T`, which is `StripIdentityHyp`, and the bridge recurrence
+  argument applies.
 
-Nothing in the paper (or anywhere else) shows `E_T = 0`, so
-`infinite_strip_identity` is *not known to be true as stated*; only the
-disjunction is.  This file sets up the corrected route.
+Nothing in the paper (or anywhere else) shows `E_T = 0`, so `StripIdentityHyp`
+is *not known to hold*; only the disjunction is.  This file sets up the
+corrected route, which is the one the main theorem takes.
 
 ## Contents
 
@@ -45,22 +47,18 @@ disjunction is.  This file sets up the corrected route.
   leaving the strip through the top or bottom does so for exactly one width
   `L`, so `∑_L E_{T,L}` is dominated by a constant times `Z`).
 
-## What is left open here
+## Status
 
-Four statements, all of them sums-of-nonnegatives bookkeeping rather than
-geometry: `A_inf_summable_xc`, `A_paper_le_A_inf`, `B_paper_le_bridge_xc` and
-`escapeFin_partial_sums_bounded`.
-
-Once they are closed, the divergence half of the main theorem no longer needs
-`infinite_strip_identity`: it splits on `stripEscapeInf T = 0`.  Carrying that
-through requires threading the identity as a *hypothesis* through
-`bridge_diff_eq`, `bridge_recurrence_proved`, `paper_bridge_recurrence_derived`
-and `Z_xc_diverges_corrected`; the hypothesis-parameterised form of the
-recurrence step already exists as `bridge_recurrence_from_cutting`
-(`RequestProject/SAWCutting.lean`).
+Everything in this file is proved.  The divergence half of the main theorem
+does not assume the infinite-strip identity: it splits on
+`stripEscapeInf T = 0`, and the identity is threaded as the hypothesis
+`StripIdentityHyp` through `bridge_diff_eq`, `bridge_recurrence_proved`,
+`paper_bridge_recurrence_derived` and `Z_xc_diverges_corrected`, being
+discharged in the `stripEscapeInf T = 0` branch by
+`infinite_strip_identity_of_escapeInf_zero`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWRecurrenceProof
 import RequestProject.SAWStripIdentityFromVR
 import RequestProject.SAWPaperChain

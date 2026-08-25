@@ -14,10 +14,11 @@ is proved from `fresh_vertex_relation` by:
 
 ## Status
 
-This file establishes the bridge between the proved `fresh_vertex_relation`
-and the needed `infinite_strip_identity`. The key sorry is
-`finite_strip_identity_from_vr` — the finite strip identity derived
-from the vertex relation.
+This file is sorry-free.  It establishes the bridge between the proved
+`fresh_vertex_relation` and the finite strip identity in the form the discrete
+Stokes argument actually delivers, `finite_strip_identity_rest`; the original
+formulation `finite_strip_identity_from_vr` is *not* provable as stated and is
+kept only as a commented-out statement with an explanation just below.
 
 ## Import note
 
@@ -25,7 +26,7 @@ This file does NOT import SAWDiagProof to avoid a circular import.
 Instead, SAWDiagProof imports this file and uses B_paper_le_one_from_vr.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPairInvolutionProof
 import RequestProject.SAWStartVertex
 

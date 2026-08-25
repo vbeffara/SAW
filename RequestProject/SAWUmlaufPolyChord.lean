@@ -1,4 +1,4 @@
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPolyBase
 
 /-!
@@ -932,16 +932,34 @@ lemma boundary_lift_caseA_nonspike (V : List ℂ) (z1 z2 : ℂ)
     · have haV : a ∈ V := by
         have hmem : a ∈ V.rotate r := by rw [hrot]; simp
         exact List.mem_rotate.mp hmem
-      grind +suggestions;
-    · have hshoelace : HexArea.shoelace2 (a' :: a :: b :: c :: rest'') = HexArea.shoelace2 (a' :: a :: c :: rest'') + HexArea.shoelace2 [a, b, c] := by
+      grind;
+    · have hins : HexArea.shoelace2 (a' :: a :: b :: c :: rest'')
+          = HexArea.shoelace2 (a' :: a :: c :: rest'') + HexArea.shoelace2 [a, b, c] := by
         convert shoelace2_insert_mid [ a' ] rest'' a b c using 1;
-      have hshoelace : HexArea.shoelace2 (a :: c :: rest) = HexArea.shoelace2 (a' :: a :: c :: rest'') + HexArea.shoelace2 [a', b', a] := by
-        have hshoelace : HexArea.shoelace2 (a :: c :: rest)
+      have hsum : HexArea.shoelace2 (a :: c :: rest)
+          = HexArea.shoelace2 (a' :: a :: c :: rest'') + HexArea.shoelace2 [a', b', a] := by
+        have hrotate : HexArea.shoelace2 (a :: c :: rest)
             = HexArea.shoelace2 ((a :: c :: rest).rotate r') :=
           (shoelace2_rotate (a :: c :: rest) r').symm
-        rw [hshoelace, hrot'];
+        rw [hrotate, hrot'];
         convert shoelace2_insert_mid [ a' ] ( c :: rest'' ) a' b' a using 1; all_goals simp +decide [ HexArea.shoelace2 ];
-      grind
+      rw [hins]
+      constructor
+      · intro hX
+        have hU : 0 < HexArea.shoelace2 [a', b', a] := horient'.mpr hX
+        have hR : 0 < HexArea.shoelace2 (a :: c :: rest) := by rw [hsum]; linarith
+        linarith [horient.mpr hR]
+      · intro hY
+        by_contra hX
+        push_neg at hX
+        have hU : HexArea.shoelace2 [a', b', a] ≤ 0 := by
+          by_contra hU'
+          exact absurd (horient'.mp (not_le.mp hU')) (not_lt.mpr hX)
+        have hR : HexArea.shoelace2 (a :: c :: rest) ≤ 0 := by rw [hsum]; linarith
+        have hT : HexArea.shoelace2 [a, b, c] ≤ 0 := by
+          by_contra hT'
+          exact absurd (horient.mp (not_le.mp hT')) (not_lt.mpr hR)
+        linarith
 
 /-
 **Seam-B apex re-insertion (pure list surgery).**  In Case B of
@@ -1008,19 +1026,19 @@ lemma boundary_lift_caseB_nonspike (V : List ℂ) (z1 z2 : ℂ)
   obtain ⟨ ρ, hρ ⟩ := clip_ear_lift_seamB a b c c' b' rest s' r' hac hanr hrot';
   refine' ⟨ r + ρ, c, b', c', b, q', s' ++ [ a, b ], _, _, _, _, _ ⟩ <;> simp_all +decide;
   · rw [ ← hρ, ← hrot, List.rotate_rotate ];
-  · have hrotate : HexArea.shoelace2 (c :: c' :: (s' ++ [a, b])) = HexArea.shoelace2 (a :: b :: c :: c' :: s') := by
+  · have hbig : HexArea.shoelace2 (c :: c' :: (s' ++ [a, b])) = HexArea.shoelace2 (a :: b :: c :: c' :: s') := by
       have hrotate : ∃ n : ℕ, (c :: c' :: (s' ++ [a, b])).rotate n = a :: b :: c :: c' :: s' := by
         use 2 + s'.length;
         simp +arith +decide;
       obtain ⟨ n, hn ⟩ := hrotate;
       rw [ ← hn, shoelace2_rotate ];
-    have hrotate : HexArea.shoelace2 (a :: b :: c :: c' :: s') = HexArea.shoelace2 (a :: c :: c' :: s') + HexArea.shoelace2 [a, b, c] := by
-      grind +suggestions;
-    have hrotate : HexArea.shoelace2 (a :: c :: rest) = HexArea.shoelace2 (c :: c' :: (s' ++ [a])) + HexArea.shoelace2 [c, b', c'] := by
+    have hins : HexArea.shoelace2 (a :: b :: c :: c' :: s') = HexArea.shoelace2 (a :: c :: c' :: s') + HexArea.shoelace2 [a, b, c] := by
+      convert shoelace2_insert_mid [] ( c' :: s' ) a b c using 1;
+    have hsum : HexArea.shoelace2 (a :: c :: rest) = HexArea.shoelace2 (c :: c' :: (s' ++ [a])) + HexArea.shoelace2 [c, b', c'] := by
       have hrotate : HexArea.shoelace2 (a :: c :: rest) = HexArea.shoelace2 (c :: b' :: c' :: (s' ++ [a])) := by
         rw [ ← hrot', shoelace2_rotate ];
       convert shoelace2_insert_mid [] ( s' ++ [ a ] ) c b' c' using 1;
-    have hrotate : HexArea.shoelace2 (a :: c :: c' :: s') = HexArea.shoelace2 (c :: c' :: (s' ++ [a])) := by
+    have hshift : HexArea.shoelace2 (a :: c :: c' :: s') = HexArea.shoelace2 (c :: c' :: (s' ++ [a])) := by
       have hrotate : ∀ (L : List ℂ), HexArea.shoelace2 (L ++ [a]) = HexArea.shoelace2 (a :: L) := by
         intro L; induction L <;> simp_all +decide [ HexArea.shoelace2 ] ;
         cases ‹List ℂ› <;> simp_all +decide [ HexArea.shoelaceOpen ] ; ring;
@@ -1029,7 +1047,26 @@ lemma boundary_lift_caseB_nonspike (V : List ℂ) (z1 z2 : ℂ)
     refine' ⟨ _, _, _ ⟩;
     · replace hrot := congr_arg List.toFinset hrot; rw [ Finset.ext_iff ] at hrot; specialize hrot c; aesop;
     · replace hrot := congr_arg List.toFinset hrot; rw [ Finset.ext_iff ] at hrot; specialize hrot c; aesop;
-    · grind +splitIndPred
+    · have hY : HexArea.shoelace2 (c :: c' :: (s' ++ [a, b]))
+          = HexArea.shoelace2 (c :: c' :: (s' ++ [a])) + HexArea.shoelace2 [a, b, c] := by
+        rw [hbig, hins, hshift]
+      rw [hY]
+      constructor
+      · intro hX
+        have hU : 0 < HexArea.shoelace2 [c, b', c'] := horient'.mpr hX
+        have hR : 0 < HexArea.shoelace2 (a :: c :: rest) := by rw [hsum]; linarith
+        linarith [horient.mpr hR]
+      · intro hY'
+        by_contra hX
+        push_neg at hX
+        have hU : HexArea.shoelace2 [c, b', c'] ≤ 0 := by
+          by_contra hU'
+          exact absurd (horient'.mp (not_le.mp hU')) (not_lt.mpr hX)
+        have hR : HexArea.shoelace2 (a :: c :: rest) ≤ 0 := by rw [hsum]; linarith
+        have hT : HexArea.shoelace2 [a, b, c] ≤ 0 := by
+          by_contra hT'
+          exact absurd (horient.mp (not_le.mp hT')) (not_lt.mpr hR)
+        linarith
 
 /-
 **Segment split at an interior point.**  If `w` lies on the closed segment

@@ -41,7 +41,7 @@ the winding-number dichotomy and the edge-crossing jump at a point of the ear
 interior, in `RequestProject.SAWUmlaufJordanCore`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufCycleAdjacent
 
 open Real Complex

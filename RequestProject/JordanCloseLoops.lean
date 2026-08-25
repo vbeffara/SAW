@@ -19,7 +19,7 @@ a polygon that approximates it — does not change the winding number.
 * `loopWind_eq_of_close` — the same statement for `loopWind`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.JordanWindSum
 
 open Real Complex

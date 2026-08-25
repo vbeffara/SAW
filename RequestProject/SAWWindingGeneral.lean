@@ -5,7 +5,7 @@ Proves the winding relation for triplet extensions at any vertex
 index j ∈ Fin 3, generalizing triplet_winding_ext1/ext2.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationIdentity
 
 open Real Complex ComplexConjugate Filter Topology

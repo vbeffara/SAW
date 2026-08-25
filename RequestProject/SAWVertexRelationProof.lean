@@ -19,7 +19,7 @@ The vertex sum decomposes into:
 * `fresh_vertex_relation` — the full vertex relation (Lemma 1)
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWPathVertexRelation
 import RequestProject.SAWTrailVertexRelation
 

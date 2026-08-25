@@ -5,7 +5,7 @@ Defines the "last vertex at dc=d" and proves properties needed
 for the bridge-suffix decomposition.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWSubmult
 import RequestProject.SAWHWStructural

@@ -6,7 +6,7 @@ This file defines diagonal bridges matching the paper and proves
 key properties for the Hammersley-Welsh bound.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWBridgeFix
 import RequestProject.SAWStripIdentityCorrect
 

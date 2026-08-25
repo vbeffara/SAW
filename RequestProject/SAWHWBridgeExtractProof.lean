@@ -5,7 +5,7 @@ Key structural lemma: Given a SAW from paperStart that visits dc = -W,
 the prefix to the first vertex at dc = -W is a valid PaperBridge of width W.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWHWStructural
 import RequestProject.SAWDiagProof
 

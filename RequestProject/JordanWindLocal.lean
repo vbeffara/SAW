@@ -14,7 +14,7 @@ open set and the "outside" `{x ∉ γ | loopWind x γ = 0}` is an unbounded open
 set; this is the starting point of `RequestProject.JordanCurveTheorem`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.JordanCloseLoops
 
 open Real Complex

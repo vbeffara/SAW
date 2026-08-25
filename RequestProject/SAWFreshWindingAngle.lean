@@ -15,7 +15,7 @@ which is where the self-avoidance and the simple connectivity of the strip
 enter.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWWindingTelescope
 import RequestProject.SAWFreshTrailPath
 

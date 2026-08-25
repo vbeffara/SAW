@@ -66,9 +66,10 @@ vertex relation `fresh_vertex_relation` (Lemma 1) and
 
 **Chain B** (Z(xc) = ∞) is **closed**: `Z_xc_diverges_unconditional`
 (`SAWChainB.lean`) proves it with no sorry of its own, by the case split the
-paper actually makes.  The sorried lemma `infinite_strip_identity`
-(SAWRecurrenceProof.lean) — the identity 1 = c_α·A_inf + xc·B for the infinite
-strip — is *not* what the paper proves and is no longer used: the escape defect
+paper actually makes.  The identity 1 = c_α·A_inf + xc·B for the infinite
+strip is *not* what the paper proves; it is no longer a sorried lemma but the
+explicit hypothesis `StripIdentityHyp` (SAWRecurrenceProof.lean), carried by the
+results that need it and discharged in the case split below: the escape defect
 `stripEscapeInf T` of the infinite strip is non-negative
 (`SAWStripEscapeLimit.lean`), and either it is positive for some `T`, in which
 case the escape contributions alone make Z(xc) diverge
@@ -149,8 +150,6 @@ Several of the dead branches have since been removed or closed:
   proved from `B_paper_le_one_from_vr`.
 
 What is still open, and off the critical path:
-- `infinite_strip_identity` (SAWRecurrenceProof.lean) — the L → ∞ form of
-  Lemma 2; the finite-strip form is what the main theorem uses.
 - the remaining topological statements of the signed-area / Jordan branch
   (SAWUmlaufPolygon.lean, SAWUmlaufPolyEscape.lean, SAWUmlaufJordanCore.lean)
   and the five open milestones of the general Jordan curve theorem

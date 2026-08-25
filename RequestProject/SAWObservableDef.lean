@@ -24,7 +24,7 @@ Formalizes the parafermionic observable F(z) and the cancellation identity
 * `cancellation_identity_abstract` — vertex relation from the j-relation
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWObservable
 
 open Real Complex ComplexConjugate Filter Topology

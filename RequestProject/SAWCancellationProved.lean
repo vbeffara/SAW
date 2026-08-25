@@ -13,7 +13,7 @@ Duminil-Copin & Smirnov (2012).
 * `triplet_algebraic_zero` — concrete triplet sum at a vertex is zero
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationIdentity
 
 open Real Complex ComplexConjugate Filter Topology

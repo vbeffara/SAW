@@ -31,7 +31,7 @@ imported by `RequestProject.SAWUmlaufPolygon` so the bricks are in scope for the
 final construction.  It is **not** a dead branch.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufEar
 import RequestProject.SAWUmlaufEarExtreme
 import RequestProject.SAWUmlaufSegment

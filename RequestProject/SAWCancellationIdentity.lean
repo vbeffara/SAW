@@ -15,7 +15,7 @@ Formalizes Lemma 1 (the cancellation identity / vertex relation) from:
 * `strip_pair_zero` — each pair's contribution is zero
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWTripletInStrip
 import RequestProject.SAWCancellationLemma1
 

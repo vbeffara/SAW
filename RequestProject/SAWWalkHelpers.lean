@@ -7,7 +7,7 @@ Helper lemmas about paths on hexGraph:
 - Walk reaches strip boundary
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWStripIdentityCorrect
 
 noncomputable section

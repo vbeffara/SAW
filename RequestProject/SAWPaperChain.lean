@@ -1,13 +1,13 @@
 /-
 # Corrected Bridge Chain using Paper (Diagonal) Bridges
 
-## Sorry status
+## Status
 
-One independent sorry chain remains:
-1. `infinite_strip_identity` (in SAWRecurrenceProof.lean) — the parafermionic
-   observable identity for the infinite strip (follows from Lemma 2 of the paper).
-   This also implies `strip_identity_genuine` in SAWStripIdentityCorrect.lean.
-   The bridge recurrence is now PROVED from this + cutting argument.
+This file is `sorry`-free.  The bridge recurrence and everything derived from it
+take the infinite-strip identity as the explicit hypothesis `StripIdentityHyp`
+(`RequestProject/SAWRecurrenceProof.lean`); the hypothesis is discharged by a
+case split in `RequestProject/SAWChainB.lean`, which is the route used by the
+main theorem.
 
 The Hammersley-Welsh chain is FULLY PROVED (all SAWHW*.lean files are sorry-free).
 The HW bound uses slightly weaker constants than the paper (factor 8 and 12
@@ -19,7 +19,7 @@ instead of 2 and 1), but this suffices for the main theorem.
 - `B_paper_le_one_direct` — from strip_identity_paper
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWDiagProof
 import RequestProject.SAWDecomp
 import RequestProject.SAWCuttingProof
@@ -133,19 +133,20 @@ lemma paper_bridge_partition_one_pos : 0 < paper_bridge_partition 1 xc := by
 /-! ## Bridge recurrence and lower bound -/
 
 /-- The paper bridge partition function satisfies a quadratic recurrence.
-    Derived from the infinite strip identity + cutting argument.
+    Derived from the infinite strip identity (taken as the hypothesis
+    `StripIdentityHyp`) + cutting argument.
     See SAWRecurrenceProof.lean for the full derivation. -/
-lemma paper_bridge_recurrence :
+lemma paper_bridge_recurrence (hid : StripIdentityHyp) :
     ∃ α > 0, ∀ T : ℕ,
       paper_bridge_partition T xc ≤ α * paper_bridge_partition (T + 1) xc ^ 2 +
         paper_bridge_partition (T + 1) xc :=
-  paper_bridge_recurrence_derived
+  paper_bridge_recurrence_derived hid
 
 /-- Paper bridge lower bound: ∃ c > 0, paper_bridge_partition T xc ≥ c/T.
     Uses the quadratic recurrence and positivity of bridges. -/
-theorem paper_bridge_lower_bound :
+theorem paper_bridge_lower_bound (hid : StripIdentityHyp) :
     ∃ c > 0, ∀ T : ℕ, 1 ≤ T → c / T ≤ paper_bridge_partition T xc := by
-  obtain ⟨α, hα_pos, hrecur⟩ := paper_bridge_recurrence
+  obtain ⟨α, hα_pos, hrecur⟩ := paper_bridge_recurrence hid
   have hB_nn : ∀ T, 0 ≤ paper_bridge_partition T xc :=
     fun T => tsum_nonneg fun _ => pow_nonneg xc_pos.le _
   have hB1 := paper_bridge_partition_one_pos
@@ -204,9 +205,9 @@ lemma paper_bridge_sum_le_Z (N : ℕ) (_hx : 0 < xc)
 
 /-! ## Z(xc) diverges -/
 
-theorem Z_xc_diverges_corrected :
+theorem Z_xc_diverges_corrected (hid : StripIdentityHyp) :
     ¬ Summable (fun n => (saw_count n : ℝ) * xc ^ n) := by
-  obtain ⟨c, hc_pos, hc_bound⟩ := paper_bridge_lower_bound
+  obtain ⟨c, hc_pos, hc_bound⟩ := paper_bridge_lower_bound hid
   intro h_summable
   have h_bridge_summable : Summable (fun T : ℕ =>
       paper_bridge_partition (T + 1) xc) :=
@@ -346,10 +347,10 @@ theorem hw_summable_corrected {x : ℝ} (hx : 0 < x) (hxc : x < xc) :
 
 /-- **Main Theorem** (Duminil-Copin & Smirnov, 2012, corrected):
     μ = √(2+√2). -/
-theorem connective_constant_eq_corrected :
+theorem connective_constant_eq_corrected (hid : StripIdentityHyp) :
     connective_constant = Real.sqrt (2 + Real.sqrt 2) :=
   connective_constant_eq_from_bounds
-    Z_xc_diverges_corrected
+    (Z_xc_diverges_corrected hid)
     (fun _ hx hxc => hw_summable_corrected hx hxc)
 
 end

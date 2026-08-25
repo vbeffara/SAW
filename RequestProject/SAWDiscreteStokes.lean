@@ -16,7 +16,7 @@ mid-edges survive.
 * `strip_identity_outline` — the structure of the strip identity proof
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCancellationProof
 
 open Real Complex ComplexConjugate Filter Topology

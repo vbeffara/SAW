@@ -5,7 +5,7 @@ Infrastructure for cutting a walk at the first vertex reaching the strip boundar
 producing two bridges whose weight product bounds the original walk's weight.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCutting
 import RequestProject.SAWHWAlgorithm
 

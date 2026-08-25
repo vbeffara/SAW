@@ -27,7 +27,7 @@ input `freshTrail_boundary_winding_bound` of `SAWBoundaryWindingBound.lean`.
 The starting mid-edge is treated in `SAWStartVertex.lean`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWStokesSum
 import RequestProject.SAWPairInvolutionProof
 import RequestProject.SAWFreshTrailPath

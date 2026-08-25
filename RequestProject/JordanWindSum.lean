@@ -36,7 +36,7 @@ polygon theory of the `SAWUmlauf*` files.
   number vanishes for points far away from the loop.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.JordanArgAdd
 
 open Real Complex

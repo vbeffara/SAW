@@ -27,7 +27,7 @@ diagonal normal as `d` gives `ptWind x P = 0` directly.
 The file is imported by `RequestProject.SAWUmlaufPolygon`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPtWind
 import RequestProject.SAWUmlaufPtWindJordan
 

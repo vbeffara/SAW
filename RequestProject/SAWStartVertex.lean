@@ -45,7 +45,7 @@ neighbours of `paperStart` and `dᵢ` for the corresponding directions
   with `sorry`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWStripBoundarySum
 import RequestProject.SAWVEdgeCountAux
 import RequestProject.SAWStartVertexOrientation

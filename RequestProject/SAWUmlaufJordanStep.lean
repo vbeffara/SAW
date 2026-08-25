@@ -1,4 +1,4 @@
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufJordanDichotomy
 import RequestProject.SAWUmlaufEarTipEscape
 import RequestProject.SAWUmlaufTriangleClosed

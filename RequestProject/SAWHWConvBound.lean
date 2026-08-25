@@ -2,7 +2,7 @@
 # Proof of extra_at_k_le_prod: the convolution bound for extra walks
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWHWStepHelpers
 import RequestProject.SAWHWConvBoundBase
 import RequestProject.SAWHWFiberCount

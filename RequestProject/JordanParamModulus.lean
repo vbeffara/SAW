@@ -24,7 +24,7 @@ parametrisation: two chords that intersect have endpoints that are close in the
 plane, hence (by `exists_param_modulus`) close on the parameter circle.
 -/
 
-import Mathlib
+import RequestProject.Imports
 
 open Set
 

@@ -12,7 +12,7 @@ infinite strip S_T. In the infinite strip, there is NO escape boundary
 identity simplifies to 1 = c_α · A + xc · B.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWCuttingProof
 
 open Real Complex ComplexConjugate Filter Topology
@@ -39,21 +39,17 @@ For the infinite strip S_T with T ≥ 1, the parafermionic observable gives:
      (the factor xc converts from edge-weight to vertex-weight).
 6. Total: 0 = -1 + c_α · A_inf + xc · paper_bridge_partition.
 
-**Status: Derived from `finite_strip_identity_from_vr` by taking L→∞.**
-The finite strip identity gives 1 = c_α·A + B + c_ε·E for each L.
-As L→∞, A_paper → A_inf, B_paper → xc·paper_bridge_partition, and
-c_ε·E → some non-negative limit. The identity in the limit gives
-1 ≥ c_α·A_inf + xc·B, and combined with B_paper ≤ 1, we get the bound
-needed for the recurrence.
-
-**Current status: sorry.** The derivation from finite_strip_identity_from_vr
-requires showing that B_paper(T,L) → xc·paper_bridge_partition(T) as L→∞
-and that A_paper(T,L) → A_inf(T) as L→∞. This is a monotone convergence
-argument that needs further formalization.
--/
-lemma infinite_strip_identity (T : ℕ) (hT : 1 ≤ T) :
-    1 = c_alpha * A_inf T xc + xc * paper_bridge_partition T xc := by
-  sorry
+**Status: not proved — carried as an explicit hypothesis.**  What the paper's
+argument actually delivers in the `L → ∞` limit is
+`1 = c_α · A_T + x_c · B_T + E_T` with an escape defect `E_T ≥ 0`
+(`stripEscapeInf`, `RequestProject/SAWStripEscapeLimit.lean`), and nothing shows
+`E_T = 0`.  Rather than assume the identity with a `sorry`, it is packaged here
+as the proposition `StripIdentityHyp` and threaded as a hypothesis through the
+bridge recurrence below.  The case split that removes the hypothesis altogether
+is carried out in `RequestProject/SAWChainB.lean`
+(`Z_xc_diverges_unconditional`), which is what the main theorem uses. -/
+def StripIdentityHyp : Prop :=
+  ∀ T : ℕ, 1 ≤ T → 1 = c_alpha * A_inf T xc + xc * paper_bridge_partition T xc
 
 /-! ## No PaperBridge of width 0
 
@@ -79,11 +75,11 @@ From the infinite strip identity and the cutting argument, we derive
 the quadratic recurrence for the bridge partition function. -/
 
 /-- Key algebraic step: B(T) - B(T+1) = c_α/xc · (A(T+1) - A(T)). -/
-lemma bridge_diff_eq (T : ℕ) (hT : 1 ≤ T) :
+lemma bridge_diff_eq (hid : StripIdentityHyp) (T : ℕ) (hT : 1 ≤ T) :
     paper_bridge_partition T xc - paper_bridge_partition (T + 1) xc =
     c_alpha / xc * (A_inf (T + 1) xc - A_inf T xc) := by
-  have h1 := infinite_strip_identity T hT
-  have h2 := infinite_strip_identity (T + 1) (by omega)
+  have h1 := hid T hT
+  have h2 := hid (T + 1) (by omega)
   have hxc : xc ≠ 0 := ne_of_gt xc_pos
   field_simp
   linarith
@@ -95,11 +91,11 @@ lemma bridge_diff_eq (T : ℕ) (hT : 1 ≤ T) :
                    ≤ c_α/xc · xc · B(T+1)²      [from cutting argument]
                    = c_α · B(T+1)²
     Therefore B(T) ≤ c_α · B(T+1)² + B(T+1). -/
-theorem bridge_recurrence_proved (T : ℕ) (hT : 1 ≤ T) :
+theorem bridge_recurrence_proved (hid : StripIdentityHyp) (T : ℕ) (hT : 1 ≤ T) :
     paper_bridge_partition T xc ≤
     c_alpha * paper_bridge_partition (T + 1) xc ^ 2 +
     paper_bridge_partition (T + 1) xc := by
-  have hdiff := bridge_diff_eq T hT
+  have hdiff := bridge_diff_eq hid T hT
   have hcut := cutting_argument_proved T hT
   have hxc_pos := xc_pos
   have hca_pos := c_alpha_pos
@@ -116,13 +112,13 @@ theorem bridge_recurrence_proved (T : ℕ) (hT : 1 ≤ T) :
   linarith
 
 /-- The bridge recurrence in existential form (matching paper_bridge_recurrence). -/
-theorem paper_bridge_recurrence_derived :
+theorem paper_bridge_recurrence_derived (hid : StripIdentityHyp) :
     ∃ α > 0, ∀ T : ℕ,
       paper_bridge_partition T xc ≤ α * paper_bridge_partition (T + 1) xc ^ 2 +
         paper_bridge_partition (T + 1) xc := by
   refine ⟨c_alpha, c_alpha_pos, fun T => ?_⟩
   by_cases hT : 1 ≤ T
-  · exact bridge_recurrence_proved T hT
+  · exact bridge_recurrence_proved hid T hT
   · push_neg at hT
     interval_cases T
     rw [paper_bridge_partition_zero]

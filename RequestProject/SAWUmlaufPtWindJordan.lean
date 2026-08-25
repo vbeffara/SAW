@@ -37,7 +37,7 @@ the winding of the whole polygon around a vertex `x` of one chord piece splits a
 vertex of the *other* piece to `0`, separating the two pieces.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWUmlaufPtWind
 import RequestProject.SAWUmlaufEarSplit
 

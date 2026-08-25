@@ -33,7 +33,7 @@ For trails with 0 v-edges, the extension is always valid because
 the edge {nⱼ, v} is NOT in the trail's edge list.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.SAWTrailStructure
 
 open Real Complex ComplexConjugate Filter Topology

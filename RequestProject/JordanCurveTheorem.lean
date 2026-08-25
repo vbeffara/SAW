@@ -81,7 +81,7 @@ modulus of injectivity `exists_jordan_param_modulus` and nowhere density
 `interior_jordanImage_eq_empty`.
 -/
 
-import Mathlib
+import RequestProject.Imports
 import RequestProject.JordanWindLocal
 import RequestProject.JordanPolygonBridge
 import RequestProject.JordanPolygonInterior
